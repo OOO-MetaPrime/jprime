@@ -17,6 +17,12 @@ public final class JPFlux {
 
   }
 
+  public static <T> Flux<T> fromIterable(Iterable<? extends T> it) {
+    Flux<T> flux = Flux.fromIterable(it);
+    return flux
+        .subscribeOn(JPReactorScheduler.reactorScheduler());
+  }
+
   public static <T> Flux<T> fromStream(Supplier<Stream<? extends T>> streamSupplier) {
     Flux<T> flux = Flux.fromStream(streamSupplier);
     return flux

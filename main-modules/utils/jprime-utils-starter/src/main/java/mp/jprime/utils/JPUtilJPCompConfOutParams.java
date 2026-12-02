@@ -13,10 +13,10 @@ import java.util.UUID;
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JPUtilResultType(code = "jpCompConf")
-public final class JPUtilJPCompConfOutParams extends BaseJPUtilOutParams<JsonCompConf> {
+public final class JPUtilJpCompConfOutParams extends BaseJPUtilOutParams<JsonCompConf> {
   private final JsonCompConf result;
 
-  private JPUtilJPCompConfOutParams(JPUtilInParams inParams,
+  private JPUtilJpCompConfOutParams(JPUtilInParams inParams,
                                     String description, String qName, boolean changeData, boolean deleteData,
                                     JPJsonNode value, UUID compConfCode, String compConfButtonText,
                                     String saveUtil, String saveMode, String field, Map<String, Object> saveParams) {
@@ -63,8 +63,8 @@ public final class JPUtilJPCompConfOutParams extends BaseJPUtilOutParams<JsonCom
     }
 
     @Override
-    public JPUtilJPCompConfOutParams build() {
-      return new JPUtilJPCompConfOutParams(
+    public JPUtilJpCompConfOutParams build() {
+      return new JPUtilJpCompConfOutParams(
           inParams,
           description, qName, changeData, deleteData,
           value, compConfCode, compConfButtonText, saveUtil, saveMode, field, saveParams

@@ -8,16 +8,14 @@ import mp.jprime.meta.JPMetaLoader;
 import mp.jprime.meta.beans.*;
 import mp.jprime.meta.loaders.xml.JPMetaXmlResources;
 import mp.jprime.meta.loaders.xml.beans.*;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import tools.jackson.dataformat.xml.XmlMapper;
 
 import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -150,18 +148,35 @@ public class JPMetaXmlLoader implements JPMetaLoader {
           String name = cls.getName();
           String shortName = cls.getShortName();
           String descr = cls.getDescription();
+
           Collection<String> tags = Collections.emptyList();
-          if (cls.getTags() != null && cls.getTags().getTags() != null) {
-            tags = Stream.of(cls.getTags().getTags())
+          String[] xmlTags = cls.getTags() != null ? cls.getTags().getTags() : null;
+          if (xmlTags != null && xmlTags.length > 0) {
+            tags = Stream.of(xmlTags)
                 .filter(Objects::nonNull)
                 .filter(s -> !s.isEmpty())
                 .collect(Collectors.toSet());
+          }
+
+          Map<String, String> rootProps = new HashMap<>();
+          XmlJpRootProp[] xmlProps = cls.getRootProps() != null ? cls.getRootProps().getRootProp() : null;
+          if (xmlProps != null) {
+            for (XmlJpRootProp xmlProp : xmlProps) {
+              String prop = xmlProp.getProp();
+              String attr = xmlProp.getAttr();
+              if (StringUtils.isBlank(prop) || StringUtils.isBlank(attr)) {
+                continue;
+              }
+              rootProps.put(prop, attr);
+            }
           }
 
           JPClass newCls = JPClassBean.newBuilder()
               .guid(cls.getGuid())
               .code(cls.getCode())
               .qName(cls.getQName())
+              .tags(tags)
+              .rootProps(rootProps)
               .jpPackage(cls.getJpPackage())
               .inner(cls.isInner())
               .actionLog(cls.isActionLog() == null || cls.isActionLog())
@@ -171,7 +186,6 @@ public class JPMetaXmlLoader implements JPMetaLoader {
               .shortName(cls.getShortName())
               .description(cls.getDescription())
               .attrs(newAttrs)
-              .tags(tags)
               .build();
 
           result.add(newCls);

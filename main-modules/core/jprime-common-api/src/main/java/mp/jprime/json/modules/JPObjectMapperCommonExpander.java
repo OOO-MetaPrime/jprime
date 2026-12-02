@@ -3,6 +3,9 @@ package mp.jprime.json.modules;
 import mp.jprime.json.beans.*;
 import mp.jprime.lang.*;
 import mp.jprime.parsers.ValueParser;
+import mp.jprime.streams.JpByteArrayInputStream;
+import mp.jprime.streams.JpInputStream;
+import mp.jprime.utils.JPStringUtils;
 import mp.jprime.xml.modules.JPObjectMapperXmlExpander;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -47,7 +50,7 @@ public final class JPObjectMapperCommonExpander implements JPObjectMapperExpande
           @Override
           public Double deserialize(JsonParser p, DeserializationContext ctxt) {
             String value = p.getString();
-            value = value != null ? value.trim() : null;
+            value = value != null ? value.strip() : null;
             if (value == null || value.isEmpty()) {
               return null;
             }
@@ -127,6 +130,17 @@ public final class JPObjectMapperCommonExpander implements JPObjectMapperExpande
           @Override
           public JPStringArray deserialize(JsonParser p, DeserializationContext ctxt) {
             return JPStringArray.of(ctxt.readValue(p, String[].class));
+          }
+        })
+        // String to JpInputStream
+        .addDeserializer(JpInputStream.class, new StdDeserializer<>(JpInputStream.class) {
+          @Override
+          public JpInputStream deserialize(JsonParser p, DeserializationContext ctxt) {
+            JPStringUtils.DataUrl dataUrl = JPStringUtils.decodeDataUrlToBytes(ctxt.readValue(p, String.class));
+            return new JpByteArrayInputStream(
+                dataUrl.fileName() != null ? dataUrl.fileName() : "file",
+                dataUrl.bytes()
+            );
           }
         })
         // JsonString to String

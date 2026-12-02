@@ -40,7 +40,7 @@ public abstract class JPKafkaBasePublisher<E, K, V> implements JPKafkaPublisher<
   protected abstract KafkaOperations<K, V> getKafkaOperations();
 
   @Override
-  public void publish(Collection<E> events) {
+  public void publish(Collection<? extends E> events) {
     if (CollectionUtils.isEmpty(events)) {
       return;
     }
@@ -48,7 +48,7 @@ public abstract class JPKafkaBasePublisher<E, K, V> implements JPKafkaPublisher<
   }
 
   @Override
-  public void publishAsync(Collection<E> events) {
+  public void publishAsync(Collection<? extends E> events) {
     if (CollectionUtils.isEmpty(events)) {
       return;
     }
@@ -56,14 +56,14 @@ public abstract class JPKafkaBasePublisher<E, K, V> implements JPKafkaPublisher<
   }
 
   @Override
-  public void publishAsync(Collection<E> events, Consumer<Throwable> failureCallback) {
+  public void publishAsync(Collection<? extends E> events, Consumer<Throwable> failureCallback) {
     if (CollectionUtils.isEmpty(events)) {
       return;
     }
     doSendAsync(toProducerRecord(events), failureCallback);
   }
 
-  private Collection<ProducerRecord<K, V>> toProducerRecord(Collection<E> events) {
+  private Collection<ProducerRecord<K, V>> toProducerRecord(Collection<? extends E> events) {
     return events.stream()
         .filter(this::validateEvent)
         .map(event -> toProducerRecord(getTopic(event), event))

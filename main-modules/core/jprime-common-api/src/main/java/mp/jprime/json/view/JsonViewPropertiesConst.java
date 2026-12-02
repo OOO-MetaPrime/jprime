@@ -3,7 +3,7 @@ package mp.jprime.json.view;
 /**
  * Константы формата универсального представления
  */
-interface JsonViewPropertiesConst {
+public interface JsonViewPropertiesConst {
   /**
    * Код
    */

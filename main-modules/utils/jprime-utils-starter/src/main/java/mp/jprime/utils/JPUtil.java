@@ -1,6 +1,9 @@
 package mp.jprime.utils;
 
+import mp.jprime.json.beans.JsonParam;
 import mp.jprime.json.beans.JsonValidateResult;
+import mp.jprime.meta.beans.JPType;
+import mp.jprime.reactor.core.publisher.JPMono;
 import mp.jprime.security.AuthInfo;
 import mp.jprime.utils.annotations.JPUtilLink;
 import mp.jprime.utils.annotations.JPUtilModeLink;
@@ -8,11 +11,28 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import reactor.core.publisher.Mono;
 
+import java.util.Collection;
+import java.util.List;
+
 /**
  * Интерфейс утилиты
  */
 public interface JPUtil {
   Logger LOG = LoggerFactory.getLogger(JPUtil.class);
+
+  Collection<JsonParam> DEF_PARAMS = List.of(
+      JsonParam.newBuilder()
+          .code(mp.jprime.common.JPParam.OBJECT_CLASS_CODE)
+          .type(JPType.STRING)
+          .description("кодовое имя метакласса объекта/ов")
+          .build(),
+      JsonParam.newBuilder()
+          .code(mp.jprime.common.JPParam.OBJECT_IDS)
+          .type(JPType.STRING)
+          .multiple(true)
+          .description("идентификатор или идентификаторы объектов через запятую, в случае списка")
+          .build()
+  );
 
   /**
    * Типовые коды режимов
@@ -37,7 +57,7 @@ public interface JPUtil {
       outClass = JPUtilCheckOutParams.class
   )
   default Mono<JPUtilCheckOutParams> check(JPUtilCheckInParams in, AuthInfo auth) {
-    return Mono.just(JPUtilCheckOutParams.newBuilder()
+    return JPMono.just(JPUtilCheckOutParams.newBuilder()
         .denied(false)
         .description("Запуск разрешен")
         .build()
@@ -50,7 +70,7 @@ public interface JPUtil {
       outClass = JPUtilDefValuesOutParams.class
   )
   default Mono<JPUtilDefValuesOutParams> inParamsDefValues(DefaultInParams in, AuthInfo auth) {
-    return Mono.just(JPUtilDefValuesOutParams.newBuilder()
+    return JPMono.just(JPUtilDefValuesOutParams.newBuilder()
         .description("Значения по умолчанию отсутствуют")
         .build()
     );
@@ -62,7 +82,7 @@ public interface JPUtil {
       outClass = JPUtilValidateOutParams.class
   )
   default Mono<JPUtilValidateOutParams> validate(DefaultInParams in, AuthInfo auth) {
-    return Mono.just(JPUtilValidateOutParams.newBuilder()
+    return JPMono.just(JPUtilValidateOutParams.newBuilder()
         .result(JsonValidateResult.valid())
         .description("Валидация параметров отсутствует")
         .build()
@@ -117,6 +137,16 @@ public interface JPUtil {
   default String[] getAuthRoles() {
     JPUtilLink anno = this.getClass().getAnnotation(JPUtilLink.class);
     return anno != null ? anno.authRoles() : null;
+  }
+
+  /**
+   * Предметные группы, имеющиеся доступ к этой утилите
+   *
+   * @return Список предметных групп
+   */
+  default int[] getAuthSubjectGroups() {
+    JPUtilLink anno = this.getClass().getAnnotation(JPUtilLink.class);
+    return anno != null ? anno.authSubjectGroups() : null;
   }
 
   /**

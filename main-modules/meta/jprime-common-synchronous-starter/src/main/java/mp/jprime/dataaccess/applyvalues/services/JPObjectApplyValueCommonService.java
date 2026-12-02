@@ -18,81 +18,54 @@ import mp.jprime.security.services.JPSecurityStorage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 /**
  * Логика для дополнения значений
  */
 @Service
 public final class JPObjectApplyValueCommonService implements JPObjectApplyValueService, JPClassesLinkFilter<JPObjectApplyValue> {
-  private Map<String, Collection<JPObjectApplyValue>> jpObjectApplyValues = new HashMap<>();
+  private final JPMetaStorage metaStorage;
+  private final JPSecurityStorage securityManager;
+  private final Map<String, Collection<JPObjectApplyValue>> jpObjectApplyValues;
 
-  // Хранилище метаинформации
-  private JPMetaStorage metaStorage;
-  // Хранилище настроек безопасности
-  private JPSecurityStorage securityManager;
-
-  @Autowired
-  private void setMetaStorage(JPMetaStorage metaStorage) {
+  private JPObjectApplyValueCommonService(
+      @Autowired JPMetaStorage metaStorage,
+      @Autowired JPSecurityStorage securityManager,
+      @Autowired(required = false) Collection<JPObjectApplyValue> applyValues) {
     this.metaStorage = metaStorage;
-  }
-
-  @Autowired
-  private void setSecurityManager(JPSecurityStorage securityManager) {
     this.securityManager = securityManager;
-  }
 
-  /**
-   * Считываем аннотации
-   */
-  @Autowired(required = false)
-  private void setApplyValues(Collection<JPObjectApplyValue> applyValues) {
-    if (applyValues == null) {
-      return;
-    }
-    Map<String, Collection<JPObjectApplyValue>> jpObjectApplyValues = new HashMap<>();
-    for (JPObjectApplyValue applyValue : applyValues) {
-      try {
-        JPClassesLink anno = applyValue.getClass().getAnnotation(JPClassesLink.class);
-        if (anno == null) {
-          continue;
-        }
-        for (String jpClassCode : anno.jpClasses()) {
-          if (jpClassCode == null || jpClassCode.isEmpty()) {
+    if (applyValues != null) {
+
+      Map<String, Collection<JPObjectApplyValue>> jpObjectApplyValues = new HashMap<>();
+      for (JPObjectApplyValue applyValue : applyValues) {
+        try {
+          JPClassesLink anno = applyValue.getClass().getAnnotation(JPClassesLink.class);
+          if (anno == null) {
             continue;
           }
-          jpObjectApplyValues.computeIfAbsent(jpClassCode, x -> new ArrayList<>()).add(applyValue);
+          for (String jpClassCode : anno.jpClasses()) {
+            if (jpClassCode == null || jpClassCode.isEmpty()) {
+              continue;
+            }
+            jpObjectApplyValues.computeIfAbsent(jpClassCode, x -> new ArrayList<>()).add(applyValue);
+          }
+        } catch (Exception e) {
+          throw JPRuntimeException.wrapException(e);
         }
-      } catch (Exception e) {
-        throw JPRuntimeException.wrapException(e);
       }
+      // Размечаем * аннотацию
+      Collection<String> keys = jpObjectApplyValues.keySet();
+      for (String key : keys) {
+        jpObjectApplyValues.put(key, filter(jpObjectApplyValues.get(key)));
+      }
+      this.jpObjectApplyValues = jpObjectApplyValues;
+    } else {
+      this.jpObjectApplyValues = Collections.emptyMap();
     }
-    // Размечаем * аннотацию
-    Collection<String> keys = jpObjectApplyValues.keySet();
-    for (String key : keys) {
-      jpObjectApplyValues.put(key, filter(jpObjectApplyValues.get(key)));
-    }
-    this.jpObjectApplyValues = jpObjectApplyValues;
   }
 
-  /**
-   * Список обработчиков дополнения значений
-   *
-   * @param jpClassCode Кодовое имя класса
-   * @return Список обработчиков дополнения значений
-   */
-  private Collection<JPObjectApplyValue> getApplyValues(String jpClassCode) {
-    return jpObjectApplyValues.get(jpClassCode);
-  }
-
-  /**
-   * Возвращает дополненные значения
-   *
-   * @param params Параметры для дополнения значений
-   */
   @Override
   public JPData getApplyValues(JPObjectApplyValueParams params) {
     String jpClassCode = params.getJpClassCode();
@@ -105,7 +78,7 @@ public final class JPObjectApplyValueCommonService implements JPObjectApplyValue
     }
     JPMutableData data = JPMutableData.empty();
 
-    Collection<JPObjectApplyValue> vals = getApplyValues(jpClassCode);
+    Collection<JPObjectApplyValue> vals = jpObjectApplyValues.get(jpClassCode);
     if (vals != null && !vals.isEmpty()) {
       for (JPObjectApplyValue val : vals) {
         JPMutableData values = val.getAppendValues(params);

@@ -5,6 +5,14 @@ package mp.jprime.globalsettings.enums;
  */
 public enum JPGlobalSettings {
   /**
+   * Включение разрешенных для загрузки расширения файлов
+   */
+  FILES_LIMITS_ALLOW_EXTS_ENABLED("files.limits.allowExts.enabled"),
+  /**
+   * Разрешенные для загрузки расширения файлов
+   */
+  FILES_LIMITS_ALLOW_EXTS("files.limits.allowExts"),
+  /**
    * Максимальный размер загружаемого файла (Мб)
    */
   FILES_LIMITS_MAX_FILE_SIZE("files.limits.maxFileSize"),

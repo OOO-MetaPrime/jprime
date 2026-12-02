@@ -1,6 +1,6 @@
 dependencies {
-  api(commons.tika.core)
   api(libs.nio.multipart.parser)
+  api(libs.bundles.tika)
 
   implementation (commons.bundles.zxing)
 

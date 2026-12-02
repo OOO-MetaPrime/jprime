@@ -172,7 +172,7 @@ public final class JPCsvReaderSettingsBean implements JPCsvReaderSettings {
      *
      * @return Настройки для CSV парсера {@link JPCsvReaderSettingsBean}
      */
-    public JPCsvReaderSettingsBean build() {
+    public JPCsvReaderSettings build() {
       return new JPCsvReaderSettingsBean(encoding, hasHeaders, delimiter, quote, ignoreQuote, skipLines);
     }
   }

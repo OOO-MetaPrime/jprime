@@ -103,4 +103,17 @@ public abstract class CheckBaseFilter<T extends Filter> implements CheckFilter<T
       }
     }
   }
+
+  public Class<?> toClass(Class<?> defClass,
+                          Object attrValue,
+                          Object filterValue,
+                          Class<?> rangeClass) {
+    Class<?> result = defClass;
+    if (rangeClass.isInstance(filterValue)) {
+      result = filterValue.getClass();
+    } else if (rangeClass.isInstance(attrValue)) {
+      result = attrValue.getClass();
+    }
+    return result;
+  }
 }

@@ -16,8 +16,8 @@ import java.util.HashSet;
 
 @Service
 public final class JPSubQueryCommonService implements JPSubQueryService {
-  // Ограничиваем 300 объектами
-  private final static int LIMIT = 300;
+  // Ограничиваем 1000 объектами
+  private final static int LIMIT = 1000;
 
   private final JPSyncObjectRepositoryService repo;
 
@@ -26,7 +26,7 @@ public final class JPSubQueryCommonService implements JPSubQueryService {
   }
 
   @Override
-  public Collection<Comparable> getValues(JPSubQuery subQuery, AuthInfo auth) {
+  public Collection<Comparable<?>> getValues(JPSubQuery subQuery, AuthInfo auth) {
     String attr = subQuery.getAttr();
 
     Collection<JPObject> list = repo.getList(
@@ -40,7 +40,7 @@ public final class JPSubQueryCommonService implements JPSubQueryService {
     if (list == null || list.isEmpty()) {
       return Collections.emptyList();
     }
-    Collection<Comparable> result = new HashSet<>();
+    Collection<Comparable<?>> result = new HashSet<>();
     for (JPObject object : list) {
       Object value = object.getAttrValue(attr);
       if (value == null) {
@@ -48,7 +48,7 @@ public final class JPSubQueryCommonService implements JPSubQueryService {
       }
       if (value instanceof JPArray<?> a) {
         result.addAll(a.toList());
-      } else if (value instanceof Comparable c) {
+      } else if (value instanceof Comparable<?> c) {
         result.add(c);
       }
     }

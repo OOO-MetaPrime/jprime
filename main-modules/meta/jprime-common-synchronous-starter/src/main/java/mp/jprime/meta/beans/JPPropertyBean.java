@@ -327,7 +327,7 @@ public final class JPPropertyBean implements JPProperty {
       return this;
     }
 
-    public JPPropertyBean build() {
+    public JPProperty build() {
       return new JPPropertyBean(code, type, money, stringFormat, stringMask, length, defValue,
           mandatory, mandatoryCond, name, qName, refJpClass, refJpAttr, filter, orders, clientSearch, enums, jpProps);
     }

@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 public final class StringToStringParser extends BaseTypeParser<String, String> {
   @Override
   public String parse(String value) {
-    return value != null ? value.trim() : null;
+    return value != null ? value.strip() : null;
   }
 
   @Override

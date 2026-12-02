@@ -4,6 +4,9 @@ import mp.jprime.dataaccess.enums.FilterOperation;
 import mp.jprime.dataaccess.params.query.filters.attr.AttrValueFilter;
 import mp.jprime.lang.JPRange;
 
+/**
+ * Равен период
+ */
 public class EQRange extends AttrValueFilter<JPRange<?>> {
   /**
    * Конструктор

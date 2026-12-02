@@ -173,7 +173,7 @@ public final class JPMoney implements Comparable<JPMoney>, Serializable {
 
   public JPMoney round(int value) {
     return new JPMoney(
-        this.money.getNumberStripped().setScale(value, RoundingMode.HALF_EVEN),
+        this.money.getNumberStripped().setScale(value, RoundingMode.HALF_UP),
         this.getCurrencyCode()
     );
   }

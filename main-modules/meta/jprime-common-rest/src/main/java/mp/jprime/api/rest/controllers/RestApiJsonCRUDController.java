@@ -27,8 +27,6 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
-import java.util.Objects;
-
 @RestController
 @RequestMapping("api/v1")
 public class RestApiJsonCRUDController extends RestApiJsonCRUDBaseController {
@@ -55,7 +53,7 @@ public class RestApiJsonCRUDController extends RestApiJsonCRUDBaseController {
         .useDefaultJpAttrs(Boolean.TRUE)
         .source(Source.USER)
         .auth(auth);
-    return getListResult(jpClass, checkAndBuild(builder), false, swe, auth);
+    return getListResult(jpClass, builder, false, swe, auth);
   }
 
   @ResponseBody
@@ -99,7 +97,7 @@ public class RestApiJsonCRUDController extends RestApiJsonCRUDBaseController {
     if (builder.isOrderByEmpty()) {
       builder.orderByDesc(jpClass.getPrimaryKeyAttr());
     }
-    return getListResult(jpClass, checkAndBuild(builder), access, swe, auth);
+    return getListResult(jpClass, builder, access, swe, auth);
   }
 
   @ResponseBody
@@ -152,7 +150,7 @@ public class RestApiJsonCRUDController extends RestApiJsonCRUDBaseController {
     if (builder.isOrderByEmpty()) {
       builder.orderByDesc(refClass.getPrimaryKeyAttr());
     }
-    return getListResult(refClass, checkAndBuild(builder), access, swe, auth);
+    return getListResult(refClass, builder, access, swe, auth);
   }
 
   @ResponseBody
@@ -199,7 +197,6 @@ public class RestApiJsonCRUDController extends RestApiJsonCRUDBaseController {
                               .where(Filter.attr(jpClass.getPrimaryKeyAttr()).eq(key))
                               .build()
                       )
-                      .filter(Objects::nonNull)
                       .flatMap(o -> {
                         Object attrValue = o.getAttrValue(targetAttr.getCode());
                         return attrValue == null ? Mono.empty() : Mono.just(attrValue);
@@ -223,7 +220,7 @@ public class RestApiJsonCRUDController extends RestApiJsonCRUDBaseController {
             if (builder.isOrderByEmpty()) {
               builder.orderByDesc(refJpClass.getPrimaryKeyAttr());
             }
-            return getListResult(refJpClass, checkAndBuild(builder), access, swe, auth);
+            return getListResult(refJpClass, builder, access, swe, auth);
           });
     });
   }
@@ -404,7 +401,7 @@ public class RestApiJsonCRUDController extends RestApiJsonCRUDBaseController {
     if (builder.isOrderByEmpty()) {
       builder.orderByDesc(jpClass.getPrimaryKeyAttr());
     }
-    return getListResult(jpClass, checkAndBuild(builder), access, swe, null);
+    return getListResult(jpClass, builder, access, swe, null);
   }
 
   @ResponseBody
@@ -462,6 +459,6 @@ public class RestApiJsonCRUDController extends RestApiJsonCRUDBaseController {
     if (builder.isOrderByEmpty()) {
       builder.orderByDesc(jpClass.getPrimaryKeyAttr());
     }
-    return getListResult(jpClass, checkAndBuild(builder), access, swe, null);
+    return getListResult(jpClass, builder, access, swe, null);
   }
 }

@@ -10,7 +10,7 @@ import java.io.SequenceInputStream;
 /**
  * Стрим апендер
  */
-public class UploadInputStream implements AutoCloseable {
+public final class UploadInputStream implements JpInputStream {
   private final String name;
   private final String extension;
   private final String nameWithoutExtension;
@@ -50,32 +50,27 @@ public class UploadInputStream implements AutoCloseable {
     return this;
   }
 
+  @Override
   public InputStream getInputStream() {
     return this.is != null ? this.is : new NullInputStream();
   }
 
+  @Override
   public String getName() {
     return name;
   }
 
+  @Override
   public Long getBytes() {
     return bytes;
   }
 
-  /**
-   * Возвращает имя файла без расширения
-   *
-   * @return Имя файла без расширения
-   */
+  @Override
   public String getNameWithoutExtension() {
     return nameWithoutExtension;
   }
 
-  /**
-   * Возвращает расширение файла
-   *
-   * @return Расширение файла
-   */
+  @Override
   public String getFileExtension() {
     return extension;
   }

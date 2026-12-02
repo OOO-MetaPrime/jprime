@@ -43,12 +43,28 @@ public interface JPDataCheckService {
   Collection<JPObject> getList(JPSelect select, Collection<JPObject> objects);
 
   /**
+   * Фильтрует переданный список объектов по условию Filter
+   *
+   * @param filter  Filter
+   * @param objects Полный список объектов
+   * @return Результирующий список
+   */
+  default Collection<JPObject> getList(Filter filter, Collection<JPObject> objects) {
+    if (filter == null || objects == null) {
+      return objects;
+    }
+    return objects.stream()
+        .filter(x -> check(filter, x.getData(), null, JpNotContainsAction.NULL_VALUE))
+        .toList();
+  }
+
+
+  /**
    * Сортируем переданный список по указанным значениям
    *
    * @param orders    Настройки сортировки
    * @param list      Список данных
    * @param valueFunc Логика получения значения
-   * @param <T>
    * @return Отсортированный список
    */
   <T> List<T> sort(Collection<JPOrder> orders,
@@ -58,13 +74,13 @@ public interface JPDataCheckService {
   /**
    * Проверяем условие по переданным данным
    *
-   * @param filter                  Условие
-   * @param data                    Данные
-   * @param auth                    AuthInfo
-   * @param notContainsDefaultValue Результат, в случае отсутствия ключа в data
+   * @param filter Условие
+   * @param data   Данные
+   * @param auth   AuthInfo
+   * @param action Действие, в случае отсутствия ключа в data
    * @return Да/Нет
    */
-  boolean check(Filter filter, JPMap data, AuthInfo auth, boolean notContainsDefaultValue);
+  boolean check(Filter filter, JPMap data, AuthInfo auth, JpNotContainsAction action);
 
   /**
    * Проверяем условие по переданным данным
@@ -75,19 +91,7 @@ public interface JPDataCheckService {
    * @return Да/Нет
    */
   default boolean check(Filter filter, JPMap data, AuthInfo auth) {
-    return check(filter, data, auth, false);
-  }
-
-  /**
-   * Проверяем условие по переданным данным
-   *
-   * @param filter                  Условие
-   * @param data                    Данные
-   * @param notContainsDefaultValue Результат, в случае отсутствия ключа в data
-   * @return Да/Нет
-   */
-  default boolean check(Filter filter, JPMap data, boolean notContainsDefaultValue) {
-    return check(filter, data, null, notContainsDefaultValue);
+    return check(filter, data, auth, JpNotContainsAction.FALSE);
   }
 
   /**
@@ -98,6 +102,6 @@ public interface JPDataCheckService {
    * @return Да/Нет
    */
   default boolean check(Filter filter, JPMap data) {
-    return check(filter, data, null, false);
+    return check(filter, data, null, JpNotContainsAction.FALSE);
   }
 }

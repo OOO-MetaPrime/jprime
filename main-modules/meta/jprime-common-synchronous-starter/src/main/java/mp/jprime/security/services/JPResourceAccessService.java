@@ -1,6 +1,7 @@
 package mp.jprime.security.services;
 
 import mp.jprime.security.AuthInfo;
+import mp.jprime.security.JpResourceAccess;
 
 
 /**
@@ -14,7 +15,7 @@ public interface JPResourceAccessService {
    * @param auth      AuthInfo
    * @return Да/Нет
    */
-  JPResourceAccess checkRead(String classCode, AuthInfo auth);
+  JpResourceAccess checkRead(String classCode, AuthInfo auth);
 
   /**
    * Проверка доступа на удаление
@@ -23,7 +24,7 @@ public interface JPResourceAccessService {
    * @param auth      AuthInfo
    * @return Да/Нет
    */
-  JPResourceAccess checkDelete(String classCode, AuthInfo auth);
+  JpResourceAccess checkDelete(String classCode, AuthInfo auth);
 
   /**
    * Проверка доступа на обновление
@@ -32,7 +33,7 @@ public interface JPResourceAccessService {
    * @param auth      AuthInfo
    * @return Да/Нет
    */
-  JPResourceAccess checkUpdate(String classCode, AuthInfo auth);
+  JpResourceAccess checkUpdate(String classCode, AuthInfo auth);
 
   /**
    * Проверка доступа на создание
@@ -41,5 +42,5 @@ public interface JPResourceAccessService {
    * @param auth      AuthInfo
    * @return Да/Нет
    */
-  JPResourceAccess checkCreate(String classCode, AuthInfo auth);
+  JpResourceAccess checkCreate(String classCode, AuthInfo auth);
 }

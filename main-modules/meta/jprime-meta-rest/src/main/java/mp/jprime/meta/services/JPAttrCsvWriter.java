@@ -8,6 +8,7 @@ import mp.jprime.meta.*;
 import mp.jprime.meta.beans.JPType;
 import mp.jprime.meta.json.converters.JPClassJsonConverter;
 import mp.jprime.parsers.ParserService;
+import mp.jprime.security.AuthInfo;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.util.Assert;
 
@@ -96,7 +97,7 @@ public class JPAttrCsvWriter extends JPCsvBaseWriter<JPAttr> {
   }
 
   @Override
-  protected Collection<String[]> toBatch(Collection<JPAttr> values) {
+  protected Collection<String[]> toBatch(Collection<JPAttr> values, AuthInfo auth) {
     if (CollectionUtils.isEmpty(values)) {
       return Collections.emptyList();
     }

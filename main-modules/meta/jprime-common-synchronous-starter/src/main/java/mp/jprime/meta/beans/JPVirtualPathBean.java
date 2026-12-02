@@ -107,7 +107,7 @@ public final class JPVirtualPathBean implements JPVirtualPath {
 
     }
 
-    public JPVirtualPathBean build() {
+    public JPVirtualPath build() {
       return new JPVirtualPathBean(refAttrCode, targerAttrCode, virtualType);
     }
 

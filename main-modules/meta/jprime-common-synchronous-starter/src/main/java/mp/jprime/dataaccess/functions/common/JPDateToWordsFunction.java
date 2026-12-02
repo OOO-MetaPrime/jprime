@@ -17,7 +17,7 @@ import java.util.function.Function;
  * Функция преобразование даты в текстовое описание
  */
 @Service
-public final class JPDateToWordsFunction extends JPDataBaseFunction<String> {
+public final class JpDateToWordsFunction extends JPDataBaseFunction<String> {
   /**
    * Кодовое имя функции
    */
@@ -77,7 +77,7 @@ public final class JPDateToWordsFunction extends JPDataBaseFunction<String> {
 
   private final ParserService parserService;
 
-  private JPDateToWordsFunction(@Autowired ParserService parserService) {
+  private JpDateToWordsFunction(@Autowired ParserService parserService) {
     this.parserService = parserService;
   }
 

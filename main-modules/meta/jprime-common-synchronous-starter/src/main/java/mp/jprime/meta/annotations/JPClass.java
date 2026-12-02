@@ -37,6 +37,13 @@ public @interface JPClass {
   String qName() default "";
 
   /**
+   * Настройки значений корневого объекта
+   *
+   * @return Настройки значения корневого объекта
+   */
+  JPRootProp[] rootProps() default {};
+
+  /**
    * Теги класса
    *
    * @return Теги класса
@@ -72,9 +79,9 @@ public @interface JPClass {
   String jpPackage() default "";
 
   /**
-   * Признак класса только для внутренного доступа
+   * Признак класса только для внутреннего доступа
    *
-   * @return Признак класса только для внутренного доступа
+   * @return Признак класса только для внутреннего доступа
    */
   boolean inner() default false;
 

@@ -1,27 +1,38 @@
 package mp.jprime.xml.utils;
 
-import mp.jprime.xml.exceptions.JPXmlUnmarshalException;
-import mp.jprime.xml.factories.JPSchemaFactory;
-import mp.jprime.xml.XMLOutputOptions;
-import org.glassfish.jaxb.runtime.v2.runtime.unmarshaller.SAXConnector;
-import org.springframework.core.io.Resource;
-import org.w3c.dom.Node;
-import org.xml.sax.*;
-import org.xml.sax.helpers.XMLFilterImpl;
-import org.xml.sax.helpers.XMLReaderFactory;
-
-import javax.xml.XMLConstants;
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBElement;
 import jakarta.xml.bind.Unmarshaller;
 import jakarta.xml.bind.ValidationEventHandler;
+import mp.jprime.xml.XMLOutputOptions;
+import mp.jprime.xml.exceptions.JPXmlUnmarshalException;
+import mp.jprime.xml.factories.JpSchemaFactory;
+import mp.jprime.xml.factories.JpXmlReaderFactory;
+import org.glassfish.jaxb.runtime.v2.runtime.unmarshaller.SAXConnector;
+import org.springframework.core.io.Resource;
+import org.w3c.dom.Node;
+import org.xml.sax.Attributes;
+import org.xml.sax.ContentHandler;
+import org.xml.sax.InputSource;
+import org.xml.sax.SAXException;
+import org.xml.sax.XMLReader;
+import org.xml.sax.helpers.XMLFilterImpl;
 
 import javax.xml.namespace.QName;
-import javax.xml.transform.*;
+import javax.xml.transform.OutputKeys;
+import javax.xml.transform.Source;
+import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerException;
+import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.sax.SAXSource;
 import javax.xml.transform.stream.StreamResult;
-import java.io.*;
+import javax.xml.transform.stream.StreamSource;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 
@@ -29,7 +40,8 @@ import java.util.Collection;
  * Набор утилитарных методов преобразования из XML-данных
  */
 public final class UnmarshalUtils {
-  private UnmarshalUtils() { }
+  private UnmarshalUtils() {
+  }
 
   /**
    * Чтение из xml-элемента
@@ -56,8 +68,8 @@ public final class UnmarshalUtils {
   /**
    * Чтение из xml-элемента
    *
-   * @param node             xml-элемент
-   * @param <T>              класс результата
+   * @param node xml-элемент
+   * @param <T>  класс результата
    * @return объект класса
    */
   public static <T> T unmarshalNode(Node node, Class<T> clazz) {
@@ -161,7 +173,7 @@ public final class UnmarshalUtils {
   public static <T> T unmarshal(InputStream stream, Class<T> tClass, Class... classesToBeBound) {
     try {
       Unmarshaller jaxbUnmarshaller = getUnmarshaller(tClass, null, null, classesToBeBound);
-      Object o = jaxbUnmarshaller.unmarshal(stream);
+      Object o = jaxbUnmarshaller.unmarshal(newSecuredSaxSource(stream));
       if (o instanceof JAXBElement) {
         o = ((JAXBElement) o).getValue();
       }
@@ -169,6 +181,41 @@ public final class UnmarshalUtils {
     } catch (Exception e) {
       throw new JPXmlUnmarshalException(String.format("Ошибка преобразования xml-элемент в объект класса: \n%s", e.getMessage()), e);
     }
+  }
+
+  /**
+   * Оборачивает поток в SAXSource с защищенным от XXE ридером,
+   * чтобы JAXB не создавал собственный парсер с настройками по умолчанию
+   *
+   * @param stream поток байтов
+   * @return SAXSource
+   */
+  private static SAXSource newSecuredSaxSource(InputStream stream) throws Exception {
+    return new SAXSource(JpXmlReaderFactory.createSecured(), new InputSource(stream));
+  }
+
+  /**
+   * Оборачивает StreamSource в SAXSource с защищенным от XXE ридером
+   *
+   * @param source источник данных
+   * @return источник для unmarshaller
+   */
+  private static Source toSecuredSource(Source source) throws Exception {
+    if (source instanceof StreamSource streamSource) {
+      SAXSource saxSource = new SAXSource(JpXmlReaderFactory.createSecured(), toInputSource(streamSource));
+      saxSource.setSystemId(streamSource.getSystemId());
+      return saxSource;
+    }
+    return source;
+  }
+
+  private static InputSource toInputSource(StreamSource streamSource) {
+    InputSource inputSource = streamSource.getInputStream() != null
+        ? new InputSource(streamSource.getInputStream())
+        : new InputSource(streamSource.getReader());
+    inputSource.setSystemId(streamSource.getSystemId());
+    inputSource.setPublicId(streamSource.getPublicId());
+    return inputSource;
   }
 
   /**
@@ -215,7 +262,7 @@ public final class UnmarshalUtils {
     }
     try {
       Unmarshaller jaxbUnmarshaller = getUnmarshaller(tClass, schema, eventHandler, classesToBeBound);
-      Object o = jaxbUnmarshaller.unmarshal(stream);
+      Object o = jaxbUnmarshaller.unmarshal(newSecuredSaxSource(stream));
       if (o instanceof JAXBElement) {
         o = ((JAXBElement) o).getValue();
       }
@@ -264,7 +311,7 @@ public final class UnmarshalUtils {
     }
     try {
       Unmarshaller jaxbUnmarshaller = getUnmarshaller(tClass, schema, eventHandler, classesToBeBound);
-      Object o = jaxbUnmarshaller.unmarshal(source);
+      Object o = jaxbUnmarshaller.unmarshal(toSecuredSource(source));
       if (o instanceof JAXBElement) {
         o = ((JAXBElement) o).getValue();
       }
@@ -286,7 +333,7 @@ public final class UnmarshalUtils {
   public static <T> T unmarshal(Source source, Class<T> tClass, Class... classesToBeBound) {
     try {
       Unmarshaller jaxbUnmarshaller = getUnmarshaller(tClass, null, null, classesToBeBound);
-      Object o = jaxbUnmarshaller.unmarshal(source);
+      Object o = jaxbUnmarshaller.unmarshal(toSecuredSource(source));
       if (o instanceof JAXBElement) {
         o = ((JAXBElement) o).getValue();
       }
@@ -324,20 +371,7 @@ public final class UnmarshalUtils {
    */
   public static <T> T unmarshalUnqualifiedNamespace(InputStream stream, Class<T> tClass, Class... classesToBeBound) {
     try {
-      XMLReader reader = XMLReaderFactory.createXMLReader();
-
-      reader.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
-      reader.setFeature("http://xml.org/sax/features/external-general-entities", false);
-      reader.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
-      reader.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
-
-      try {
-        reader.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
-        reader.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, "");
-        reader.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
-      } catch (Exception ignored) {
-        // Свойства могут быть недоступны для некоторых SAX-фабрик — это нормально
-      }
+      XMLReader reader = JpXmlReaderFactory.createSecured();
 
       UnqualifiedNamespaceFilter filter = new UnqualifiedNamespaceFilter();
       filter.setParent(reader);
@@ -353,7 +387,7 @@ public final class UnmarshalUtils {
     Unmarshaller jaxbUnmarshaller = jaxbContext.createUnmarshaller();
 
     if (scheme != null) {
-      jaxbUnmarshaller.setSchema(JPSchemaFactory.getSchema(scheme));
+      jaxbUnmarshaller.setSchema(JpSchemaFactory.getSchema(scheme));
       if (eventHandler != null) {
         jaxbUnmarshaller.setEventHandler(eventHandler);
       }

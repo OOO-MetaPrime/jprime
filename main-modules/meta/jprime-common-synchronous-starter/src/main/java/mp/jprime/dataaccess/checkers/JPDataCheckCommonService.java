@@ -15,7 +15,7 @@ import mp.jprime.json.JsonCondCustomValueUtils;
 import mp.jprime.lang.JPMap;
 import mp.jprime.security.AuthInfo;
 import mp.jprime.security.exceptions.JPSelectRightException;
-import mp.jprime.security.services.JPResourceAccess;
+import mp.jprime.security.JpResourceAccess;
 import mp.jprime.security.services.JPResourceAccessService;
 import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,29 +31,24 @@ import java.util.stream.Stream;
  */
 @Service
 public final class JPDataCheckCommonService implements JPDataCheckService {
-  private final Map<Class, CheckFilter> checkFilters = new HashMap<>();
-
-  // Проверка доступа
   private final JPResourceAccessService resourceAccessService;
+  private final Map<Class<?>, CheckFilter> checkFilters = new HashMap<>();
 
-  private JPDataCheckCommonService(@Autowired JPResourceAccessService accessService) {
+  private JPDataCheckCommonService(
+      @Autowired JPResourceAccessService accessService,
+      @Autowired(required = false) Collection<CheckFilter> filters) {
     this.resourceAccessService = accessService;
-  }
-
-  @Autowired(required = false)
-  private void setFilters(Collection<CheckFilter> filters) {
-    if (filters == null) {
-      return;
-    }
-    for (CheckFilter filter : filters) {
-      try {
-        FilterLink anno = filter.getClass().getAnnotation(FilterLink.class);
-        if (anno == null) {
-          continue;
+    if (filters != null) {
+      for (CheckFilter filter : filters) {
+        try {
+          FilterLink anno = filter.getClass().getAnnotation(FilterLink.class);
+          if (anno == null) {
+            continue;
+          }
+          checkFilters.put(anno.filterClass(), filter);
+        } catch (Exception e) {
+          throw JPRuntimeException.wrapException(e);
         }
-        checkFilters.put(anno.filterClass(), filter);
-      } catch (Exception e) {
-        throw JPRuntimeException.wrapException(e);
       }
     }
   }
@@ -130,7 +125,7 @@ public final class JPDataCheckCommonService implements JPDataCheckService {
   }
 
   @Override
-  public boolean check(Filter filter, JPMap data, AuthInfo auth, boolean notContainsDefaultValue) {
+  public boolean check(Filter filter, JPMap data, AuthInfo auth, JpNotContainsAction action) {
     if (filter == null) {
       return Boolean.TRUE;
     }
@@ -139,14 +134,14 @@ public final class JPDataCheckCommonService implements JPDataCheckService {
       return check(JsonCondCustomValueUtils.toAttrFilter("attr", f), valueData);
     } else {
       CheckFilter checkFilter = checkFilters.get(filter.getClass());
-      return checkFilter == null ? Boolean.FALSE : checkFilter.check(filter, data, auth, notContainsDefaultValue);
+      return checkFilter == null ? Boolean.FALSE : checkFilter.check(filter, data, auth, action);
     }
   }
 
   private Stream<JPObject> getListStream(JPSelect select, Collection<JPObject> objects) {
     String classCode = select.getJpClass();
     AuthInfo auth = select.getAuth();
-    JPResourceAccess access = select.getSource() == Source.USER ? resourceAccessService.checkRead(classCode, auth) : null;
+    JpResourceAccess access = select.getSource() == Source.USER ? resourceAccessService.checkRead(classCode, auth) : null;
     if (access != null && !access.isAccess()) {
       throw new JPSelectRightException(classCode);
     }
@@ -155,7 +150,7 @@ public final class JPDataCheckCommonService implements JPDataCheckService {
     Filter filter = select.getWhere();
     if (filter != null) {
       stream = stream
-          .filter(x -> check(filter, x.getData(), select.getAuth(), false));
+          .filter(x -> check(filter, x.getData(), select.getAuth(), JpNotContainsAction.NULL_VALUE));
     }
     return stream;
   }

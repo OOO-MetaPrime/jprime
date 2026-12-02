@@ -22,10 +22,17 @@ public class  JPBatchCreate extends JPBatchSave {
   private final Collection<String> conflictAttr;
   private final Collection<String> conflictSet;
 
-  private JPBatchCreate(Collection<Map<String, Object>> batches, boolean onConflictDoNothing, boolean upsert,
-                        Collection<String> conflictAttr, Collection<String> conflictSet, Source source,
-                        AuthInfo auth, String jpClass, Map<String, String> props) {
-    super(jpClass, source, auth, props);
+  private JPBatchCreate(Collection<Map<String, Object>> batches,
+                        boolean onConflictDoNothing,
+                        boolean upsert,
+                        Collection<String> conflictAttr,
+                        Collection<String> conflictSet,
+                        Source source,
+                        AuthInfo auth,
+                        String jpClass,
+                        Map<String, String> props,
+                        Map<String, String> rootObjectProps) {
+    super(jpClass, source, auth, props, rootObjectProps);
     this.onConflictDoNothing = onConflictDoNothing;
     this.upsert = upsert;
     if (upsert) {
@@ -150,8 +157,10 @@ public class  JPBatchCreate extends JPBatchSave {
      */
     @Override
     public JPBatchCreate build() {
-      return new JPBatchCreate(batches, onConflictDoNothing, upsert, conflictAttr, conflictSet,
-          source, auth, jpClass, props);
+      return new JPBatchCreate(
+          batches, onConflictDoNothing, upsert, conflictAttr, conflictSet,
+          source, auth, jpClass, props, rootObjectProps
+      );
     }
 
     /**

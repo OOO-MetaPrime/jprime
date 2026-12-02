@@ -15,21 +15,6 @@ public abstract class JPClassHandlerBase implements JPClassHandler {
   }
 
   @Override
-  public void beforeCommitCreate(JPCreate query) {
-
-  }
-
-  @Override
-  public void beforeCommitUpdate(JPUpdate query) {
-
-  }
-
-  @Override
-  public void beforeCommitDelete(JPDelete query) {
-
-  }
-
-  @Override
   public void beforeCreate(JPCreate query) {
 
   }
@@ -56,21 +41,6 @@ public abstract class JPClassHandlerBase implements JPClassHandler {
 
   @Override
   public void afterDelete(JPDelete query) {
-
-  }
-
-  @Override
-  public void afterCommitCreate(Comparable objectId, JPCreate query) {
-
-  }
-
-  @Override
-  public void afterCommitUpdate(JPUpdate query) {
-
-  }
-
-  @Override
-  public void afterCommitDelete(JPDelete query) {
 
   }
 }

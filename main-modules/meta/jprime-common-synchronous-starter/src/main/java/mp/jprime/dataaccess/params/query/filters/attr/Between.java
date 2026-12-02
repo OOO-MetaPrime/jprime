@@ -31,4 +31,9 @@ public class Between extends AttrValueFilter<Pair> {
   public Between ofAttr(String attrCode) {
     return new Between(attrCode, this.getValue());
   }
+
+  @Override
+  public boolean isEmpty() {
+    return getValue() == null || (getValue().getFrom() == null && getValue().getTo() == null);
+  }
 }

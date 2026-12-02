@@ -152,7 +152,7 @@ public interface JPSyncObjectRepositoryService {
   /**
    * Удаляет объект
    *
-   * @param query Парамеры для удаления
+   * @param query параметры для удаления
    * @return Количество удаленных объектов
    */
   Long delete(JPDelete query);
@@ -160,7 +160,7 @@ public interface JPSyncObjectRepositoryService {
   /**
    * Удаляет объекты по условию
    *
-   * @param query Парамеры для удаления
+   * @param query параметры для удаления
    * @return Количество удаленных объектов
    */
   Long delete(JPConditionalDelete query);

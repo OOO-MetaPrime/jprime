@@ -139,6 +139,12 @@ public enum JPType {
   VIRTUALREFERENCE("virtualReference", "Виртуальное значение", null);
 
   private static final Map<String, JPType> BY_CODE = new HashMap<>();
+  private static final Collection<JPType> META_TYPE = new ArrayList<>();
+  private static final Collection<JPType> PARAM_TYPE = new ArrayList<>();
+
+  private static final Collection<JPType> UM_META_TYPE = Collections.unmodifiableCollection(META_TYPE);
+  private static final Collection<JPType> UM_PARAM_TYPE = Collections.unmodifiableCollection(PARAM_TYPE);
+
   private static final Collection<JPType> ARRAY_TYPES = List.of(
       JPType.INT_ARRAY,
       JPType.LONG_ARRAY,
@@ -148,6 +154,16 @@ public enum JPType {
   static {
     for (JPType type : JPType.values()) {
       BY_CODE.put(type.getCode().toLowerCase(), type);
+      if (type != JPType.NONE) {
+        META_TYPE.add(type);
+      }
+      if (type != JPType.NONE &&
+          type != JPType.BACKREFERENCE &&
+          type != JPType.FILE &&
+          type != JPType.SIMPLEFRACTION &&
+          type != JPType.VIRTUALREFERENCE) {
+        PARAM_TYPE.add(type);
+      }
     }
   }
 
@@ -168,6 +184,24 @@ public enum JPType {
     this.code = code;
     this.title = title;
     this.javaClass = javaClass;
+  }
+
+  /**
+   * Список типов, которые можно использовать в мете
+   *
+   * @return Список всех параметров
+   */
+  public static Collection<JPType> getMetaTypes() {
+    return UM_META_TYPE;
+  }
+
+  /**
+   * Список типов, которые можно использовать для параметров
+   *
+   * @return Список всех параметров
+   */
+  public static Collection<JPType> getParamTypes() {
+    return UM_PARAM_TYPE;
   }
 
   /**

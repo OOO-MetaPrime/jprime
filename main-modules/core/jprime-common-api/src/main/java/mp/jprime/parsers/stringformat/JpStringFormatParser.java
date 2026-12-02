@@ -40,8 +40,15 @@ public interface JpStringFormatParser {
    * @param value Запрос
    * @return БИК по строке
    */
-  Result parseBik(String value);
+  Result parseBic(String value);
 
+  /**
+   * Выделяет номер международного банковского счета
+   *
+   * @param value Запрос
+   * @return номер международного анковского счета по строке
+   */
+  Result parseBankAccountIbanNumber(String value);
 
   /**
    * Выделяет номер банковского счета
@@ -92,12 +99,20 @@ public interface JpStringFormatParser {
   Result parseInnAny(String value);
 
   /**
-   * Выделяет КБК
+   * Выделяет КБК доходной части
    *
    * @param value Запрос
-   * @return КБК по строке
+   * @return КБК доходной части по строке
    */
   Result parseKbk(String value);
+
+  /**
+   * Выделяет КБК расходной части
+   *
+   * @param value Запрос
+   * @return КБК расходной по строке
+   */
+  Result parseKbkExp(String value);
 
   /**
    * Выделяет КПП
@@ -170,6 +185,14 @@ public interface JpStringFormatParser {
    * @return Строка с заглавной буквы
    */
   Result parseFio(String value);
+
+  /**
+   * Выделяет номер лицевого счета организации
+   *
+   * @param value Запрос
+   * @return Номер лицевого счета организации
+   */
+  Result parsePersonalOrgAccountNumber(String value);
 
   /**
    * Выделяет серию свидетельства ЗАГС

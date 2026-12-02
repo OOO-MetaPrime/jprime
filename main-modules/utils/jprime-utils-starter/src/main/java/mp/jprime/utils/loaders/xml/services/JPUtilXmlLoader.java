@@ -154,13 +154,24 @@ public final class JPUtilXmlLoader implements JPUtilLoader {
     if (jpDefValues != null) {
       modeList.add(
           JPUtilModeSettingsBean.of(
-              JPUtil.Mode.IN_PARAMS_DEF_VALUES, title + ". Значения по умолчанию", null,
-              DefaultInParams.class,
-              null, null, true,
-              JPAppendType.CUSTOM, null, null, null,
-              JPUtilSettings.DEFAULT_PARAMS.values(), false, false,
+              JPUtil.Mode.IN_PARAMS_DEF_VALUES,
+              title + ". Значения по умолчанию",
               null,
-              JPUtilDefValuesOutParams.CODE, null,
+              DefaultInParams.class,
+              null,
+              null,
+              null,
+              true,
+              JPAppendType.CUSTOM,
+              null,
+              null,
+              null,
+              JPUtilSettings.DEFAULT_PARAMS.values(),
+              false,
+              false,
+              null,
+              JPUtilDefValuesOutParams.CODE,
+              null,
               false
           )
       );
@@ -168,13 +179,24 @@ public final class JPUtilXmlLoader implements JPUtilLoader {
     if (jpCheck != null) {
       modeList.add(
           JPUtilModeSettingsBean.of(
-              JPUtil.Mode.CHECK_MODE, title + ". Проверка", null,
-              DefaultInParams.class,
-              null, null, true,
-              JPAppendType.CUSTOM, null, null, null,
-              JPUtilSettings.DEFAULT_PARAMS.values(), false, false,
+              JPUtil.Mode.CHECK_MODE,
+              title + ". Проверка",
               null,
-              JPUtilCheckOutParams.CODE, null,
+              DefaultInParams.class,
+              null,
+              null,
+              null,
+              true,
+              JPAppendType.CUSTOM,
+              null,
+              null,
+              null,
+              JPUtilSettings.DEFAULT_PARAMS.values(),
+              false,
+              false,
+              null,
+              JPUtilCheckOutParams.CODE,
+              null,
               false
           )
       );
@@ -188,14 +210,24 @@ public final class JPUtilXmlLoader implements JPUtilLoader {
         modeMap.put(jpMode, modeParams.keySet());
         modeList.add(
             JPUtilModeSettingsBean.of(
-                jpMode.getCode(), jpMode.getTitle(), xml.getQName(),
+                jpMode.getCode(),
+                jpMode.getTitle(),
+                xml.getQName(),
                 MapInParams.class,
-                null, null, true,
-                JPAppendType.getType(jpMode.getAppendType()),
-                null, null, null,
-                modeParams.values(), false, jpDefValues != null,
                 null,
-                modeResult.getType(), null,
+                null,
+                null,
+                true,
+                JPAppendType.getType(jpMode.getAppendType()),
+                null,
+                null,
+                null,
+                modeParams.values(),
+                false,
+                jpDefValues != null,
+                null,
+                modeResult.getType(),
+                null,
                 false
             )
         );
@@ -203,9 +235,14 @@ public final class JPUtilXmlLoader implements JPUtilLoader {
     }
 
     return JPUtilSettingsBean.of(
-        code, title, xml.getQName(),
-        xml.getJpPackage(), roles != null ? roles.getRoles() : null,
-        false, jpClasses != null ? jpClasses.getJpClasses() : null,
+        code,
+        title,
+        xml.getQName(),
+        xml.getJpPackage(),
+        roles != null ? roles.getRoles() : null,
+        null,
+        false,
+        jpClasses != null ? jpClasses.getJpClasses() : null,
         jpClassTags != null ? jpClassTags.getTags() : null,
         jpUtilTags != null ? jpUtilTags.getTags() : null,
         JPUtilXmlAction.of(

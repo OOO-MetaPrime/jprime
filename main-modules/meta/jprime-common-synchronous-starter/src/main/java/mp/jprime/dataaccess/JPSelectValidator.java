@@ -4,7 +4,7 @@ import mp.jprime.dataaccess.params.JPAggregate;
 import mp.jprime.dataaccess.params.JPSelect;
 import mp.jprime.security.AuthInfo;
 import mp.jprime.security.exceptions.JPSelectRightException;
-import mp.jprime.security.services.JPResourceAccess;
+import mp.jprime.security.JpResourceAccess;
 import mp.jprime.security.services.JPResourceAccessService;
 
 /**
@@ -18,22 +18,22 @@ public interface JPSelectValidator {
    */
   JPResourceAccessService getJPResourceAccessService();
 
-  default JPResourceAccess validate(JPSelect query) {
+  default JpResourceAccess validate(JPSelect query) {
     String classCode = query.getJpClass();
     AuthInfo auth = query.getAuth();
 
-    JPResourceAccess access = query.getSource() == Source.USER ? getJPResourceAccessService().checkRead(classCode, auth) : null;
+    JpResourceAccess access = query.getSource() == Source.USER ? getJPResourceAccessService().checkRead(classCode, auth) : null;
     if (access != null && !access.isAccess()) {
       throw new JPSelectRightException(classCode);
     }
     return access;
   }
 
-  default JPResourceAccess validate(JPAggregate query) {
+  default JpResourceAccess validate(JPAggregate query) {
     String classCode = query.getJpClass();
     AuthInfo auth = query.getAuth();
 
-    JPResourceAccess access = query.getSource() == Source.USER ? getJPResourceAccessService().checkRead(classCode, auth) : null;
+    JpResourceAccess access = query.getSource() == Source.USER ? getJPResourceAccessService().checkRead(classCode, auth) : null;
     if (access != null && !access.isAccess()) {
       throw new JPSelectRightException(classCode);
     }

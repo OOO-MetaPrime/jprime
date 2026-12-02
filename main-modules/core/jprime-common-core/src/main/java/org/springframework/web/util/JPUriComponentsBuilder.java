@@ -3,6 +3,8 @@ package org.springframework.web.util;
 import org.springframework.http.HttpHeaders;
 import org.springframework.web.reactive.function.server.ServerRequest;
 
+import java.net.URI;
+
 /**
  * Пришлось делать свою обертку, так как adaptFromForwardedHeaders в UriComponentsBuilder пакетной видимости
  */
@@ -20,7 +22,7 @@ public final class JPUriComponentsBuilder {
    * @since 4.1.5
    */
   public static UriComponentsBuilder fromServerRequest(ServerRequest request) {
-    return ForwardedHeaderUtils.adaptFromForwardedHeaders(request.uri(), request.headers().asHttpHeaders());
+    return fromServerRequest(request, null);
   }
 
   /**
@@ -35,10 +37,18 @@ public final class JPUriComponentsBuilder {
    * @since 4.1.5
    */
   public static UriComponentsBuilder fromServerRequest(ServerRequest request, String path) {
-    HttpHeaders httpHeaders = request.headers().asHttpHeaders();
-    String prefix = httpHeaders.getFirst("X-Forwarded-Prefix");
+    URI originalUri = request.uri();
+    HttpHeaders headers = request.headers().asHttpHeaders();
 
-    return ForwardedHeaderUtils.adaptFromForwardedHeaders(request.uri(), request.headers().asHttpHeaders())
-        .replacePath((prefix != null ? "/" + String.join("", prefix.split(",")) : "") + path);
+    ForwardedHeaderUtils.ForwardedInfo info = headers.containsHeader("Forwarded")
+        ? ForwardedHeaderUtils.parseStandardHeader(originalUri, headers)
+        : ForwardedHeaderUtils.parseXForwardedHeaders(originalUri, headers);
+
+    UriComponentsBuilder builder = info.uriComponentsBuilder();
+    if (path != null) {
+      String prefix = headers.getFirst("X-Forwarded-Prefix");
+      builder.replacePath((prefix != null ? "/" + String.join("", prefix.split(",")) : "") + path);
+    }
+    return builder;
   }
 }

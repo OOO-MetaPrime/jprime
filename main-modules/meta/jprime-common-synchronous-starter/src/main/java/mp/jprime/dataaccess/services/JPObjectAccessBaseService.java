@@ -2,6 +2,7 @@ package mp.jprime.dataaccess.services;
 
 import mp.jprime.dataaccess.beans.JPId;
 import mp.jprime.dataaccess.checkers.JPDataCheckService;
+import mp.jprime.dataaccess.checkers.JpNotContainsAction;
 import mp.jprime.dataaccess.params.JPSelect;
 import mp.jprime.dataaccess.params.query.Filter;
 import mp.jprime.lang.JPMap;
@@ -9,7 +10,7 @@ import mp.jprime.meta.JPClass;
 import mp.jprime.meta.JPMeta;
 import mp.jprime.meta.services.JPMetaStorage;
 import mp.jprime.security.AuthInfo;
-import mp.jprime.security.services.JPResourceAccess;
+import mp.jprime.security.JpResourceAccess;
 import mp.jprime.security.services.JPResourceAccessService;
 import mp.jprime.security.services.JPSecurityStorage;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -60,7 +61,7 @@ public abstract class JPObjectAccessBaseService {
     if (classCode == null || auth == null) {
       return false;
     }
-    JPResourceAccess access = getAccessService().checkCreate(classCode, auth);
+    JpResourceAccess access = getAccessService().checkCreate(classCode, auth);
     if (!access.isAccess()) {
       return false;
     }
@@ -76,7 +77,7 @@ public abstract class JPObjectAccessBaseService {
     if (classCode == null || auth == null) {
       return false;
     }
-    JPResourceAccess access = getAccessService().checkRead(classCode, auth);
+    JpResourceAccess access = getAccessService().checkRead(classCode, auth);
     return access.isAccess();
   }
 
@@ -84,7 +85,7 @@ public abstract class JPObjectAccessBaseService {
     if (classCode == null || auth == null) {
       return false;
     }
-    JPResourceAccess access = getAccessService().checkUpdate(classCode, auth);
+    JpResourceAccess access = getAccessService().checkUpdate(classCode, auth);
     return access.isAccess();
   }
 
@@ -92,11 +93,11 @@ public abstract class JPObjectAccessBaseService {
     if (classCode == null || auth == null) {
       return false;
     }
-    JPResourceAccess access = getAccessService().checkDelete(classCode, auth);
+    JpResourceAccess access = getAccessService().checkDelete(classCode, auth);
     return access.isAccess();
   }
 
-  protected JPSelect toSelect(JPId id, JPClass jpClass, JPResourceAccess access, AuthInfo auth) {
+  protected JPSelect toSelect(JPId id, JPClass jpClass, JpResourceAccess access, AuthInfo auth) {
     return JPSelect.from(id.getJpClass())
         .attr(jpClass.hasAttr(JPMeta.Attr.JPPACKAGE) ? JPMeta.Attr.JPPACKAGE : jpClass.getPrimaryKeyAttr().getCode())
         .where(
@@ -109,7 +110,7 @@ public abstract class JPObjectAccessBaseService {
         .build();
   }
 
-  protected JPSelect toSelect(Collection<? extends Comparable> keys, JPClass jpClass, JPResourceAccess access, AuthInfo auth) {
+  protected JPSelect toSelect(Collection<? extends Comparable> keys, JPClass jpClass, JpResourceAccess access, AuthInfo auth) {
     return JPSelect.from(jpClass)
         .attr(jpClass.hasAttr(JPMeta.Attr.JPPACKAGE) ? JPMeta.Attr.JPPACKAGE : jpClass.getPrimaryKeyAttr().getCode())
         .where(
@@ -122,7 +123,7 @@ public abstract class JPObjectAccessBaseService {
         .build();
   }
 
-  protected Filter getFilter(Filter selectWhere, JPResourceAccess access) {
+  protected Filter getFilter(Filter selectWhere, JpResourceAccess access) {
     Filter filter = access == null ? null : access.getFilter();
     if (filter == null) {
       filter = selectWhere;
@@ -132,7 +133,12 @@ public abstract class JPObjectAccessBaseService {
     return filter;
   }
 
-  protected boolean checkData(Filter filter, JPMap data, AuthInfo auth, boolean notContainsDefaultValue) {
-    return getDataCheckService().check(filter, data, auth, notContainsDefaultValue);
+  protected boolean checkData(Filter filter, JPMap data, AuthInfo auth, boolean defaultValue) {
+    return getDataCheckService().check(
+        filter,
+        data,
+        auth,
+        defaultValue ? JpNotContainsAction.TRUE : JpNotContainsAction.FALSE
+    );
   }
 }

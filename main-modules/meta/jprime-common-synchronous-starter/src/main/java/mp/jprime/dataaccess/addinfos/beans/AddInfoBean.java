@@ -6,13 +6,7 @@ import mp.jprime.dataaccess.addinfos.AddInfo;
  * Реализация AddInfo
  */
 public final class AddInfoBean implements AddInfo {
-  /**
-   * Код
-   */
   private final String code;
-  /**
-   * Информация
-   */
   private final String info;
 
   private AddInfoBean(String code, String info) {
@@ -20,21 +14,11 @@ public final class AddInfoBean implements AddInfo {
     this.info = info;
   }
 
-  /**
-   * Код сведений
-   *
-   * @return Код сведений
-   */
   @Override
   public String getCode() {
     return code;
   }
 
-  /**
-   * Информация
-   *
-   * @return Информация
-   */
   @Override
   public String getInfo() {
     return info;
@@ -76,7 +60,7 @@ public final class AddInfoBean implements AddInfo {
      *
      * @return AddInfoBean
      */
-    public AddInfoBean build() {
+    public AddInfo build() {
       return new AddInfoBean(code, info);
     }
 

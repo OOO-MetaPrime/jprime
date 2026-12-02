@@ -7,23 +7,26 @@ import mp.jprime.dataaccess.params.JPSave;
 import mp.jprime.dataaccess.params.JPUpdate;
 import mp.jprime.exceptions.JPAppRuntimeException;
 import mp.jprime.exceptions.JPRuntimeException;
+import mp.jprime.files.FileTypeDetector;
 import mp.jprime.files.JPFileCommonInfo;
 import mp.jprime.files.beans.FileInfo;
 import mp.jprime.files.beans.JPFileCommonInfoBean;
 import mp.jprime.globalsettings.JPGlobalSettingsService;
 import mp.jprime.globalsettings.enums.JPGlobalSettings;
+import mp.jprime.lang.JPStringArray;
 import mp.jprime.meta.JPAttr;
 import mp.jprime.meta.JPClass;
 import mp.jprime.meta.JPFile;
 import mp.jprime.meta.beans.JPType;
 import mp.jprime.meta.services.JPMetaStorage;
+import mp.jprime.parsers.ParserService;
 import mp.jprime.repositories.JPFileStorage;
 import mp.jprime.repositories.JPFileUploader;
 import mp.jprime.repositories.JPStorage;
 import mp.jprime.repositories.RepositoryGlobalStorage;
 import mp.jprime.security.AuthInfo;
 import mp.jprime.security.services.JPSecurityStorage;
-import mp.jprime.streams.UploadInputStream;
+import mp.jprime.streams.JpRereadInputStream;
 import mp.jprime.utils.JPStringUtils;
 import org.apache.commons.compress.archivers.ArchiveEntry;
 import org.apache.commons.compress.archivers.ArchiveException;
@@ -72,27 +75,30 @@ public final class JPFileCommonUploader implements JPFileUploader {
   private final JPMetaStorage metaStorage;
   private final JPObjectAccessService objectAccessService;
   private final JPSecurityStorage securityManager;
+  private final ParserService parserService;
   private final RepositoryGlobalStorage repositoryStorage;
 
   private JPFileCommonUploader(@Autowired JPGlobalSettingsService globalSettingsService,
                                @Autowired JPMetaStorage metaStorage,
                                @Autowired JPObjectAccessService objectAccessService,
                                @Autowired JPSecurityStorage securityManager,
+                               @Autowired ParserService parserService,
                                @Autowired RepositoryGlobalStorage repositoryStorage) {
     this.globalSettingsService = globalSettingsService;
     this.metaStorage = metaStorage;
     this.objectAccessService = objectAccessService;
     this.securityManager = securityManager;
+    this.parserService = parserService;
     this.repositoryStorage = repositoryStorage;
   }
 
   @Override
-  public JPFileCommonInfo upload(String storageCode, String storagePath, String fileName, InputStream is) {
+  public JPFileCommonInfo upload(String storageCode, String storagePath, String fileNamePath, String fileName, InputStream is) {
     JPFileStorage storage = getStorage(storageCode);
     if (is == null || storage == null) {
       return JPFileCommonInfoBean.newBuilder().build();
     }
-    return upload(storage, storagePath, fileName, null, is);
+    return upload(storage, storagePath, fileNamePath, fileName, is);
   }
 
   private JPFileStorage getStorage(String storageCode) {
@@ -103,7 +109,7 @@ public final class JPFileCommonUploader implements JPFileUploader {
     return fileStorage;
   }
 
-  private JPFileCommonInfo upload(JPFileStorage storage, String storagePath, String fileName, String fileNamePath, InputStream is) {
+  private JPFileCommonInfo upload(JPFileStorage storage, String storagePath, String fileNamePath, String fileName, InputStream is) {
     if (is == null || storage == null) {
       return JPFileCommonInfoBean.newBuilder().build();
     }
@@ -111,7 +117,10 @@ public final class JPFileCommonUploader implements JPFileUploader {
     String fileExt = getFileExtension(fileName);
     String fileCode = getNewFileCode() + "." + fileExt;
     if (fileNamePath != null) {
-      fileCode = fileNamePath.concat("/").concat(fileCode);
+      if (!fileNamePath.endsWith("/")) {
+        fileNamePath = fileNamePath.concat("/");
+      }
+      fileCode = fileNamePath.concat(fileCode);
     }
 
     FileInfo fileInfo = storage.save(storagePath, fileCode, is);
@@ -131,15 +140,17 @@ public final class JPFileCommonUploader implements JPFileUploader {
   }
 
   @Override
-  public JPCreate.Builder upload(JPCreate.Builder builder, Map<String, UploadInputStream> attrStreams) {
+  public JPCreate.Builder upload(JPCreate.Builder builder, Map<String, JpRereadInputStream> attrStreams) {
     if (attrStreams == null || attrStreams.isEmpty()) {
       return builder;
     }
     check(attrStreams, builder.getSource());
 
     attrStreams.forEach((attr, value) -> {
-      try (UploadInputStream is = value) {
-        upload(builder, attr, is.getName(), is.getInputStream());
+      try (InputStream is = value.getInputStream()) {
+        upload(builder, attr, value.getName(), is);
+      } catch (Exception e) {
+        throw JPRuntimeException.wrapException(e);
       }
     });
     return builder;
@@ -158,15 +169,17 @@ public final class JPFileCommonUploader implements JPFileUploader {
   }
 
   @Override
-  public JPUpdate.Builder upload(JPUpdate.Builder builder, Map<String, UploadInputStream> attrStreams) {
+  public JPUpdate.Builder upload(JPUpdate.Builder builder, Map<String, JpRereadInputStream> attrStreams) {
     if (attrStreams == null || attrStreams.isEmpty()) {
       return builder;
     }
     check(attrStreams, builder.getSource());
 
     attrStreams.forEach((attr, value) -> {
-      try (UploadInputStream is = value) {
-        upload(builder, attr, is.getName(), is.getInputStream());
+      try (InputStream is = value.getInputStream()) {
+        upload(builder, attr, value.getName(), is);
+      } catch (Exception e) {
+        throw JPRuntimeException.wrapException(e);
       }
     });
     return builder;
@@ -192,28 +205,72 @@ public final class JPFileCommonUploader implements JPFileUploader {
     return JPStringUtils.applyDataTimeTemplate(path);
   }
 
+  private Collection<String> getAllowExtList() {
+    Boolean enabled = parserService.parseTo(
+        Boolean.class,
+        globalSettingsService.getValue(JPGlobalSettings.FILES_LIMITS_ALLOW_EXTS_ENABLED.getCode())
+    );
+    if (enabled == null || !enabled) {
+      return Collections.emptyList();
+    }
+
+    JPStringArray value = parserService.parseTo(
+        JPStringArray.class,
+        globalSettingsService.getValue(JPGlobalSettings.FILES_LIMITS_ALLOW_EXTS.getCode())
+    );
+    return value == null ? Collections.emptySet() : value.toList().stream()
+        .map(x -> x.strip().toLowerCase())
+        .collect(Collectors.toSet());
+  }
+
   private Long getMaxFileSize() {
-    Integer maxFileSize = globalSettingsService.getValue(JPGlobalSettings.FILES_LIMITS_MAX_FILE_SIZE.getCode());
+    Integer maxFileSize = parserService.parseTo(
+        Integer.class,
+        globalSettingsService.getValue(JPGlobalSettings.FILES_LIMITS_MAX_FILE_SIZE.getCode())
+    );
     // В байтах
     return maxFileSize != null && maxFileSize > 0 ? maxFileSize.longValue() * 1024 * 1024 : null;
   }
 
-  private void check(Map<String, UploadInputStream> attrStreams, Source source) {
+  private void check(Map<String, JpRereadInputStream> attrStreams, Source source) {
     if (source != Source.USER) {
       return;
     }
 
-    Integer maxUploadFileCount = globalSettingsService.getValue(JPGlobalSettings.FILES_LIMITS_MAX_UPLOAD_FILE_COUNT.getCode());
+    Integer maxUploadFileCount = parserService.parseTo(
+        Integer.class,
+        globalSettingsService.getValue(JPGlobalSettings.FILES_LIMITS_MAX_UPLOAD_FILE_COUNT.getCode())
+    );
     if (maxUploadFileCount != null && maxUploadFileCount > 0 && maxUploadFileCount < attrStreams.size()) {
       throw new JPAppRuntimeException("mp.jprime.upload.limit.maxUploadFileCount.error", "Превышен лимит одновременно загружаемых файлов");
     }
 
+    Collection<String> allowExtList = getAllowExtList();
     Long maxFileSize = getMaxFileSize();
-    if (maxFileSize != null) {
-      for (UploadInputStream uis : attrStreams.values()) {
-        Long bytes = uis.getBytes();
-        if (bytes != null && maxFileSize < bytes) {
-          throw new JPAppRuntimeException("mp.jprime.upload.limit.maxFileSize.error", "Превышен разрешенный размер загружаемого файла");
+
+    boolean checkFiles = !allowExtList.isEmpty() || maxFileSize != null;
+    if (checkFiles) {
+      for (JpRereadInputStream ufc : attrStreams.values()) {
+        // Проверяем тип файла
+        if (!allowExtList.isEmpty()) {
+          if (!allowExtList.contains(ufc.getFileExtension().toLowerCase())) {
+            throw new JPAppRuntimeException("mp.jprime.upload.limit.allowExts.error", "Тип файла " + ufc.getName() + " не разрешен к загрузке");
+          }
+          try (InputStream is = ufc.getInputStream()) {
+            boolean check = FileTypeDetector.isMatch(ufc.getName(), is);
+            if (!check) {
+              throw new JPAppRuntimeException("mp.jprime.upload.limit.allowExts.conflict", "Расширение файла " + ufc.getName() + " не соответствует содержимому");
+            }
+          } catch (Exception e) {
+            throw JPRuntimeException.wrapException(e);
+          }
+        }
+        // Проверяем размер файла
+        if (maxFileSize != null) {
+          Long bytes = ufc.getBytes();
+          if (bytes != null && maxFileSize < bytes) {
+            throw new JPAppRuntimeException("mp.jprime.upload.limit.maxFileSize.error", "Превышен разрешенный размер загружаемого файла");
+          }
         }
       }
     }
@@ -252,8 +309,16 @@ public final class JPFileCommonUploader implements JPFileUploader {
     }
 
     Long fileMaxSize = getMaxFileSize();
-    Integer maxUploadFileCount = globalSettingsService.getValue(JPGlobalSettings.FILES_LIMITS_MAX_UPLOAD_FILE_COUNT.getCode());
-    Integer maxArchiveFilesSize = globalSettingsService.getValue(JPGlobalSettings.FILES_LIMITS_MAX_ARCHIVE_FILES_SIZE.getCode());
+
+    Integer maxUploadFileCount = parserService.parseTo(
+        Integer.class,
+        globalSettingsService.getValue(JPGlobalSettings.FILES_LIMITS_MAX_UPLOAD_FILE_COUNT.getCode())
+    );
+
+    Integer maxArchiveFilesSize = parserService.parseTo(
+        Integer.class,
+        globalSettingsService.getValue(JPGlobalSettings.FILES_LIMITS_MAX_ARCHIVE_FILES_SIZE.getCode())
+    );
 
     if ((fileMaxSize == null || fileMaxSize == 0) &&
         (maxUploadFileCount == null || maxUploadFileCount == 0) &&
@@ -372,7 +437,7 @@ public final class JPFileCommonUploader implements JPFileUploader {
     if (storage != null) {
       JPFileStorage saveStorage = userPrecheck ? precheckStorage : storage;
       // Загружаем
-      fileInfo = upload(saveStorage, storagePath, fileName, fileNamePath, wrapAndCheck(is, source));
+      fileInfo = upload(saveStorage, storagePath, fileNamePath, fileName, wrapAndCheck(is, source));
 
       try {
         // Проверяем загруженный архив
@@ -382,7 +447,7 @@ public final class JPFileCommonUploader implements JPFileUploader {
           String path = fileInfo.getStorageFilePath();
           String tmpFileName = fileInfo.getStorageFileName();
           // Перегружаем в нормальное хранилище
-          fileInfo = upload(storage, storagePath, fileName, fileNamePath, saveStorage.read(path, tmpFileName));
+          fileInfo = upload(storage, storagePath, fileNamePath, fileName, saveStorage.read(path, tmpFileName));
           saveStorage.delete(path, tmpFileName);
         }
       } catch (JPAppRuntimeException e) {
@@ -426,7 +491,7 @@ public final class JPFileCommonUploader implements JPFileUploader {
     if (storagePath == null || storagePath.isEmpty()) {
       return null;
     }
-    String[] pathParts =  storagePath.split("/", 2);
+    String[] pathParts = storagePath.split("/", 2);
     String filePart = pathParts.length == 2 ? pathParts[1] : null;
     String fileNameTemplate = filePart != null && !filePart.isBlank() ? filePart : null;
 

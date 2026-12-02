@@ -68,7 +68,7 @@ public class ConnectionInfoBean implements ConnectionInfo {
      *
      * @return JPSelect
      */
-    public ConnectionInfoBean build() {
+    public ConnectionInfo build() {
       return new ConnectionInfoBean(username, userIP);
     }
 

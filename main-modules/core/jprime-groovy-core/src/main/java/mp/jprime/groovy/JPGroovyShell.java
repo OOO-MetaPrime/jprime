@@ -24,6 +24,18 @@ public interface JPGroovyShell {
   void setVariable(String name, Object value);
 
   /**
+   * Устанавливает значения переменных
+   *
+   * @param values Значения
+   */
+  default void setVariables(Map<String, ?> values) {
+    if (values == null || values.isEmpty()) {
+      return;
+    }
+    values.forEach(this::setVariable);
+  }
+
+  /**
    * Убирает значение переменной из контекста
    *
    * @param name Имя переменной

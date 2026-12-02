@@ -18,7 +18,7 @@ import java.util.function.Function;
  * Функция преобразование даты в целое число
  */
 @Service
-public final class JPDateToIntFunction extends JPDataBaseFunction<Integer> {
+public final class JpDateToIntFunction extends JPDataBaseFunction<Integer> {
   /**
    * Кодовое имя функции
    */
@@ -54,7 +54,7 @@ public final class JPDateToIntFunction extends JPDataBaseFunction<Integer> {
 
   private final ParserService parserService;
 
-  private JPDateToIntFunction(@Autowired ParserService parserService) {
+  private JpDateToIntFunction(@Autowired ParserService parserService) {
     this.parserService = parserService;
   }
 

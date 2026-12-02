@@ -32,4 +32,9 @@ public class IN extends AttrValueFilter<Collection<? extends Comparable>> {
   public IN ofAttr(String attrCode) {
     return new IN(attrCode, this.getValue());
   }
+
+  @Override
+  public boolean isEmpty() {
+    return getValue() == null || getValue().isEmpty();
+  }
 }

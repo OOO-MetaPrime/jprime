@@ -10,6 +10,9 @@
       <tag>person</tag>
       <tag>personCard</tag>
     </tags>
+    <rootProps>
+      <rootProp prop="prop1" attr="name"/>
+    </rootProps>
 		<jpAttrs>
 			<jpAttr>
 				<guid>3e4cc29e-9ab4-4cce-86ff-9d4f9a42d923</guid>

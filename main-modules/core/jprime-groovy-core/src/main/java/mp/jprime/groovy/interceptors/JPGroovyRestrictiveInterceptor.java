@@ -228,6 +228,9 @@ public final class JPGroovyRestrictiveInterceptor extends GroovyInterceptor {
   @Override
   public Object onStaticCall(Invoker invoker, @SuppressWarnings("rawtypes") Class receiver,
                              String method, Object... args) throws Throwable {
+    if (receiver == mp.jprime.groovy.sandbox.impl.Checker.class) {
+      return invoker.call(receiver, method, args);
+    }
     if (isAllowedClass(receiver) || isScriptClass(receiver)) {
       return super.onStaticCall(invoker, receiver, method, args);
     } else {

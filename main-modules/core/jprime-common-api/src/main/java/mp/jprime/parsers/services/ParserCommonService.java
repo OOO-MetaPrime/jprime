@@ -16,29 +16,30 @@ import java.util.Map;
  */
 @Service
 public final class ParserCommonService implements ParserService {
-  /**
-   * Все парсеры
-   */
-  private final Map<Class, Map<Class, TypeParser>> parsers = new HashMap<>();
+  private final Map<Class<?>, Map<Class<?>, TypeParser<?, ?>>> parsers = new HashMap<>();
 
-  private ParserCommonService(@Autowired(required = false) Collection<TypeParser> parsers) {
-    if (parsers == null) {
-      return;
-    }
-    for (TypeParser parser : parsers) {
-      parser.setParserService(this);
+  private ParserCommonService(
+      @Autowired(required = false) Collection<TypeParser<?, ?>> parsers) {
+    if (parsers != null) {
+      for (TypeParser<?, ?> parser : parsers) {
+        parser.setParserService(this);
 
-      this.parsers.computeIfAbsent(parser.getInputType(), x -> new HashMap<>()).put(parser.getOutputType(), parser);
+        this.parsers.computeIfAbsent(parser.getInputType(), x -> new HashMap<>()).put(parser.getOutputType(), parser);
+      }
     }
   }
 
-  /**
-   * Приводит значение к указанному типу
-   *
-   * @param to    Выходной тип
-   * @param value Значение
-   * @return Значение
-   */
+  @Override
+  public String toString(Object value) {
+    if (value == null) {
+      return null;
+    }
+    if (value.getClass() == String.class) {
+      return parseString((String) value);
+    }
+    return parseTo(String.class, value);
+  }
+
   @SuppressWarnings("unchecked")
   @Override
   public <T> T parseTo(Class<T> to, Object value) {
@@ -48,21 +49,20 @@ public final class ParserCommonService implements ParserService {
     if (to == null) {
       throw new IllegalArgumentException("Unset destination type <to> on call ParserService!");
     }
-    if (to.isInstance(value)) {
+    if (value.getClass() == to || to.isInstance(value)) {
       if (to == String.class) {
-        String s = ((String) value).trim();
-        value = s.isEmpty() ? null : s;
+        value = parseString((String) value);
       }
       return (T) value;
     }
-    Map<Class, TypeParser> map = parsers.get(value.getClass());
+    Map<Class<?>, TypeParser<?, ?>> map = parsers.get(value.getClass());
     if (map == null && value instanceof Collection) {
       map = parsers.get(Collection.class);
     }
     if (map == null) {
       throw new JPParserNotFoundException(String.format("Not found parser from {%s} to {%s} class", value.getClass(), to));
     }
-    TypeParser parser = map.get(to);
+    TypeParser<?, ?> parser = map.get(to);
     if (parser == null) {
       throw new JPParserNotFoundException(String.format("Not found parser from {%s} to {%s} class", value.getClass(), to));
     }
@@ -74,42 +74,32 @@ public final class ParserCommonService implements ParserService {
     }
   }
 
-  /**
-   * Проверяет возможность приведения к указанному типу
-   *
-   * @param to    Выходной тип
-   * @param value Значение
-   * @return Признак возможности успешного приведения к указанному типу
-   */
   @Override
   public boolean isParsable(Class<?> to, Object value) {
     if (to == null) {
       throw new IllegalArgumentException("Unset destination type <to> on call ParserService!");
     }
-    if (value == null || to.isInstance(value)) {
+    if (value == null || value.getClass() == to || to.isInstance(value)) {
       return true;
     }
     try {
-      Object result = parseTo(to, value);
-      return result != null;
+      return parseTo(to, value) != null;
     } catch (Exception e) {
       return false;
     }
   }
 
-  /**
-   * Возвращает парсер по приводимым типам
-   *
-   * @param from Входной тип
-   * @param to   Выходной тип
-   * @return Парсер типов
-   */
   @Override
-  public TypeParser getParser(Class from, Class to) {
-    Map<Class, TypeParser> map = parsers.get(from);
-    if (map == null) {
+  public TypeParser<?, ?> getParser(Class<?> from, Class<?> to) {
+    Map<Class<?>, TypeParser<?, ?>> map = parsers.get(from);
+    return map == null ? null : map.get(to);
+  }
+
+  private String parseString(String value) {
+    if (value == null) {
       return null;
     }
-    return map.get(to);
+    String s = value.strip();
+    return s.isEmpty() ? null : s;
   }
 }

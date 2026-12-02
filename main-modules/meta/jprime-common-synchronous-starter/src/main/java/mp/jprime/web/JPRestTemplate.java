@@ -3,21 +3,22 @@ package mp.jprime.web;
 import mp.jprime.exceptions.JPRuntimeException;
 import mp.jprime.json.services.JPJsonMapper;
 import mp.jprime.xml.services.JPXmlMapper;
+import org.apache.hc.client5.http.config.ConnectionConfig;
 import org.apache.hc.client5.http.config.RequestConfig;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
-import org.apache.hc.client5.http.socket.ConnectionSocketFactory;
-import org.apache.hc.client5.http.socket.PlainConnectionSocketFactory;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
+import org.apache.hc.client5.http.ssl.ClientTlsStrategyBuilder;
+import org.apache.hc.client5.http.ssl.HostnameVerificationPolicy;
 import org.apache.hc.client5.http.ssl.NoopHostnameVerifier;
-import org.apache.hc.client5.http.ssl.SSLConnectionSocketFactory;
-import org.apache.hc.core5.http.config.RegistryBuilder;
+import org.apache.hc.client5.http.ssl.TlsSocketStrategy;
 import org.apache.hc.core5.ssl.SSLContexts;
-import org.apache.hc.core5.util.Timeout;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.core.io.Resource;
+import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.RequestEntity;
 import org.springframework.http.ResponseEntity;
@@ -26,19 +27,25 @@ import org.springframework.http.converter.StringHttpMessageConverter;
 import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
 import org.springframework.http.converter.xml.JacksonXmlHttpMessageConverter;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 import javax.net.ssl.SSLContext;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.TimeUnit;
 
 /**
- * RestTemplate
+ * RestClient
  */
 @Service
 public final class JPRestTemplate {
-  private final RestTemplate restTemplate;
-  private final RestTemplate restExchangeTemplate;
+  private static final int CONNECT_TIMEOUT = 10;
+  private static final int READ_TIMEOUT = 20;
+  private static final int MAX_CONN_TOTAL = 100;
+  private static final int MAX_CONN_PER_ROUTE = 20;
+
+  private final RestClient restClient;
+  private final RestClient restExchangeClient;
 
   private JPRestTemplate(@Autowired JPJsonMapper jsonMapper,
                          @Autowired JPXmlMapper xmlMapper) {
@@ -47,22 +54,26 @@ public final class JPRestTemplate {
           .loadTrustMaterial(null, (cert, authType) -> true)
           .build();
 
-      PoolingHttpClientConnectionManager connectionManager = new PoolingHttpClientConnectionManager(
-          RegistryBuilder.<ConnectionSocketFactory>create()
-              .register("https", new SSLConnectionSocketFactory(sslContext, NoopHostnameVerifier.INSTANCE))
-              .register("http", new PlainConnectionSocketFactory())
-              .build()
-      );
-      connectionManager.setMaxTotal(100);
-      connectionManager.setDefaultMaxPerRoute(20);
+      TlsSocketStrategy tlsSocketStrategy = ClientTlsStrategyBuilder.create()
+          .setSslContext(sslContext)
+          .setHostVerificationPolicy(HostnameVerificationPolicy.CLIENT)
+          .setHostnameVerifier(NoopHostnameVerifier.INSTANCE)
+          .buildClassic();
 
-      int connectTimeout = 10;
-      int readTimeout = 20;
+      ConnectionConfig connConfig = ConnectionConfig.custom()
+          .setConnectTimeout(CONNECT_TIMEOUT, TimeUnit.SECONDS)
+          .build();
+
+      PoolingHttpClientConnectionManager connectionManager = PoolingHttpClientConnectionManagerBuilder.create()
+          .setTlsSocketStrategy(tlsSocketStrategy)
+          .setDefaultConnectionConfig(connConfig)
+          .setMaxConnTotal(MAX_CONN_TOTAL)
+          .setMaxConnPerRoute(MAX_CONN_PER_ROUTE)
+          .build();
 
       RequestConfig requestConfig = RequestConfig.custom()
-          .setConnectTimeout(Timeout.of(connectTimeout, TimeUnit.SECONDS))
-          .setResponseTimeout(Timeout.of(readTimeout, TimeUnit.SECONDS))
-          .setConnectionRequestTimeout(Timeout.of(readTimeout, TimeUnit.SECONDS))
+          .setResponseTimeout(READ_TIMEOUT, TimeUnit.SECONDS)
+          .setConnectionRequestTimeout(READ_TIMEOUT, TimeUnit.SECONDS)
           .build();
 
       CloseableHttpClient httpClient = HttpClients.custom()
@@ -72,36 +83,89 @@ public final class JPRestTemplate {
 
       HttpComponentsClientHttpRequestFactory factory = new HttpComponentsClientHttpRequestFactory(httpClient);
 
-      this.restTemplate = new RestTemplateBuilder()
+      this.restClient = RestClient.builder()
           .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
           .defaultHeader(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE)
-          .messageConverters(
-              new StringHttpMessageConverter(StandardCharsets.UTF_8),
-              new JacksonXmlHttpMessageConverter(xmlMapper.getObjectMapper()),
-              new JacksonJsonHttpMessageConverter(jsonMapper.getObjectMapper())
-          )
-          .requestFactory(() -> factory)
+          .configureMessageConverters(builder -> {
+            builder.withStringConverter(new StringHttpMessageConverter(StandardCharsets.UTF_8));
+            builder.withXmlConverter(new JacksonXmlHttpMessageConverter(xmlMapper.getObjectMapper()));
+            builder.withJsonConverter(new JacksonJsonHttpMessageConverter(jsonMapper.getObjectMapper()));
+          })
+          .requestFactory(factory)
           .build();
 
-      this.restExchangeTemplate = new RestTemplateBuilder()
-          .requestFactory(() -> factory)
+      this.restExchangeClient = RestClient.builder()
+          .requestFactory(factory)
           .build();
     } catch (Exception e) {
       throw JPRuntimeException.wrapException(e);
     }
   }
 
-  public RestTemplate getRestTemplate() {
-    return restTemplate;
+  public RestClient getRestClient() {
+    return restClient;
   }
 
   /**
    * Запрос на скачивание файла
    *
    * @param entity RequestEntity
-   * @return ResponseEntity<Resource
+   * @return ResponseEntity&lt;Resource&gt;
    */
   public ResponseEntity<Resource> exchange(RequestEntity<?> entity) {
-    return restExchangeTemplate.exchange(entity, Resource.class);
+    return send(restExchangeClient, entity.getUrl(), entity.getMethod(), entity.getHeaders(), entity.getBody(), Resource.class);
+  }
+
+  /**
+   * Отправка запроса
+   *
+   * @param entity       RequestEntity
+   * @param responseType тип ответа
+   * @return ResponseEntity&lt;T&gt;
+   */
+  public <T> ResponseEntity<T> exchange(RequestEntity<?> entity, Class<T> responseType) {
+    return send(restClient, entity.getUrl(), entity.getMethod(), entity.getHeaders(), entity.getBody(), responseType);
+  }
+
+  /**
+   * Отправка запроса
+   *
+   * @param url          URL
+   * @param method       метод запроса
+   * @param entity       сущность запроса
+   * @param responseType тип ответа
+   * @return ResponseEntity&lt;T&gt;
+   */
+  public <T> ResponseEntity<T> exchange(String url, HttpMethod method, HttpEntity<?> entity, Class<T> responseType) {
+    return send(restClient, URI.create(url), method, entity.getHeaders(), entity.getBody(), responseType);
+  }
+
+  /**
+   * Отправка запроса
+   *
+   * @param url          URL
+   * @param method       метод запроса
+   * @param headers      заголовки запроса
+   * @param responseType тип ответа
+   * @return ResponseEntity&lt;T&gt;
+   */
+  public <T> ResponseEntity<T> exchange(String url, HttpMethod method, HttpHeaders headers, Class<T> responseType) {
+    return send(restClient, URI.create(url), method, headers, null, responseType);
+  }
+
+  private <T> ResponseEntity<T> send(RestClient client,
+                                     URI url,
+                                     HttpMethod method,
+                                     HttpHeaders headers,
+                                     Object body,
+                                     Class<T> responseType) {
+    RestClient.RequestBodySpec spec = client.method(method).uri(url);
+    if (headers != null) {
+      spec.headers(h -> h.addAll(headers));
+    }
+    if (body != null) {
+      spec.body(body);
+    }
+    return spec.retrieve().toEntity(responseType);
   }
 }

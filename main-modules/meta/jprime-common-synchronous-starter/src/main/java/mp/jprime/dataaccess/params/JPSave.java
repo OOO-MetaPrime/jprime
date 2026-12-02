@@ -14,20 +14,17 @@ import java.util.Map;
 /**
  * Базовый класс для создания/обновления
  */
-public abstract class JPSave extends JPBaseOperation {
+public abstract class JPSave extends JpBaseOperation {
   private final JPMutableData data;
   private final Collection<String> systemAttrs;
 
-  /**
-   * Конструктор
-   *
-   * @param data   Значение атрибута
-   * @param source Источник данных
-   * @param auth   Данные аутентификации
-   */
-  protected JPSave(Map<String, Object> data, Collection<String> systemAttrs, Source source,
-                   AuthInfo auth, Map<String, String> props) {
-    super(source, auth, props);
+  protected JPSave(Map<String, Object> data,
+                   Collection<String> systemAttrs,
+                   Source source,
+                   AuthInfo auth,
+                   Map<String, String> props,
+                   Map<String, String> rootObjectProps) {
+    super(source, auth, props, rootObjectProps);
     this.data = JPMutableData.of(data);
     this.systemAttrs = systemAttrs;
   }
@@ -61,7 +58,7 @@ public abstract class JPSave extends JPBaseOperation {
   /**
    * Построитель JPSave
    */
-  public abstract static class Builder<T extends Builder<?>> extends JPBaseOperation.Builder<T> {
+  public abstract static class Builder<T extends Builder<?>> extends JpBaseOperation.Builder<T> {
     protected Map<String, Object> data = new HashMap<>();
     protected Collection<String> systemAttrs = null;
 

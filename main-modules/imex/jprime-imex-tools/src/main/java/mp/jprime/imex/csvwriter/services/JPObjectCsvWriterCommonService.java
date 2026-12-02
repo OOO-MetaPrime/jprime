@@ -10,8 +10,8 @@ import mp.jprime.meta.JPAttr;
 import mp.jprime.meta.JPClass;
 import mp.jprime.meta.services.JPMetaStorage;
 import mp.jprime.parsers.ParserService;
-import mp.jprime.streams.JPPipedInputStream;
-import mp.jprime.streams.JPPipedOutputStream;
+import mp.jprime.streams.JpPipedInputStream;
+import mp.jprime.streams.JpPipedOutputStream;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
@@ -81,8 +81,8 @@ public final class JPObjectCsvWriterCommonService implements JPObjectCsvWriterSe
         boolean isZip = fileSize != null;
         List<JPAttr> jpAttrs = getJpAttrs(attrs, jpClass);
 
-        JPPipedOutputStream os = new JPPipedOutputStream();
-        JPPipedInputStream is = new JPPipedInputStream(os);
+        JpPipedOutputStream os = new JpPipedOutputStream();
+        JpPipedInputStream is = new JpPipedInputStream(os);
         JPCompletableFuture.runAsync(() -> {
               try (JPCsvBaseWriter<JPObject> writer = getWriter(filesName, fileSize, isZip, os, jpAttrs)) {
                 writeFound(
@@ -115,8 +115,8 @@ public final class JPObjectCsvWriterCommonService implements JPObjectCsvWriterSe
         return InputStream.nullInputStream();
       }
       List<JPAttr> jpAttrs = getJpAttrs(jpCodesAttrs, jpClass);
-      JPPipedOutputStream os = new JPPipedOutputStream();
-      JPPipedInputStream is = new JPPipedInputStream(os);
+      JpPipedOutputStream os = new JpPipedOutputStream();
+      JpPipedInputStream is = new JpPipedInputStream(os);
       JPCompletableFuture.runAsync(() -> {
             try (JPCsvBaseWriter<JPObject> writer = getWriterWithSettings(os, jpAttrs, writerBuilderConsumer)) {
               writeObjects(
@@ -165,12 +165,12 @@ public final class JPObjectCsvWriterCommonService implements JPObjectCsvWriterSe
     return builder.build();
   }
 
-  private void writeFound(JPCsvBaseWriter<JPObject> writer, JPSelect.Builder select, JPPipedOutputStream os) {
+  private void writeFound(JPCsvBaseWriter<JPObject> writer, JPSelect.Builder select, JpPipedOutputStream os) {
     int offset = 0;
     int foundCount;
     Collection<JPObject> jpObjects = repo.getList(select.offset(offset).build());
     while ((foundCount = jpObjects.size()) > 0 && !os.isClosed()) {
-      writer.write(jpObjects);
+      writer.write(jpObjects, select.getAuth());
       offset += foundCount;
       jpObjects = repo.getList(select.offset(offset).build());
     }

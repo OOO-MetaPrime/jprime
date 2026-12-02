@@ -16,21 +16,38 @@ import javax.xml.transform.Source;
 import javax.xml.transform.stream.StreamSource;
 import javax.xml.validation.Schema;
 import javax.xml.validation.SchemaFactory;
-import java.io.*;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.Reader;
+import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 /**
  * Фабрика XSD-схемы
  */
-public final class JPSchemaFactory {
-  private JPSchemaFactory() {
+public final class JpSchemaFactory {
+  /**
+   * Свойство локали сообщений валидации Apache Xerces
+   */
+  public static final String LOCALE_PROPERTY = "http://apache.org/xml/properties/locale";
+
+  /**
+   * Локаль сообщений валидации (русские сообщения из XMLSchemaMessages_ru.properties)
+   */
+  public static final Locale MESSAGES_LOCALE = Locale.forLanguageTag("ru");
+
+  private JpSchemaFactory() {
   }
 
   /**
@@ -64,7 +81,7 @@ public final class JPSchemaFactory {
         sources.add(new StreamSource(new ByteArrayInputStream(entry.getValue())));
       }
 
-      return setResourceResolver(newSecuritySchemaFactory(), schemas).newSchema(sources.toArray(new Source[0]));
+      return JpSchema.newInstance(setResourceResolver(newSecuritySchemaFactory(), schemas).newSchema(sources.toArray(new Source[0])));
     } catch (Exception e) {
       throw new JPXsdValidationException("Error parsing xsd schemas to validate. " + e.getMessage(), e);
     }
@@ -83,7 +100,7 @@ public final class JPSchemaFactory {
       while ((entry = zis.getNextEntry()) != null) {
         if (entry.getName().endsWith("xsd")) {
           byte[] b = readContent(zis);
-          schemas.put(JPSchemaFactory.getNamespace(b), b);
+          schemas.put(JpSchemaFactory.getNamespace(b), b);
         }
       }
     } catch (Exception e) {
@@ -118,7 +135,7 @@ public final class JPSchemaFactory {
       return null;
     }
     try {
-      return newSecuritySchemaFactory().newSchema(schema);
+      return JpSchema.newInstance(newSecuritySchemaFactory().newSchema(schema));
     } catch (SAXParseException e) {
       throw new JPXsdValidationException("Ошибка получения xsd-правил{" + e.getSystemId() + "}: " + e.getMessage(), e);
     } catch (Exception e) {
@@ -140,7 +157,18 @@ public final class JPSchemaFactory {
   }
 
   private static SchemaFactory newSecuritySchemaFactory() {
-    SchemaFactory schemaFactory = SchemaFactory.newInstance(XMLConstants.W3C_XML_SCHEMA_NS_URI);
+    // Apache Xerces вместо встроенного в JDK: для него доступна русская локализация сообщений валидации
+    // (org/apache/xerces/impl/msg/XMLSchemaMessages_ru.properties в resources модуля)
+    SchemaFactory schemaFactory = SchemaFactory.newInstance(
+        XMLConstants.W3C_XML_SCHEMA_NS_URI,
+        "org.apache.xerces.jaxp.validation.XMLSchemaFactory",
+        JpSchemaFactory.class.getClassLoader()
+    );
+    try {
+      schemaFactory.setProperty(LOCALE_PROPERTY, MESSAGES_LOCALE);
+    } catch (Exception ignored) {
+      // Свойство может быть недоступно — тогда используется локаль по умолчанию
+    }
     try {
       schemaFactory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
     } catch (Exception ignored) {
@@ -152,11 +180,15 @@ public final class JPSchemaFactory {
       // Свойства могут быть недоступны для некоторых SAX-фабрик — это нормально
     }
     try {
-      // протоколы по которым разрешена загрузка import схем
+      // протоколы по которым разрешена загрузка import схем (поддерживается не всеми реализациями)
       schemaFactory.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "file,jar,nested");
     } catch (Exception ignored) {
       // Свойства могут быть недоступны для некоторых SAX-фабрик — это нормально
     }
+    // Apache Xerces не поддерживает accessExternalSchema, поэтому ограничение протоколов
+    // импортируемых схем реализуется резолвером: сетевые схемы (http, https и пр.) запрещены
+    schemaFactory.setResourceResolver(new LocalSchemaOnlyResolver());
+
 
     try {
       schemaFactory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
@@ -171,6 +203,43 @@ public final class JPSchemaFactory {
   private static SchemaFactory setResourceResolver(SchemaFactory schemaFactory, Map<String, byte[]> schemas) {
     schemaFactory.setResourceResolver(new RXLSResourceResolver(schemas));
     return schemaFactory;
+  }
+
+  /**
+   * Резолвер, запрещающий загрузку импортируемых схем по сетевым протоколам (http, https и пр.).
+   * Разрешены только локальные схемы (file, jar, nested), они загружаются стандартным механизмом Xerces.
+   * <p/>
+   * Причина: Apache Xerces не поддерживает JAXP-свойство accessExternalSchema
+   */
+  private static final class LocalSchemaOnlyResolver implements LSResourceResolver {
+    /**
+     * Разрешенные протоколы загрузки внешних схем
+     */
+    private static final Set<String> ALLOWED_PROTOCOLS = Set.of("file", "jar", "nested");
+
+    @Override
+    public LSInput resolveResource(String type, String namespaceURI, String publicId, String systemId, String baseURI) {
+      if (systemId == null || systemId.isBlank()) {
+        return null;
+      }
+      String scheme = resolveScheme(systemId, baseURI);
+      if (scheme != null && !ALLOWED_PROTOCOLS.contains(scheme)) {
+        throw new JPXsdValidationException("Загрузка xsd-схемы по протоколу \"" + scheme + "\" запрещена: " + systemId);
+      }
+      return null;
+    }
+
+    private String resolveScheme(String systemId, String baseURI) {
+      try {
+        URI uri = new URI(systemId);
+        if (!uri.isAbsolute() && baseURI != null) {
+          uri = URI.create(baseURI).resolve(uri);
+        }
+        return uri.getScheme();
+      } catch (Exception e) {
+        return null;
+      }
+    }
   }
 
   /**

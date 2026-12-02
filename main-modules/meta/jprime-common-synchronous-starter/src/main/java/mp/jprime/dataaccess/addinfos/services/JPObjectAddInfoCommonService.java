@@ -18,22 +18,18 @@ import java.util.stream.Stream;
  * Логика работы с дополнительными сведениями об объекте
  */
 @Service
-public final class JPObjectAddInfoCommonService implements JPObjectAddInfoService {
-  private Collection<JPObjectAddInfoProvider> providers;
-  private JPMetaStorage metaStorage;
+public final class JpObjectAddInfoCommonService implements JPObjectAddInfoService {
+  private final JPMetaStorage metaStorage;
+  private final Collection<JPObjectAddInfoProvider> providers;
 
-  /**
-   * Считываем реализации
-   */
-  @Autowired(required = false)
-  private void setDefValues(Collection<JPObjectAddInfoProvider> providers) {
+  private JpObjectAddInfoCommonService(
+      @Autowired JPMetaStorage metaStorage,
+      @Autowired(required = false) Collection<JPObjectAddInfoProvider> providers
+  ) {
+    this.metaStorage = metaStorage;
     this.providers = providers != null ? providers : Collections.emptyList();
   }
 
-  @Autowired
-  private void setMetaStorage(JPMetaStorage metaStorage) {
-    this.metaStorage = metaStorage;
-  }
 
   @Override
   public Collection<AddInfo> getAddInfo(JPObjectAddInfoParams params) {

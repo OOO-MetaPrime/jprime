@@ -48,11 +48,12 @@ public abstract class JPDataBaseFunction<V> implements JPDataFunction<V> {
   /**
    * Получение данных функцией
    *
-   * @param args аргументы функции
-   * @param auth авторизация
+   * @param paramList аргументы функции
+   * @param auth      авторизация
    * @return Параметры-результат
    */
-  protected abstract Map<JPDataFunctionParams, JPDataFunctionResult<V>> compute(Collection<JPDataFunctionParams> args, AuthInfo auth);
+  protected abstract Map<JPDataFunctionParams, JPDataFunctionResult<V>> compute(Collection<JPDataFunctionParams> paramList,
+                                                                                AuthInfo auth);
 
   /**
    * @return список кодовых имен аргументов функции

@@ -1,9 +1,7 @@
 package mp.jprime.meta.loaders.xml;
 
+import mp.jprime.meta.loaders.xml.beans.*;
 import tools.jackson.dataformat.xml.XmlMapper;
-import mp.jprime.meta.loaders.xml.beans.XmlJpAttr;
-import mp.jprime.meta.loaders.xml.beans.XmlJpClass;
-import mp.jprime.meta.loaders.xml.beans.XmlJpClasses;
 import mp.jprime.meta.loaders.xml.services.JPMetaXmlCommonResources;
 import org.junit.jupiter.api.Test;
 import org.springframework.util.ResourceUtils;
@@ -29,6 +27,11 @@ class XmlJpClassesTest {
     assertNotNull(cls);
 
     assertEquals("personalCard", cls.getCode());
+
+    XmlJpRootProps xmlJpRootProps = cls.getRootProps();
+    XmlJpRootProp[] xmpProps = xmlJpRootProps != null ? xmlJpRootProps.getRootProp() : null;
+    assertNotNull(xmpProps);
+    assertEquals(1, xmpProps.length);
 
     for (XmlJpAttr attr : cls.getJpAttrs().getJpAttrs()) {
       if ("moneyAttr".equals(attr.getCode())) {

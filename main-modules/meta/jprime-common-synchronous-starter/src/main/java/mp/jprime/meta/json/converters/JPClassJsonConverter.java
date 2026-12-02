@@ -32,10 +32,10 @@ public class JPClassJsonConverter {
         .jpPackage(jpClass.getJpPackage())
         .immutable(jpClass.isImmutable())
         .actionLog(jpClass.isActionLog())
+        .rootProps(jpClass.getRootProps())
         .attrs(
-            jpClass
-                .getAttrs()
-                .stream()
+            jpClass.getAttrs().stream()
+                .filter(x -> !x.isInner())
                 .map(this::toJson)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList())

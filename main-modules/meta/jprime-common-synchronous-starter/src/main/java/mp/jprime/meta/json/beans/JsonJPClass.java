@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 import java.util.Collection;
+import java.util.Map;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -45,13 +46,13 @@ public final class JsonJPClass {
    */
   private boolean immutable;
   /**
+   * Настройки корневого объекта
+   */
+  private Map<String, String> rootProps;
+  /**
    * Список атрибутов класса
    */
   private Collection<JsonJPAttr> attrs;
-  /**
-   * Маппинг класса
-   */
-  private Collection<JsonJPClassMap> maps;
   /**
    * Признак логирования действий над объектами (удаление/создание/изменение)
    */
@@ -63,8 +64,8 @@ public final class JsonJPClass {
 
   private JsonJPClass(String code, String guid, String qName, Collection<String> tags,
                       String name, String shortName, String description, String jpPackage,
-                      boolean immutable, Collection<JsonJPAttr> attrs, Collection<JsonJPClassMap> maps,
-                      Boolean actionLog) {
+                      boolean immutable,
+                      Map<String, String> rootProps, Collection<JsonJPAttr> attrs, Boolean actionLog) {
     this.code = code;
     this.guid = guid;
     this.qName = qName;
@@ -74,8 +75,8 @@ public final class JsonJPClass {
     this.description = description;
     this.jpPackage = jpPackage;
     this.immutable = immutable;
+    this.rootProps = rootProps == null || rootProps.isEmpty() ? null : rootProps;
     this.attrs = attrs;
-    this.maps = maps;
     this.actionLog = actionLog;
   }
 
@@ -152,6 +153,16 @@ public final class JsonJPClass {
   }
 
   /**
+   * Настройки корневого объекта
+   *
+   * @return Настройки корневого объекта
+   */
+  @JsonInclude(JsonInclude.Include.NON_DEFAULT)
+  public Map<String, String> getRootProps() {
+    return rootProps;
+  }
+
+  /**
    * Список атрибутов класса
    *
    * @return Список атрибутов класса
@@ -159,16 +170,6 @@ public final class JsonJPClass {
   @JsonInclude(JsonInclude.Include.NON_DEFAULT)
   public Collection<JsonJPAttr> getAttrs() {
     return attrs;
-  }
-
-  /**
-   * Маппинг класса
-   *
-   * @return Маппинг класса
-   */
-  @JsonInclude(JsonInclude.Include.NON_DEFAULT)
-  public Collection<JsonJPClassMap> getMaps() {
-    return maps;
   }
 
   /**
@@ -212,8 +213,8 @@ public final class JsonJPClass {
     private String jpPackage;
     private boolean immutable;
     private Boolean actionLog;
+    private Map<String, String> rootProps;
     private Collection<JsonJPAttr> attrs;
-    private Collection<JsonJPClassMap> maps;
 
     private Builder() {
 
@@ -288,19 +289,19 @@ public final class JsonJPClass {
       return this;
     }
 
+    public Builder rootProps(Map<String, String> rootProps) {
+      this.rootProps = rootProps;
+      return this;
+    }
+
     public Builder attrs(Collection<JsonJPAttr> attrs) {
       this.attrs = attrs;
       return this;
     }
 
-    public Builder maps(Collection<JsonJPClassMap> maps) {
-      this.maps = maps;
-      return this;
-    }
-
     public JsonJPClass build() {
       return new JsonJPClass(code, guid, qName, tags, name, shortName, description, jpPackage,
-          immutable, attrs, maps, actionLog);
+          immutable, rootProps, attrs, actionLog);
     }
   }
 }

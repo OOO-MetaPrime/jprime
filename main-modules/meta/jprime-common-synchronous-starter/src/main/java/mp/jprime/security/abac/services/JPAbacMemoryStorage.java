@@ -2,10 +2,7 @@ package mp.jprime.security.abac.services;
 
 import mp.jprime.application.JPApplicationBootListener;
 import mp.jprime.dataaccess.JPAction;
-import mp.jprime.security.abac.JPAbacDynamicLoader;
-import mp.jprime.security.abac.Policy;
-import mp.jprime.security.abac.PolicySet;
-import mp.jprime.security.abac.PolicyTarget;
+import mp.jprime.security.abac.*;
 import mp.jprime.security.abac.loaders.annotations.services.JPAbacAnnoLoader;
 import mp.jprime.security.abac.events.AbacChangeEvent;
 import mp.jprime.security.abac.loaders.xml.services.JPAbacXmlLoader;
@@ -31,9 +28,16 @@ public final class JPAbacMemoryStorage implements JPAbacStorage, JPApplicationBo
    * Считываем настройки доступа
    */
   private JPAbacMemoryStorage(@Autowired JPAbacAnnoLoader annoLoader,
-                              @Autowired JPAbacXmlLoader xmlLoader) {
-    applyJPAbac(annoLoader.load());
-    applyJPAbac(xmlLoader.load());
+                              @Autowired JPAbacXmlLoader xmlLoader,
+                              @Autowired Collection<JPAbacLoader> loaders) {
+    applyJpAbac(annoLoader.load());
+    applyJpAbac(xmlLoader.load());
+    for (JPAbacLoader loader : loaders) {
+      if (loader instanceof JPAbacAnnoLoader || loader instanceof JPAbacXmlLoader) {
+        continue;
+      }
+      applyJpAbac(loader.load());
+    }
   }
 
   @Service
@@ -45,20 +49,20 @@ public final class JPAbacMemoryStorage implements JPAbacStorage, JPApplicationBo
     }
   }
 
-  private Collection<JPAbacDynamicLoader> getReportDynamicLoaders() {
+  private Collection<JPAbacDynamicLoader> getDynamicLoaders() {
     return Links.DYNAMIC_LOADERS;
   }
 
   @Override
   public void applicationBoot() {
     AtomicInteger i = new AtomicInteger(1);
-    getReportDynamicLoaders().forEach(x -> {
+    getDynamicLoaders().forEach(x -> {
       int sourceNum = i.getAndIncrement();
       x.subscribe(list -> applyDynamicAbac(sourceNum, list));
     });
   }
 
-  private void applyJPAbac(Collection<PolicySet> list) {
+  private void applyJpAbac(Collection<PolicySet> list) {
     if (list == null || list.isEmpty()) {
       return;
     }

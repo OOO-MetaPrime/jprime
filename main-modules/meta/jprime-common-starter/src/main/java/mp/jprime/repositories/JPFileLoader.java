@@ -4,6 +4,7 @@ import mp.jprime.dataaccess.beans.JPId;
 import mp.jprime.dataaccess.params.query.Filter;
 import mp.jprime.files.JPFileInfo;
 import mp.jprime.files.JPIdFileInfo;
+import mp.jprime.reactor.core.publisher.JPFlux;
 import mp.jprime.reactor.core.publisher.JPMono;
 import mp.jprime.security.AuthInfo;
 import reactor.core.publisher.Flux;
@@ -49,7 +50,7 @@ public interface JPFileLoader {
    */
   default Flux<JPIdFileInfo> asyncGetInfos(String classCode, Filter filter, String attr, AuthInfo auth) {
     return JPMono.fromCallable(() -> getInfos(classCode, filter, attr, auth))
-        .flatMapMany(Flux::fromIterable);
+        .flatMapMany(JPFlux::fromIterable);
   }
 
   /**

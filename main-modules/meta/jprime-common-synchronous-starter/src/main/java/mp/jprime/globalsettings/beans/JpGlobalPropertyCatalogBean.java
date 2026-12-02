@@ -23,10 +23,12 @@ public final class JpGlobalPropertyCatalogBean implements JpGlobalPropertyCatalo
    */
   private final Collection<String> roles;
 
-  private JpGlobalPropertyCatalogBean(String catalog, String name, Collection<String> roles) {
+  private JpGlobalPropertyCatalogBean(String catalog,
+                                      String name,
+                                      Collection<String> roles) {
     this.catalog = catalog;
     this.name = name;
-    this.roles = roles != null ? new HashSet<>(roles) : Collections.emptyList();
+    this.roles = roles != null ? Collections.unmodifiableCollection(new HashSet<>(roles)) : Collections.emptyList();
   }
 
   public static JpGlobalPropertyCatalog of(String catalog, String name) {

@@ -7,6 +7,8 @@ import mp.jprime.meta.JPClass;
 import mp.jprime.meta.JPMetaDynamicMultiLoader;
 import mp.jprime.meta.JPMetaLoader;
 import mp.jprime.meta.events.JPMetaLoadFinishEvent;
+import mp.jprime.meta.loaders.annotations.services.JPMetaAnnoLoader;
+import mp.jprime.meta.loaders.xml.services.JPMetaXmlLoader;
 import mp.jprime.meta.log.Event;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
@@ -27,37 +29,52 @@ public final class JPMetaMemoryStorage implements JPMetaStorage, JPApplicationMe
     set(new Cache());
   }};
 
-  private final Collection<JPMetaLoader> loaders;
   private final AppLogger appLogger;
   private final ApplicationEventPublisher eventPublisher;
 
   private JPMetaMemoryStorage(@Autowired AppLogger appLogger,
-                              @Autowired ApplicationEventPublisher eventPublisher,
-                              @Autowired Collection<JPMetaLoader> loaders) {
+                              @Autowired ApplicationEventPublisher eventPublisher) {
     this.appLogger = appLogger;
     this.eventPublisher = eventPublisher;
-    this.loaders = loaders;
   }
 
   @Service
   private static final class Links {
+    private static Collection<JPMetaLoader> LOADERS;
     private static Collection<JPMetaDynamicMultiLoader> DYNAMIC_LOADERS;
 
-    private Links(@Autowired(required = false) Collection<JPMetaDynamicMultiLoader> dynamicLoaders) {
+    private Links(@Autowired JPMetaAnnoLoader annoLoader,
+                  @Autowired JPMetaXmlLoader xmlLoader,
+                  @Autowired Collection<JPMetaLoader> loaders,
+                  @Autowired(required = false) Collection<JPMetaDynamicMultiLoader> dynamicLoaders) {
+      Collection<JPMetaLoader> result = new ArrayList<>();
+      result.add(annoLoader);
+      result.add(xmlLoader);
+      for (JPMetaLoader loader : loaders) {
+        if (loader instanceof JPMetaAnnoLoader || loader instanceof JPMetaXmlLoader) {
+          continue;
+        }
+        result.add(loader);
+      }
+      LOADERS = result;
       DYNAMIC_LOADERS = dynamicLoaders == null ? Collections.emptyList() : dynamicLoaders;
     }
   }
 
-  private Collection<JPMetaDynamicMultiLoader> getReportDynamicLoaders() {
+  private Collection<JPMetaLoader> getLoaders() {
+    return Links.LOADERS;
+  }
+
+  private Collection<JPMetaDynamicMultiLoader> getDynamicLoaders() {
     return Links.DYNAMIC_LOADERS;
   }
 
   @Override
   public void applicationBoot() {
-    loaders.forEach(x -> applyJPClasses(x.load()));
+    getLoaders().forEach(x -> applyJPClasses(x.load()));
 
     AtomicInteger i = new AtomicInteger(1);
-    getReportDynamicLoaders().forEach(x -> x.load().forEach(loader -> {
+    getDynamicLoaders().forEach(x -> x.load().forEach(loader -> {
       int sourceNum = i.getAndIncrement();
       loader.subscribe(list -> applyDynamicJPClasses(sourceNum, list));
     }));

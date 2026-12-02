@@ -13,10 +13,10 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public final class JsonStringToJPJsonNodeParser extends BaseTypeParser<JPJsonString, JPJsonNode> {
-  private JPJsonMapper jsonMapper;
+  private final JPJsonMapper jsonMapper;
 
-  @Autowired
-  private void setJPJsonMapper(JPJsonMapper jsonMapper) {
+  private JsonStringToJPJsonNodeParser(
+      @Autowired JPJsonMapper jsonMapper) {
     this.jsonMapper = jsonMapper;
   }
 

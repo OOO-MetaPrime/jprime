@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 public final class StringToMaskCardNumberValueParser extends BaseTypeParser<String, MaskCardNumberValue> {
   @Override
   public MaskCardNumberValue parse(String value) {
-    return value == null || value.isEmpty() ? null : MaskCardNumberValue.of(value.trim());
+    return value == null || value.isEmpty() ? null : MaskCardNumberValue.of(value.strip());
   }
 
   @Override

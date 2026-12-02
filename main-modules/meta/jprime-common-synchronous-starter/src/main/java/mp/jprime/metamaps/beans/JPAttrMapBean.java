@@ -133,7 +133,7 @@ public final class JPAttrMapBean implements JPAttrMap {
      *
      * @return Метаописание
      */
-    public JPAttrMapBean build() {
+    public JPAttrMap build() {
       return new JPAttrMapBean(code, map, fuzzyMap, cs, readOnly);
     }
 

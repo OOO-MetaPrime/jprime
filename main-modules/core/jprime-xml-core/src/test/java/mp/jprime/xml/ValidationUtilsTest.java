@@ -1,11 +1,12 @@
 package mp.jprime.xml;
 
 import mp.jprime.xml.exceptions.JPXsdValidationException;
-import mp.jprime.xml.factories.JPSchemaFactory;
+import mp.jprime.xml.factories.JpSchemaFactory;
 import mp.jprime.xml.utils.ValidationUtils;
 import mp.jprime.xml.validation.ValidationEventCollector;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
@@ -60,6 +61,7 @@ public class ValidationUtilsTest {
 
 
   @Test
+  @Timeout(1)
   void testValidate_unsafeImportLocation() {
     Assertions.assertThrows(
         JPXsdValidationException.class,
@@ -90,7 +92,7 @@ public class ValidationUtilsTest {
     try (InputStream is = xml.getInputStream()) {
       ValidationUtils.validate(
           is,
-          JPSchemaFactory.getSchema(JPSchemaFactory.getSchemaSources(zip_success.getInputStream())),
+          JpSchemaFactory.getSchema(JpSchemaFactory.getSchemaSources(zip_success.getInputStream())),
           vec
       );
     }
@@ -106,7 +108,7 @@ public class ValidationUtilsTest {
           try (InputStream is = xml.getInputStream()) {
             ValidationUtils.validate(
                 is,
-                JPSchemaFactory.getSchema(JPSchemaFactory.getSchemaSources(zip_unsafe_location.getInputStream())),
+                JpSchemaFactory.getSchema(JpSchemaFactory.getSchemaSources(zip_unsafe_location.getInputStream())),
                 vec
             );
           }
@@ -123,7 +125,7 @@ public class ValidationUtilsTest {
           try (InputStream is = xml.getInputStream()) {
             ValidationUtils.validate(
                 is,
-                JPSchemaFactory.getSchema(JPSchemaFactory.getSchemaSources(zip_unsafe_doctype.getInputStream())),
+                JpSchemaFactory.getSchema(JpSchemaFactory.getSchemaSources(zip_unsafe_doctype.getInputStream())),
                 vec
             );
           }

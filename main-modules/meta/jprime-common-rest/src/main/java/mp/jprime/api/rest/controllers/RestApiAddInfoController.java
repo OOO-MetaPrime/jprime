@@ -9,6 +9,7 @@ import mp.jprime.json.beans.JsonIdentityData;
 import mp.jprime.json.services.QueryService;
 import mp.jprime.meta.JPClass;
 import mp.jprime.meta.JPMetaFilter;
+import mp.jprime.reactor.core.publisher.JPFlux;
 import mp.jprime.reactor.core.publisher.JPMono;
 import mp.jprime.security.AuthInfo;
 import mp.jprime.security.jwt.JWTService;
@@ -24,40 +25,19 @@ import reactor.core.publisher.Flux;
 @RestController
 @RequestMapping("api/v1")
 public class RestApiAddInfoController {
-  /**
-   * Заполнение запросов на основе JSON
-   */
-  private QueryService queryService;
-  /**
-   * Логика вычисления доп. информации
-   */
-  private JPObjectAddInfoService jpObjectAddInfoService;
-  /**
-   * Обработчик JWT
-   */
-  private JWTService jwtService;
-  /**
-   * Фильтр меты
-   */
-  private JPMetaFilter jpMetaFilter;
+  private final QueryService queryService;
+  private final JPObjectAddInfoService jpObjectAddInfoService;
+  private final JWTService jwtService;
+  private final JPMetaFilter jpMetaFilter;
 
-  @Autowired
-  private void setQueryService(QueryService queryService) {
+  public RestApiAddInfoController(
+      @Autowired QueryService queryService,
+      @Autowired JPObjectAddInfoService jpObjectAddInfoService,
+      @Autowired JWTService jwtService,
+      @Autowired JPMetaFilter jpMetaFilter) {
     this.queryService = queryService;
-  }
-
-  @Autowired
-  private void setJPObjectAddInfoService(JPObjectAddInfoService jpObjectAddInfoService) {
     this.jpObjectAddInfoService = jpObjectAddInfoService;
-  }
-
-  @Autowired
-  private void setJwtService(JWTService jwtService) {
     this.jwtService = jwtService;
-  }
-
-  @Autowired
-  private void setJpMetaFilter(JPMetaFilter jpMetaFilter) {
     this.jpMetaFilter = jpMetaFilter;
   }
 

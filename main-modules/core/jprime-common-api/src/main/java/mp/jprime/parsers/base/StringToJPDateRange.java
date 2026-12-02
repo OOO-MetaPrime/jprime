@@ -1,9 +1,12 @@
 package mp.jprime.parsers.base;
 
 import mp.jprime.formats.DateFormat;
+import mp.jprime.json.beans.JsonDateRange;
+import mp.jprime.json.services.JPObjectMapper;
 import mp.jprime.lang.JPDateRange;
 import mp.jprime.lang.JPRange;
 import mp.jprime.parsers.BaseTypeParser;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -13,6 +16,12 @@ import java.time.LocalDate;
  */
 @Service
 public final class StringToJPDateRange extends BaseTypeParser<String, JPDateRange> {
+  private final JPObjectMapper jpObjectMapper;
+
+  private StringToJPDateRange(@Autowired JPObjectMapper jpObjectMapper) {
+    this.jpObjectMapper = jpObjectMapper;
+  }
+
   @Override
   public JPDateRange parse(String value) {
     if (value == null || value.isEmpty()) {
@@ -20,6 +29,11 @@ public final class StringToJPDateRange extends BaseTypeParser<String, JPDateRang
     }
     if (value.equals(JPRange.EMPTY)) {
       return JPDateRange.emptyRange();
+    }
+
+    if (value.strip().startsWith("{")) {
+      JsonDateRange range = jpObjectMapper.toObject(JsonDateRange.class, value);
+      return JPDateRange.create(range.getLower(), range.getUpper());
     }
 
     boolean lowerClose = value.charAt(0) == '[';

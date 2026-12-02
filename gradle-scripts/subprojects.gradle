@@ -1,9 +1,11 @@
 apply plugin: 'idea'
 
+def bootVersion = rootProject.spring.versions.springBootVersion.get()
+def cloudVersion = rootProject.spring.versions.springCloudVersion.get()
+
 subprojects {
   apply plugin: 'java-library'
   apply plugin: 'org.springframework.boot'
-  apply plugin: 'io.spring.dependency-management'
 
   java {
     toolchain {
@@ -19,12 +21,13 @@ subprojects {
     options.compilerArgs += ["--add-exports", "java.base/sun.security.x509=ALL-UNNAMED"]
   }
 
-  tasks.withType(Jar) { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }
+  tasks.withType(Jar).configureEach {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+  }
 
   repositories {
     maven {
       url = "https://nexus.metaprime.ru/repository/maven-public/"
-      allowInsecureProtocol = true
     }
     /*
     mavenCentral()
@@ -34,28 +37,35 @@ subprojects {
      */
   }
 
-  dependencyManagement {
-    imports {
-      mavenBom "org.springframework.cloud:spring-cloud-dependencies:${spring.versions.springCloudVersion.get()}"
+  dependencies {
+    implementation platform("org.springframework.boot:spring-boot-dependencies:${bootVersion}")
+    implementation platform("org.springframework.cloud:spring-cloud-dependencies:${cloudVersion}")
+  }
+
+  plugins.withId('java-test-fixtures') {
+    dependencies {
+      add('testFixturesImplementation', platform("org.springframework.boot:spring-boot-dependencies:${bootVersion}"))
     }
   }
 
-  configurations {
-    configureEach {
-      exclude module: 'commons-logging'
-      exclude module: 'logback-classic'
-      exclude module: 'logback-core'
-      exclude module: 'log4j-to-slf4j'
-      exclude module: 'slf4j-log4j12'
-      exclude module: 'slf4j-reload4j'
-      exclude module: 'spring-boot-starter-logging'
-      exclude module: 'xml-apis'
-    }
+  configurations.configureEach {
+    exclude group: 'commons-logging', module: 'commons-logging'
+    exclude group: 'org.liquibase', module: 'liquibase-core'
+
+    exclude module: 'groovy-templates'
+    exclude module: 'logback-classic'
+    exclude module: 'logback-core'
+    exclude module: 'log4j-to-slf4j'
+    exclude module: 'slf4j-log4j12'
+    exclude module: 'slf4j-reload4j'
+    exclude module: 'spring-boot-starter-logging'
+    exclude module: 'xml-apis'
   }
 
-  test {
-    maxHeapSize = '1g'
+  tasks.withType(Test).configureEach {
+    maxHeapSize = '2g'
     failFast = true
+
     useJUnitPlatform {
       excludeTags 'manualTests'
       if (System.properties['testProfile'] == 'unit') {
@@ -66,6 +76,6 @@ subprojects {
 }
 
 wrapper {
-  gradleVersion = "9.5.1"
-  distributionUrl="https://nexus.metaprime.ru/repository/gradle-release/gradle-9.5.1-bin.zip"
+  gradleVersion = "9.8.0"
+  distributionUrl="https://nexus.metaprime.ru/repository/gradle-release/gradle-9.8.0-bin.zip"
 }

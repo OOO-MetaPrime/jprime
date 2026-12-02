@@ -2,15 +2,15 @@
 
 # Проблема с jmixVersion. Тащит старые либы, видимо, надо скоро избавляться
 [versions]
-boxVersion = "3.0.7"
-fopVersion = "2.11"
-jasperreportsVersion = "7.0.7"
+boxVersion = "3.0.8"
+fopVersion = "2.12"
+jasperreportsVersion = "7.1.1"
 jasperreportsFontsLiberationVersion = "2.1.2"
-jmixVersion = "2.8.2" # Jmix yarg генератор отчетов
+jmixVersion = "2.8.6" # Jmix yarg генератор отчетов, 3.* версия требует java 21
 jsonSimpleVersion = "1.1.1"
 olap4JVersion = "1.2.0"
-openHtmlToPdfVersion = "1.1.37" # Переопределяет com.openhtmltopdf (pdfBox 2.*) для работы с pdfBox 3.*
-openpdfVersion = "2.0.3"
+openHtmlToPdfVersion = "1.1.117" # Переопределяет com.openhtmltopdf (pdfBox 2.*) для работы с pdfBox 3.*
+openpdfVersion = "2.0.5" # Выше нельзя, так как требует java 21
 poiVersion = "5.5.1" # Работа с XLS. Повышать надо вместе с jmixVersion
 
 [libraries]

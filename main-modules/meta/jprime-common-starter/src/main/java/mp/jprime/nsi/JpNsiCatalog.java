@@ -1,5 +1,7 @@
 package mp.jprime.nsi;
 
+import java.util.Collection;
+
 /**
  * Каталог НСИ
  */
@@ -24,4 +26,18 @@ public interface JpNsiCatalog {
    * @return Описание каталога
    */
   String getDescription();
+
+  /**
+   * Роли доступа
+   *
+   * @return Список ролей для доступа
+   */
+  Collection<String> getRoles();
+
+  /**
+   * Настройки доступа
+   *
+   * @return Настройки для доступа
+   */
+  JpNsiAccess getNsiAccess();
 }

@@ -2,6 +2,7 @@ package mp.jprime.imex.csvparser.services;
 
 import mp.jprime.exceptions.JPAppRuntimeException;
 import mp.jprime.exceptions.JPRuntimeException;
+import mp.jprime.imex.csvparser.JPCsvReaderSettings;
 import mp.jprime.imex.csvparser.beans.JPCsvReaderSettingsBean;
 import mp.jprime.imex.rules.JPMapRules;
 import mp.jprime.imex.rules.beans.JPMapRulesIndexedBean;
@@ -123,28 +124,28 @@ public class JPCsvParserCommonServiceTest {
       .addAttr(ATTR_NAME, JPType.STRING)
       .build();
 
-  private final static JPCsvReaderSettingsBean PARSER_SETTINGS_WITH_HEADERS = JPCsvReaderSettingsBean.newBuilder()
+  private final static JPCsvReaderSettings PARSER_SETTINGS_WITH_HEADERS = JPCsvReaderSettingsBean.newBuilder()
       .encoding(StandardCharsets.UTF_8.name())
       .ignoreQuite(Boolean.FALSE)
       .hasHeaders(Boolean.TRUE)
       .delimiter(';')
       .build();
 
-  private final static JPCsvReaderSettingsBean PARSER_SETTINGS_MAP_MANY = JPCsvReaderSettingsBean.newBuilder()
+  private final static JPCsvReaderSettings PARSER_SETTINGS_MAP_MANY = JPCsvReaderSettingsBean.newBuilder()
       .encoding(StandardCharsets.UTF_8.name())
       .ignoreQuite(Boolean.FALSE)
       .hasHeaders(Boolean.TRUE)
       .delimiter(';')
       .build();
 
-  private final static JPCsvReaderSettingsBean PARSER_SETTINGS_NOT_PARSABLE_VALUES = JPCsvReaderSettingsBean.newBuilder()
+  private final static JPCsvReaderSettings PARSER_SETTINGS_NOT_PARSABLE_VALUES = JPCsvReaderSettingsBean.newBuilder()
       .encoding(StandardCharsets.UTF_8.name())
       .ignoreQuite(Boolean.FALSE)
       .hasHeaders(Boolean.TRUE)
       .delimiter(';')
       .build();
 
-  private final static JPCsvReaderSettingsBean PARSER_SETTINGS_WITH_HEADERS_IGNORE_QUOTE = JPCsvReaderSettingsBean.newBuilder()
+  private final static JPCsvReaderSettings PARSER_SETTINGS_WITH_HEADERS_IGNORE_QUOTE = JPCsvReaderSettingsBean.newBuilder()
       .encoding(StandardCharsets.UTF_8.name())
       .ignoreQuite(Boolean.TRUE)
       .quote('\'')
@@ -152,14 +153,14 @@ public class JPCsvParserCommonServiceTest {
       .delimiter(';')
       .build();
 
-  private final static JPCsvReaderSettingsBean PARSER_SETTINGS_NO_HEADERS = JPCsvReaderSettingsBean.newBuilder()
+  private final static JPCsvReaderSettings PARSER_SETTINGS_NO_HEADERS = JPCsvReaderSettingsBean.newBuilder()
       .encoding(StandardCharsets.UTF_8.name())
       .ignoreQuite(Boolean.FALSE)
       .hasHeaders(Boolean.FALSE)
       .delimiter(';')
       .build();
 
-  private final static JPCsvReaderSettingsBean PARSER_SETTINGS_WITH_HEADERS_SKIPLINES = JPCsvReaderSettingsBean.newBuilder()
+  private final static JPCsvReaderSettings PARSER_SETTINGS_WITH_HEADERS_SKIPLINES = JPCsvReaderSettingsBean.newBuilder()
       .encoding(StandardCharsets.UTF_8.name())
       .ignoreQuite(Boolean.FALSE)
       .hasHeaders(Boolean.TRUE)
@@ -167,7 +168,7 @@ public class JPCsvParserCommonServiceTest {
       .delimiter(';')
       .build();
 
-  private final static JPCsvReaderSettingsBean PARSER_SETTINGS_WRONG_RULES = JPCsvReaderSettingsBean.newBuilder()
+  private final static JPCsvReaderSettings PARSER_SETTINGS_WRONG_RULES = JPCsvReaderSettingsBean.newBuilder()
       .encoding(StandardCharsets.UTF_8.name())
       .ignoreQuite(Boolean.TRUE)
       .quote('\'')

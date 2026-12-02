@@ -19,23 +19,19 @@ public class JPCreate extends JPSave {
   private final Collection<String> conflictAttr;
   private final Collection<String> conflictSet;
 
-  /**
-   * Конструктор
-   *
-   * @param jpClass     Кодовое имя класса
-   * @param data        Значение атрибута при создании
-   * @param systemAttrs Атрибуты, значения которых, указаны от имени системы
-   * @param linkedData  параметры для создания ссылочного объекта
-   * @param auth        Данные аутентификации
-   * @param source      Источник данных
-   */
-  private JPCreate(String jpClass, Map<String, Object> data,
+  private JPCreate(String jpClass,
+                   Map<String, Object> data,
                    Collection<String> systemAttrs,
                    Map<String, Collection<JPCreate>> linkedData,
-                   AuthInfo auth, Source source, Map<String, String> props,
-                   boolean onConflictDoNothing, boolean upsert,
-                   Collection<String> conflictAttr, Collection<String> conflictSet) {
-    super(data, systemAttrs, source, auth, props);
+                   AuthInfo auth,
+                   Source source,
+                   Map<String, String> props,
+                   boolean onConflictDoNothing,
+                   boolean upsert,
+                   Collection<String> conflictAttr,
+                   Collection<String> conflictSet,
+                   Map<String, String> rootObjectProps) {
+    super(data, systemAttrs, source, auth, props, rootObjectProps);
     this.jpClass = jpClass;
     this.linkedData = linkedData;
     this.onConflictDoNothing = onConflictDoNothing;
@@ -146,8 +142,10 @@ public class JPCreate extends JPSave {
      */
     @Override
     public JPCreate build() {
-      return new JPCreate(jpClass, data, systemAttrs, linkedData, auth, source, props,
-          onConflictDoNothing, upsert, conflictAttr, conflictSet);
+      return new JPCreate(
+          jpClass, data, systemAttrs, linkedData, auth, source, props,
+          onConflictDoNothing, upsert, conflictAttr, conflictSet, rootObjectProps
+      );
     }
 
     /**

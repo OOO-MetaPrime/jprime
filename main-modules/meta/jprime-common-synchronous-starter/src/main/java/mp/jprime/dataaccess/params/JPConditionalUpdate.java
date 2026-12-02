@@ -14,9 +14,15 @@ public class JPConditionalUpdate extends JPSave {
   private final Filter where;
   private final boolean autoChangeDate;
 
-  private JPConditionalUpdate(Map<String, Object> data, Source source, AuthInfo auth, String jpClass,
-                              Filter where, boolean autoChangeDate, Map<String, String> props) {
-    super(data, null, source, auth, props);
+  private JPConditionalUpdate(Map<String, Object> data,
+                              Source source,
+                              AuthInfo auth,
+                              String jpClass,
+                              Filter where,
+                              boolean autoChangeDate,
+                              Map<String, String> props,
+                              Map<String, String> rootObjectProps) {
+    super(data, null, source, auth, props, rootObjectProps);
     this.jpClass = jpClass;
     this.where = where;
     this.autoChangeDate = autoChangeDate;
@@ -81,7 +87,7 @@ public class JPConditionalUpdate extends JPSave {
      */
     @Override
     public JPConditionalUpdate build() {
-      return new JPConditionalUpdate(data, source, auth, jpClass, where, autoChangeDate, props);
+      return new JPConditionalUpdate(data, source, auth, jpClass, where, autoChangeDate, props, rootObjectProps);
     }
 
     /**

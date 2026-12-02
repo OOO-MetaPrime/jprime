@@ -116,7 +116,7 @@ public class SubjectRuleBean implements SubjectRule {
       this.effect = effect;
     }
 
-    public SubjectRuleBean build() {
+    public SubjectRule build() {
       return new SubjectRuleBean(name, qName, effect, username, role, orgId, depId);
     }
 

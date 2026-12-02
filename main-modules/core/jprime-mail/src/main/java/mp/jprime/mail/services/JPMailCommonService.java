@@ -82,7 +82,7 @@ public final class JPMailCommonService implements JPMailService {
     }
     SimpleMailMessage message = new SimpleMailMessage();
     message.setFrom(username);
-    message.setTo(to.trim());
+    message.setTo(to.strip());
     message.setSubject(subject);
     message.setText(text);
     getMailSender().send(message);

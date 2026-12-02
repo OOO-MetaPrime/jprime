@@ -61,10 +61,6 @@ public abstract class JPKafkaDynamicConsumerBaseService<K, V> implements JPKafka
     return new DefaultKafkaConsumerFactory<>(props);
   }
 
-  protected ConcurrentKafkaListenerContainerFactory<K, V> getKafkaListenerContainerFactory() {
-    return getKafkaListenerContainerFactory(Collections.emptyMap());
-  }
-
   /**
    * @param props дополнительные свойства {@link ConsumerFactory},
    *              либо переопределение свойств

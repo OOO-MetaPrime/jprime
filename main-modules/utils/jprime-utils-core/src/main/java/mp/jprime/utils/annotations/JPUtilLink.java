@@ -75,4 +75,11 @@ public @interface JPUtilLink {
    * @return Список ролей
    */
   String[] authRoles() default {};
+
+  /**
+   * Предметные группы, имеющиеся доступ к этой утилите
+   *
+   * @return Список предметных групп
+   */
+  int[] authSubjectGroups() default {};
 }

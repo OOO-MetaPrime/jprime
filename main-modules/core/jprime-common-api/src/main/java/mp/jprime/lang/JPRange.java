@@ -14,6 +14,7 @@ import java.util.function.Function;
 
 /**
  * Базовая логика для периодов
+ *
  * @param <T> Класс значений
  */
 public abstract class JPRange<T extends Comparable> implements Serializable, Comparable<JPRange<T>> {
@@ -250,6 +251,35 @@ public abstract class JPRange<T extends Comparable> implements Serializable, Com
       }
     }
     return containsUpper;
+  }
+
+  /**
+   * Проверяем пересечение периодов
+   *
+   * @param range Период
+   * @return Да/Нет
+   */
+  public boolean overlaps(JPRange<T> range) {
+    // Если текущий диапазон имеет нижнюю границу, а проверяемый имеет верхнюю,
+    // и нижняя граница текущего строго больше верхней границы проверяемого — пересечения нет.
+    if (hasLowerBound() && range.hasUpperBound()) {
+      int cmp = lower.compareTo(range.upper);
+      if (cmp > 0 || (cmp == 0 && (!isLowerBoundClosed() || !range.isUpperBoundClosed()))) {
+        return false;
+      }
+    }
+
+    // Если текущий диапазон имеет верхнюю границу, а проверяемый имеет нижнюю,
+    // и верхняя граница текущего строго меньше нижней границы проверяемого — пересечения нет.
+    if (hasUpperBound() && range.hasLowerBound()) {
+      int cmp = upper.compareTo(range.lower);
+      if (cmp < 0 || (cmp == 0 && (!isUpperBoundClosed() || !range.isLowerBoundClosed()))) {
+        return false;
+      }
+    }
+
+    // Во всех остальных случаях диапазоны пересекаются
+    return true;
   }
 
   public String asString() {

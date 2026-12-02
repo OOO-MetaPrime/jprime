@@ -25,7 +25,8 @@ public interface JPDataFunctionService {
    * @param data данные
    * @param auth AuthInfo
    */
-  default void eval(JPMutableMap data, AuthInfo auth) {
+  default void eval(JPMutableMap data,
+                    AuthInfo auth) {
     if (data == null || data.isEmpty()) {
       return;
     }
@@ -38,7 +39,8 @@ public interface JPDataFunctionService {
    * @param data данные
    * @param auth AuthInfo
    */
-  default void eval(List<? extends JPMutableMap> data, AuthInfo auth) {
+  default void eval(List<? extends JPMutableMap> data,
+                    AuthInfo auth) {
     if (data == null || data.isEmpty()) {
       return;
     }
@@ -51,7 +53,8 @@ public interface JPDataFunctionService {
    * @param data данные
    * @param auth AuthInfo
    */
-  default void eval(Map<String, List<? extends JPMutableMap>> data, AuthInfo auth) {
+  default void eval(Map<String, List<? extends JPMutableMap>> data,
+                    AuthInfo auth) {
     eval(data, null, auth);
   }
 
@@ -62,7 +65,13 @@ public interface JPDataFunctionService {
    * @param formatConsumer Обработчик формата поля
    * @param auth           AuthInfo
    */
-  void eval(Map<String, List<? extends JPMutableMap>> data, FormatConsumer formatConsumer, AuthInfo auth);
+  void eval(Map<String, List<? extends JPMutableMap>> data,
+            FormatConsumer formatConsumer,
+            AuthInfo auth);
+
+  static boolean isTemplate(String template) {
+    return template.startsWith("${") && template.endsWith("}") && template.length() > 3;
+  }
 
   @FunctionalInterface
   interface FormatConsumer {

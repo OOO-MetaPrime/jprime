@@ -1,17 +1,25 @@
 String SPRING_PROFILE = 'SPRING_PROFILE'
+
 String DISTRIB_PROFILE = 'distrib'
 String DEFAULT_PROFILE = 'default'
+
 String SPRING_PROFILE_LOCATION = 'SPRING_PROFILE_LOCATION'
+
 String APPLICATION_DISTRIB_LOCATION = 'application-distrib'
 String APPLICATION_DEFAULT_LOCATION = 'application'
-String JPRIME_DISTRIB = project.ext.has("project_distrib_config_properties") ? project.ext.get("project_distrib_config_properties") : 'jprime-distrib'
-String JPRIME_DEFAULT = project.ext.has("project_config_properties") ? project.ext.get("project_config_properties") : 'jprime'
 
-/**
- * Чтение свойств проекта из файла
- *
- * @return Прочитанные свойства
- */
+String JPRIME_DISTRIB = project.ext.has("project_distrib_config_properties")
+    ? project.ext.get("project_distrib_config_properties")
+    : 'jprime-distrib'
+
+String JPRIME_DEFAULT = project.ext.has("project_config_properties")
+    ? project.ext.get("project_config_properties")
+    : 'jprime'
+
+String[] APPLICATION_YML_EXTENSIONS = project.ext.has("application_yml_extensions")
+    ? project.ext.get("application_yml_extensions") as String[]
+    : null
+
 private Properties getProps(String propertiesFileName) {
   Properties props = [:]
 
@@ -24,57 +32,117 @@ private Properties getProps(String propertiesFileName) {
   return props
 }
 
-task copyDistrib(type: Copy, description: "Подготовка application-distrib.yml", group: "configure") {
-  Properties props = [
+def ymlRead(String relativePath) {
+  return layout.projectDirectory.file(relativePath)
+      .asFile.getText('UTF-8')
+      .replace("\r\n", "\n") // Сбрасываем до LF
+}
+
+// Группы: 1 = ключ, 2 = дефолт (может отсутствовать)
+def substPattern = ~/\$\{([A-Za-z0-9_.\-]+)(?::([^}]*))?}/
+
+def substituteLine = { Boolean distrib, String line, Map<String, ?> values ->
+  def m = substPattern.matcher(line)
+  if (!m.find()) {
+    return line
+  }
+  def sb = new StringBuilder()
+  int last = 0
+  do {
+    sb.append(line, last, m.start())
+    def key = m.group(1)
+    def defVal = m.group(2)
+    if (values.containsKey(key)) {
+      sb.append(values[key]?.toString() ?: '')
+    } else if (distrib || defVal == null) {
+      sb.append(m.group(0))
+    } else {
+      sb.append(defVal)
+    }
+    last = m.end()
+  } while (m.find())
+  sb.append(line, last, line.length())
+  return sb.toString()
+}
+
+tasks.register('copyDistrib') {
+  group = "configure"
+  description = "Подготовка application-distrib.yml"
+
+  def props = [
       (SPRING_PROFILE)         : DISTRIB_PROFILE,
       (SPRING_PROFILE_LOCATION): APPLICATION_DISTRIB_LOCATION
-  ]
-  props += getProps(JPRIME_DISTRIB)
+  ] + getProps(JPRIME_DISTRIB)
 
-  from("${project.projectDir}/src/main/resources/application.yml")
-  into("${project.buildDir}/resources/main/")
-  rename { String fileName ->
-    fileName.replace(".", "-distrib.")
+  def parts = [ymlRead("src/main/resources/application.yml")]
+  APPLICATION_YML_EXTENSIONS?.each { String ext ->
+    parts << ymlRead("src/main/resources/$ext")
   }
-  filteringCharset = 'UTF-8'
-  filesMatching("**/application.yml") {
-    props.forEach { key, value ->
-      filter {
-        line -> line.replaceAll(/\$\{${key}(:.*)?}/, value as String)
-      }
+  def yml = parts.join("\n")
+
+  def outputFile = layout.buildDirectory.file("resources/main/application-distrib.yml")
+  outputs.file(outputFile)
+
+  doLast {
+    def combinedText = yml
+
+    def resultLines = []
+    combinedText.eachLine { line ->
+      resultLines << substituteLine(true, line, props)
     }
+    def out = outputFile.get().asFile
+    out.parentFile.mkdirs()
+    out.setText(resultLines.join("\n"), 'UTF-8')
   }
 }
 
-task copyDefault(type: Copy, description: "Подготовка application.yml", group: "configure") {
-  Properties props = [
+tasks.register('copyDefault') {
+  group = "configure"
+  description = "Подготовка application.yml"
+
+  def props = [
       (SPRING_PROFILE)         : DEFAULT_PROFILE,
       (SPRING_PROFILE_LOCATION): APPLICATION_DEFAULT_LOCATION
-  ]
-  props += getProps(JPRIME_DEFAULT)
+  ] + getProps(JPRIME_DEFAULT)
 
-  filteringCharset = 'UTF-8'
-  from("${project.projectDir}/src/main/resources/application.yml")
-  into("${project.buildDir}/resources/main/")
-  filesMatching("**/application.yml") {
-    filter { String line ->
-      if (line.matches(/.*\$\{.*}.*/)) {
-        def k = line.replaceFirst(/.*\$\{/, "").replaceFirst(/(:.*)?}.*/, "")
-        def value = props.get(k)
-        if (value != null)
-          line.replaceFirst(/\$\{.*(:.*)?}/, value as String)
-        else if (line.matches(/.*\$\{\w*:.*}.*/))
-          line.replaceFirst(/\$\{\w*:/, "").reverse().replaceFirst(/}/, "").reverse()
-      } else {
-        line
-      }
+  def parts = [ymlRead("src/main/resources/application.yml")]
+  APPLICATION_YML_EXTENSIONS?.each { String ext ->
+    parts << ymlRead("src/main/resources/$ext")
+  }
+  def yml = parts.join("\n")
+
+  def outputFile = layout.buildDirectory.file("resources/main/application.yml")
+  outputs.file(outputFile)
+
+  doLast {
+    def combinedText = yml
+
+    def resultLines = []
+    combinedText.eachLine { line ->
+      resultLines << substituteLine(false, line, props)
     }
+    def out = outputFile.get().asFile
+    out.parentFile.mkdirs()
+    out.setText(resultLines.join("\n"), 'UTF-8')
   }
 }
-bootJar.dependsOn(copyDefault)
-compileTestJava.dependsOn(copyDefault)
-test.dependsOn(copyDefault)
 
-copyDefault.dependsOn(copyDistrib)
-copyDistrib.dependsOn(resolveMainClassName)
-processResources.finalizedBy(copyDefault)
+tasks.named('bootJar') {
+  dependsOn(tasks.named('copyDefault'))
+}
+tasks.named('compileTestJava') {
+  dependsOn(tasks.named('copyDefault'))
+}
+tasks.named('test') {
+  dependsOn(tasks.named('copyDefault'))
+}
+tasks.named('processResources') {
+  finalizedBy(tasks.named('copyDefault'))
+}
+
+tasks.named('copyDefault') {
+  dependsOn(tasks.named('copyDistrib'))
+}
+tasks.named('copyDistrib') {
+  dependsOn(tasks.named('resolveMainClassName'))
+}

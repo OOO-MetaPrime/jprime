@@ -19,6 +19,7 @@ import mp.jprime.reactor.core.publisher.JPMono;
 import mp.jprime.requesthistory.RequestHistoryPublisher;
 import mp.jprime.security.AuthInfo;
 import mp.jprime.security.jwt.JWTService;
+import mp.jprime.web.JpServerWebExchangeService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -40,6 +41,7 @@ public abstract class RestApiJsonCRUDBaseController extends JPQuerySettings {
     private static JPObjectAccessService OBJECT_ACCESS_SERVICE;
     private static JWTService JWT_SERVICE;
     private static JPMetaFilter META_FILTER;
+    private static JpServerWebExchangeService SWE_SERVICE;
     private static JsonJPObjectService JSON_JP_OBJECT_SERVICE;
     private static RequestHistoryPublisher REQUEST_HISTORY_PUBLISHER;
 
@@ -48,6 +50,7 @@ public abstract class RestApiJsonCRUDBaseController extends JPQuerySettings {
                   @Autowired JPObjectAccessService objectAccessService,
                   @Autowired JWTService jwtService,
                   @Autowired JPMetaFilter jpMetaFilter,
+                  @Autowired JpServerWebExchangeService sweService,
                   @Autowired JsonJPObjectService jsonJPObjectService,
                   @Autowired(required = false) RequestHistoryPublisher historyPublisher) {
       REPO = repo;
@@ -55,6 +58,7 @@ public abstract class RestApiJsonCRUDBaseController extends JPQuerySettings {
       OBJECT_ACCESS_SERVICE = objectAccessService;
       JWT_SERVICE = jwtService;
       META_FILTER = jpMetaFilter;
+      SWE_SERVICE = sweService;
       JSON_JP_OBJECT_SERVICE = jsonJPObjectService;
       REQUEST_HISTORY_PUBLISHER = historyPublisher;
     }
@@ -80,6 +84,10 @@ public abstract class RestApiJsonCRUDBaseController extends JPQuerySettings {
     return Links.META_FILTER;
   }
 
+  private JpServerWebExchangeService getSweService() {
+    return Links.SWE_SERVICE;
+  }
+
   protected JsonJPObjectService getJsonJPObjectService() {
     return Links.JSON_JP_OBJECT_SERVICE;
   }
@@ -90,7 +98,17 @@ public abstract class RestApiJsonCRUDBaseController extends JPQuerySettings {
 
   protected Mono<JsonJPObjectList> getJsonJPObjectList(ServerWebExchange swe, String code, String query) {
     ParsedQuery parsedQuery = parseQuery(swe, code, query);
-    return getListResult(parsedQuery.jpClass, checkAndBuild(parsedQuery.builder), parsedQuery.access, swe, parsedQuery.auth);
+    return getListResult(parsedQuery.jpClass, parsedQuery.builder, parsedQuery.access, swe, parsedQuery.auth);
+  }
+
+  protected void appendRootObjectProperty(ServerWebExchange swe, JPSelect.Builder builder) {
+    if (swe == null) {
+      return;
+    }
+    Map<String, String> props = getSweService().getRootObjectProps(swe);
+    if (props != null && !props.isEmpty()) {
+      builder.rootObjectProps(props);
+    }
   }
 
   protected ParsedQuery parseQuery(ServerWebExchange swe, String code, String query) {
@@ -118,6 +136,15 @@ public abstract class RestApiJsonCRUDBaseController extends JPQuerySettings {
   protected record ParsedQuery(JPClass jpClass, JPSelect.Builder builder, boolean access, AuthInfo auth) {
   }
 
+  protected Mono<JsonJPObjectList> getListResult(JPClass jpClass,
+                                                 JPSelect.Builder builder,
+                                                 boolean access,
+                                                 ServerWebExchange swe,
+                                                 AuthInfo auth) {
+    appendRootObjectProperty(swe, builder);
+    return getListResult(jpClass, checkAndBuild(builder), access, swe, auth);
+  }
+
   /**
    * Возвращает список
    *
@@ -128,8 +155,11 @@ public abstract class RestApiJsonCRUDBaseController extends JPQuerySettings {
    * @param auth    AuthInfo
    * @return Список
    */
-  protected Mono<JsonJPObjectList> getListResult(JPClass jpClass, JPSelect select, boolean access,
-                                                 ServerWebExchange swe, AuthInfo auth) {
+  protected Mono<JsonJPObjectList> getListResult(JPClass jpClass,
+                                                 JPSelect select,
+                                                 boolean access,
+                                                 ServerWebExchange swe,
+                                                 AuthInfo auth) {
     return JPMono.zip(
             // Общее количество
             select.isTotalCount() ? getRepo().getAsyncTotalCount(select) : Mono.just(0L),

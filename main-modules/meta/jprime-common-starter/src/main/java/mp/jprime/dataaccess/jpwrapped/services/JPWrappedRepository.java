@@ -31,7 +31,7 @@ import mp.jprime.metamaps.JPAttrMap;
 import mp.jprime.metamaps.JPClassMap;
 import mp.jprime.metamaps.services.JPMapsStorage;
 import mp.jprime.security.AuthInfo;
-import mp.jprime.security.services.JPResourceAccess;
+import mp.jprime.security.JpResourceAccess;
 import mp.jprime.security.services.JPResourceAccessService;
 import mp.jprime.security.services.JPSecurityStorage;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -351,7 +351,7 @@ public final class JPWrappedRepository implements JPObjectRepository, JPCUDValid
   private JPAggregate validateAndConvertTo(ClassInfo classInfo, JPAggregate query) {
     String wrapJpClass = classInfo.wrapJpClass();
 
-    JPResourceAccess access = validate(query);
+    JpResourceAccess access = validate(query);
 
     JPAggregate.Builder builder = JPAggregate.from(wrapJpClass)
         .auth(query.getAuth())
@@ -367,9 +367,10 @@ public final class JPWrappedRepository implements JPObjectRepository, JPCUDValid
   private JPSelect validateAndConvertTo(ClassInfo classInfo, JPSelect query) {
     String wrapJpClass = classInfo.wrapJpClass();
 
-    JPResourceAccess access = validate(query);
+    JpResourceAccess access = validate(query);
 
     JPSelect.Builder builder = JPSelect.from(wrapJpClass)
+        .rootObjectProps(query)
         .auth(query.getAuth())
         .source(Source.SYSTEM)
         .offset(query.getOffset())
@@ -394,7 +395,7 @@ public final class JPWrappedRepository implements JPObjectRepository, JPCUDValid
     return builder.build();
   }
 
-  private Filter getFilter(Filter selectWhere, JPResourceAccess access) {
+  private Filter getFilter(Filter selectWhere, JpResourceAccess access) {
     Filter filter = access == null ? null : access.getFilter();
     if (filter == null) {
       filter = selectWhere;

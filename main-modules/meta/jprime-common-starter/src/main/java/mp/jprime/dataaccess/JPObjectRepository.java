@@ -6,6 +6,7 @@ import mp.jprime.dataaccess.beans.JPObject;
 import mp.jprime.dataaccess.handlers.JPClassHandler;
 import mp.jprime.dataaccess.params.*;
 import mp.jprime.exceptions.JPRuntimeException;
+import mp.jprime.reactor.core.publisher.JPFlux;
 import mp.jprime.reactor.core.publisher.JPMono;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -17,12 +18,12 @@ public interface JPObjectRepository extends JPReactiveObjectRepository, JPSyncOb
 
   default Flux<JPObject> getAsyncList(JPSelect query) {
     return JPMono.fromCallable(() -> getList(query))
-        .flatMapMany(Flux::fromIterable);
+        .flatMapMany(JPFlux::fromIterable);
   }
 
   default Flux<JPObject> getAsyncListAndLock(JPSelect query) {
     return JPMono.fromCallable(() -> getListAndLock(query))
-        .flatMapMany(Flux::fromIterable);
+        .flatMapMany(JPFlux::fromIterable);
   }
 
   default Mono<Long> getAsyncTotalCount(JPSelect query) {
@@ -102,7 +103,7 @@ public interface JPObjectRepository extends JPReactiveObjectRepository, JPSyncOb
   /**
    * Удаляет объект
    *
-   * @param query Парамеры для удаления
+   * @param query параметры для удаления
    * @return Количество удаленных объектов
    */
   default Mono<Long> asyncDelete(JPDelete query) {
@@ -112,7 +113,7 @@ public interface JPObjectRepository extends JPReactiveObjectRepository, JPSyncOb
   /**
    * Удаляет объекты по условию
    *
-   * @param query Парамеры для удаления
+   * @param query параметры для удаления
    * @return Количество удаленных объектов
    */
   default Mono<Long> asyncDelete(JPConditionalDelete query) {

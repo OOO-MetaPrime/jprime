@@ -1,5 +1,6 @@
 package mp.jprime.utils;
 
+import mp.jprime.reactor.core.publisher.JPMono;
 import mp.jprime.security.AuthInfo;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
@@ -27,7 +28,7 @@ public abstract class JPUtiBaseAction implements JPUtilAction {
    * @return Результат проверки
    */
   protected Mono<JPUtilCheckOutParams> check(JPUtilInParams inParams, ServerWebExchange swe, AuthInfo auth) {
-    return Mono.just(JPUtilCheckOutParams.ALLOW);
+    return JPMono.just(JPUtilCheckOutParams.ALLOW);
   }
 
   /**
@@ -39,7 +40,7 @@ public abstract class JPUtiBaseAction implements JPUtilAction {
    * @return Значения по умолчанию
    */
   protected Mono<JPUtilDefValuesOutParams> inParamsDefValues(JPUtilInParams inParams, ServerWebExchange swe, AuthInfo auth) {
-    return Mono.just(JPUtilDefValuesOutParams.newBuilder().build());
+    return JPMono.just(JPUtilDefValuesOutParams.newBuilder().build());
   }
 
   /**

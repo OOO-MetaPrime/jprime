@@ -31,4 +31,9 @@ public class INQuery extends AttrValueFilter<JPSubQuery> {
   public INQuery ofAttr(String attrCode) {
     return new INQuery(attrCode, this.getValue());
   }
+
+  @Override
+  public boolean isEmpty() {
+    return getValue() == null;
+  }
 }

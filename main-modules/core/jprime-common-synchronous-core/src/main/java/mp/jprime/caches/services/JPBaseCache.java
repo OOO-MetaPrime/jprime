@@ -21,12 +21,14 @@ public abstract class JPBaseCache implements JPCache {
         if (!initCache.get()) {
           this.load();
           initCache.set(true);
+          this.afterLoad();
         }
       } finally {
         lock.unlock();
       }
     } else { // Повторная инициализация
       this.load();
+      this.afterLoad();
     }
   }
 
@@ -34,6 +36,13 @@ public abstract class JPBaseCache implements JPCache {
    * Загрузка кеша
    */
   abstract protected void load();
+
+  /**
+   * Действие после обновления кеша
+   */
+  protected void afterLoad() {
+
+  }
 
   protected void waitForLoad() {
     if (!initCache.get() && !lock.isLocked()) {

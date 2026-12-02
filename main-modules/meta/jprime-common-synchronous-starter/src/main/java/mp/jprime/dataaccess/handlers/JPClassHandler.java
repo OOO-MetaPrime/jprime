@@ -33,27 +33,6 @@ public interface JPClassHandler {
   }
 
   /**
-   * Перед созданием до открытия транзакции
-   *
-   * @param query JPCreate
-   */
-  void beforeCommitCreate(JPCreate query);
-
-  /**
-   * Перед обновлением до открытия транзакции
-   *
-   * @param query JPUpdate
-   */
-  void beforeCommitUpdate(JPUpdate query);
-
-  /**
-   * Перед удалением до открытия транзакции
-   *
-   * @param query JPDelete
-   */
-  void beforeCommitDelete(JPDelete query);
-
-  /**
    * Перед созданием
    *
    * @param query JPCreate
@@ -114,26 +93,4 @@ public interface JPClassHandler {
    * @param query JPDelete
    */
   void afterDelete(JPDelete query);
-
-  /**
-   * После закрытия транзакции на создание
-   *
-   * @param objectId Идентификатор объекта
-   * @param query    JPCreate
-   */
-  void afterCommitCreate(Comparable objectId, JPCreate query);
-
-  /**
-   * После закрытия транзакции на обновление
-   *
-   * @param query JPUpdate
-   */
-  void afterCommitUpdate(JPUpdate query);
-
-  /**
-   * После закрытия транзакции на удаление
-   *
-   * @param query JPDelete
-   */
-  void afterCommitDelete(JPDelete query);
 }

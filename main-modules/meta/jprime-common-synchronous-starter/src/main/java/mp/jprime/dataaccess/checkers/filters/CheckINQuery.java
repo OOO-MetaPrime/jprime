@@ -1,6 +1,7 @@
 package mp.jprime.dataaccess.checkers.filters;
 
 import mp.jprime.dataaccess.JPSubQueryService;
+import mp.jprime.dataaccess.checkers.JpNotContainsAction;
 import mp.jprime.dataaccess.params.JPSubQuery;
 import mp.jprime.dataaccess.params.query.Filter;
 import mp.jprime.dataaccess.params.query.filters.attr.INQuery;
@@ -25,17 +26,17 @@ public class CheckINQuery extends CheckBaseFilter<INQuery> {
   }
 
   @Override
-  public boolean check(INQuery filter, JPMap data, AuthInfo auth, boolean notContainsDefaultValue) {
+  public boolean check(INQuery filter, JPMap data, AuthInfo auth, JpNotContainsAction action) {
     String attrCode = filter.getAttrCode();
     if (!data.containsKey(attrCode)) {
-      return notContainsDefaultValue;
+      return JpNotContainsAction.TRUE == action;
     }
     JPSubQuery subQuery = filter.getValue();
 
-    Collection<Comparable> values = subQuery != null ? service.getValues(subQuery, auth) : null;
+    Collection<Comparable<?>> values = subQuery != null ? service.getValues(subQuery, auth) : null;
     if (values == null || values.isEmpty()) {
       return false;
     }
-    return getJpDataCheckService().check(Filter.attr(attrCode).in(values), data, auth, notContainsDefaultValue);
+    return getJpDataCheckService().check(Filter.attr(attrCode).in(values), data, auth, action);
   }
 }

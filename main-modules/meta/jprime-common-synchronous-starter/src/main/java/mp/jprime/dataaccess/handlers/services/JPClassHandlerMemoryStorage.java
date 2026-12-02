@@ -15,13 +15,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Логика вызова CRUD-хендлеров
  */
 @Service
 public final class JPClassHandlerMemoryStorage implements JPClassHandlerStorage, JPClassesLinkFilter<JPClassHandler> {
-  private Map<String, Collection<JPClassHandler>> jpClassHandlers = new HashMap<>();
+  private Map<String, Collection<JPClassHandler>> jpClassHandlers = new ConcurrentHashMap<>();
   private Collection<JPClassHandler> uniHandlers = new ArrayList<>();
 
   /**
@@ -116,36 +117,6 @@ public final class JPClassHandlerMemoryStorage implements JPClassHandlerStorage,
   }
 
   @Override
-  public void beforeCommitCreate(JPCreate query) {
-    Collection<JPClassHandler> handlers = getHandlers(query.getJpClass());
-    if (handlers != null) {
-      for (JPClassHandler handler : handlers) {
-        handler.beforeCommitCreate(query);
-      }
-    }
-  }
-
-  @Override
-  public void beforeCommitUpdate(JPUpdate query) {
-    Collection<JPClassHandler> handlers = getHandlers(query.getJpId().getJpClass());
-    if (handlers != null) {
-      for (JPClassHandler handler : handlers) {
-        handler.beforeCommitUpdate(query);
-      }
-    }
-  }
-
-  @Override
-  public void beforeCommitDelete(JPDelete query) {
-    Collection<JPClassHandler> handlers = getHandlers(query.getJpClass());
-    if (handlers != null) {
-      for (JPClassHandler handler : handlers) {
-        handler.beforeCommitDelete(query);
-      }
-    }
-  }
-
-  @Override
   public void beforeCreate(JPCreate query) {
     Collection<JPClassHandler> handlers = getHandlers(query.getJpClass());
     if (handlers != null) {
@@ -223,36 +194,6 @@ public final class JPClassHandlerMemoryStorage implements JPClassHandlerStorage,
     if (handlers != null) {
       for (JPClassHandler handler : handlers) {
         handler.afterDelete(query);
-      }
-    }
-  }
-
-  @Override
-  public void afterCommitCreate(Comparable objectId, JPCreate query) {
-    Collection<JPClassHandler> handlers = getHandlers(query.getJpClass());
-    if (handlers != null) {
-      for (JPClassHandler handler : handlers) {
-        handler.afterCommitCreate(objectId, query);
-      }
-    }
-  }
-
-  @Override
-  public void afterCommitUpdate(JPUpdate query) {
-    Collection<JPClassHandler> handlers = getHandlers(query.getJpId().getJpClass());
-    if (handlers != null) {
-      for (JPClassHandler handler : handlers) {
-        handler.afterCommitUpdate(query);
-      }
-    }
-  }
-
-  @Override
-  public void afterCommitDelete(JPDelete query) {
-    Collection<JPClassHandler> handlers = getHandlers(query.getJpId().getJpClass());
-    if (handlers != null) {
-      for (JPClassHandler handler : handlers) {
-        handler.afterCommitDelete(query);
       }
     }
   }

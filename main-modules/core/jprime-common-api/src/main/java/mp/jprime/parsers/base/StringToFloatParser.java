@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 public final class StringToFloatParser extends BaseTypeParser<String, Float> {
   @Override
   public Float parse(String value) {
-    return value == null || value.isEmpty() ? null : Float.parseFloat(value.trim());
+    return value == null || value.isEmpty() ? null : Float.parseFloat(value.strip());
   }
 
   @Override

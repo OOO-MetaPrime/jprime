@@ -4,7 +4,6 @@ import mp.jprime.exceptions.JPClassMapNotFoundException;
 import mp.jprime.meta.JPClass;
 import mp.jprime.metamaps.JPClassMap;
 
-import java.util.Collection;
 
 /**
  * Описания привязки метаинформации к хранилищу
@@ -31,12 +30,4 @@ public interface JPMapsStorage {
     }
     return jpClassMap;
   }
-
-  /**
-   * Возвращает все описания привязки метаинформации к хранилищу
-   *
-   * @param jpClass метакласс
-   * @return описания привязки метаинформации к хранилищу
-   */
-  Collection<JPClassMap> getAll(JPClass jpClass);
 }

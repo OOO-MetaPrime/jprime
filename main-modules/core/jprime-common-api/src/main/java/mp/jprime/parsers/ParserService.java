@@ -7,16 +7,6 @@ import mp.jprime.parsers.exceptions.JPParseException;
  */
 public interface ParserService {
   /**
-   * Приводит значение к строке
-   *
-   * @param value Значение
-   * @return Значение
-   */
-  default String toString(Object value) {
-    return parseTo(String.class, value);
-  }
-
-  /**
    * Приводит значение к указанному типу
    * При ошибке возвращает типовую ошибку "Неверно указано значение"
    *
@@ -34,6 +24,14 @@ public interface ParserService {
   }
 
   /**
+   * Приводит значение к строке
+   *
+   * @param value Значение
+   * @return Значение
+   */
+  String toString(Object value);
+
+  /**
    * Приводит значение к указанному типу
    *
    * @param to    Выходной тип
@@ -49,7 +47,7 @@ public interface ParserService {
    * @param to   Выходной тип
    * @return Парсер типов
    */
-  TypeParser getParser(Class from, Class to);
+  TypeParser<?, ?> getParser(Class<?> from, Class<?> to);
 
   /**
    * Проверяет возможность приведения к указанному типу

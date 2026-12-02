@@ -4,6 +4,7 @@ import mp.jprime.dataaccess.beans.JPObject;
 import mp.jprime.exceptions.JPRuntimeException;
 import mp.jprime.meta.JPAttr;
 import mp.jprime.parsers.ParserService;
+import mp.jprime.security.AuthInfo;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.util.Assert;
 
@@ -85,7 +86,7 @@ public class JPObjectCsvZipWriter extends JPCsvBaseWriter<JPObject> {
    * Преобразование коллекции входящих значений в массив строк и объявление начала нового файла в архиве
    */
   @Override
-  protected Collection<String[]> toBatch(Collection<JPObject> values) {
+  protected Collection<String[]> toBatch(Collection<JPObject> values, AuthInfo auth) {
     if (CollectionUtils.isEmpty(values)) {
       return Collections.emptyList();
     }

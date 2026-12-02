@@ -202,7 +202,7 @@ public class JpScheduleCronBean implements JpScheduleCron {
 
   private String toDescription(String expression) {
     try {
-      String[] fields = expression != null ? expression.trim().split("\\s+") : null;
+      String[] fields = expression != null ? expression.strip().split("\\s+") : null;
       if (fields == null || fields.length != 6) {
         return DEFAULT_DESCRIPTION;
       }
@@ -241,7 +241,7 @@ public class JpScheduleCronBean implements JpScheduleCron {
 
       tokens.addFirst(getDateDescription(prevEveryCheck, dayOfMonth, month, dayOfWeek));
 
-      String description = String.join(" ", tokens).trim();
+      String description = String.join(" ", tokens).strip();
       return Character.toUpperCase(description.charAt(0)) + description.substring(1);
     } catch (Exception e) {
       return DEFAULT_DESCRIPTION;
@@ -361,7 +361,7 @@ public class JpScheduleCronBean implements JpScheduleCron {
     }
 
     // Собираем полное описание
-    return String.join(" ", tokens).trim();
+    return String.join(" ", tokens).strip();
   }
 
   private record TokenDesc(boolean prevEveryCheck, String text) {

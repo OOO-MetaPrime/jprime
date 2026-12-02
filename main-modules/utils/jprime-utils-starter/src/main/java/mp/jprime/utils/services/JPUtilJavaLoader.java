@@ -14,6 +14,7 @@ import mp.jprime.formats.JPStringFormat;
 import mp.jprime.meta.annotations.JPMoney;
 import mp.jprime.meta.beans.JPMoneyBean;
 import mp.jprime.meta.beans.JPType;
+import mp.jprime.reactor.core.publisher.JPMono;
 import mp.jprime.security.AuthInfo;
 import mp.jprime.utils.*;
 import mp.jprime.utils.annotations.JPUtilLink;
@@ -106,6 +107,7 @@ public class JPUtilJavaLoader implements JPUtilLoader {
                   paramInClass,
                   StringUtils.hasText(modeAnno.jpPackage()) ? modeAnno.jpPackage() : util.getJpPackage(),
                   modeAnno.authRoles().length > 0 ? modeAnno.authRoles() : util.getAuthRoles(),
+                  modeAnno.authSubjectGroups().length > 0 ? modeAnno.authSubjectGroups() : util.getAuthSubjectGroups(),
                   modeAnno.actionLog(),
                   modeAnno.type(),
                   Stream.of(modeAnno.jpAttrs())
@@ -130,11 +132,18 @@ public class JPUtilJavaLoader implements JPUtilLoader {
 
         result.add(
             JPUtilSettingsBean.of(
-                util.getCode(), util.getTitle(), util.getQName(),
-                util.getJpPackage(), util.getAuthRoles(),
-                util.isUni(), util.getJpClasses(),
-                util.getJpClassTags(), util.getJpUtilTags(),
-                toAction(util, methodNameByCode, parameterTypeByCode, paramInClassByCode), modeList
+                util.getCode(),
+                util.getTitle(),
+                util.getQName(),
+                util.getJpPackage(),
+                util.getAuthRoles(),
+                util.getAuthSubjectGroups(),
+                util.isUni(),
+                util.getJpClasses(),
+                util.getJpClassTags(),
+                util.getJpUtilTags(),
+                toAction(util, methodNameByCode, parameterTypeByCode, paramInClassByCode),
+                modeList
             )
         );
       }
@@ -164,10 +173,10 @@ public class JPUtilJavaLoader implements JPUtilLoader {
         String methodName = methodNameByCode.get(mode);
         // По умолчанию метод check, если не переопределен отрабатывает корректно
         if (methodName == null && JPUtil.Mode.CHECK_MODE.equals(mode)) {
-          return (Mono) Mono.just(JPUtilCheckOutParams.ALLOW);
+          return (Mono) JPMono.just(JPUtilCheckOutParams.ALLOW);
         }
         if (methodName == null && JPUtil.Mode.IN_PARAMS_DEF_VALUES.equals(mode)) {
-          return (Mono) Mono.just(JPUtilDefValuesOutParams.newBuilder().build());
+          return (Mono) JPMono.just(JPUtilDefValuesOutParams.newBuilder().build());
         }
 
         Class<?>[] modeParamTypes = parameterTypeByCode.get(mode);

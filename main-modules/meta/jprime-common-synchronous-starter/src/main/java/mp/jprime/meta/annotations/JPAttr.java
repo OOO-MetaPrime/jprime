@@ -57,6 +57,13 @@ public @interface JPAttr {
   String jpPackage() default "";
 
   /**
+   * Признак атрибута только для внутреннего доступа
+   *
+   * @return Признак атрибута только для внутреннего доступа
+   */
+  boolean inner() default false;
+
+  /**
    * Признак идентификатора
    *
    * @return Да/Нет

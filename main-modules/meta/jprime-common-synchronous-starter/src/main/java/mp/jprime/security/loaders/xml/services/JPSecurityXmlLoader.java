@@ -4,8 +4,8 @@ import tools.jackson.dataformat.xml.XmlMapper;
 import mp.jprime.exceptions.JPRuntimeException;
 import mp.jprime.security.JPSecurityLoader;
 import mp.jprime.security.JPSecurityPackage;
-import mp.jprime.security.beans.JPSecurityPackageAccessBean;
-import mp.jprime.security.beans.JPSecurityPackageBean;
+import mp.jprime.security.beans.JpSecurityPackageAccessBean;
+import mp.jprime.security.beans.JpSecurityPackageBean;
 import mp.jprime.security.loaders.xml.beans.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -65,7 +65,7 @@ public class JPSecurityXmlLoader implements JPSecurityLoader {
             continue;
           }
           for (XmlJpPackage pkg : packages.getJpPackages()) {
-            JPSecurityPackageBean.Builder builder = JPSecurityPackageBean.newBuilder()
+            JpSecurityPackageBean.Builder builder = JpSecurityPackageBean.newBuilder()
                 .code(pkg.getCode())
                 .name(pkg.getQName())
                 .description(pkg.getDescription())
@@ -75,7 +75,7 @@ public class JPSecurityXmlLoader implements JPSecurityLoader {
             XmlJpProhibitionAccess prohibitionAccess = pkg.getJpProhibitionAccess();
             if (permitAccess != null && permitAccess.getJpAccess() != null) {
               for (XmlJpAccess access : permitAccess.getJpAccess()) {
-                builder.permitAccess(JPSecurityPackageAccessBean.newBuilder()
+                builder.permitAccess(JpSecurityPackageAccessBean.newBuilder()
                     .role(access.getRole())
                     .create(access.isCreate())
                     .read(access.isRead())
@@ -86,7 +86,7 @@ public class JPSecurityXmlLoader implements JPSecurityLoader {
             }
             if (prohibitionAccess != null && prohibitionAccess.getJpAccess() != null) {
               for (XmlJpAccess access : prohibitionAccess.getJpAccess()) {
-                builder.prohibitionAccess(JPSecurityPackageAccessBean.newBuilder()
+                builder.prohibitionAccess(JpSecurityPackageAccessBean.newBuilder()
                     .role(access.getRole())
                     .create(access.isCreate())
                     .read(access.isRead())

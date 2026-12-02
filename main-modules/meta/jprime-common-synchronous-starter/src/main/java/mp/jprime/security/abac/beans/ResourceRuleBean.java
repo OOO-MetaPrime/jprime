@@ -91,7 +91,7 @@ public class ResourceRuleBean implements ResourceRule {
       this.cond = cond;
     }
 
-    public ResourceRuleBean build() {
+    public ResourceRule build() {
       return new ResourceRuleBean(name, qName, effect, attrCode, cond);
     }
 

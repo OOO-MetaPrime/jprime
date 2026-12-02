@@ -13,9 +13,10 @@ public interface JpNsiStorage {
   /**
    * Возвращает каталоги НСИ
    *
+   * @param auth AuthInfo
    * @return Список каталогов НСИ
    */
-  Collection<JpNsiCatalog> getCatalogs();
+  Collection<JpNsiCatalog> getCatalogs(AuthInfo auth);
 
   /**
    * Возвращает каталог по коду
@@ -133,6 +134,16 @@ public interface JpNsiStorage {
    */
   boolean contains(JpNsiPropertyType type, Object value, String[] search);
 
+  /**
+   * Возвращает свойство справочного значения по id и коду свойства
+   *
+   * @param nsiCode      Код НСИ
+   * @param id           Код справочника
+   * @param propertyCode Код свойства
+   * @return Значение
+   */
+  Object getPropertyValueById(String nsiCode, Object id, String propertyCode);
+
   record SearchQuery(String searchQuery, String[] tokens, boolean shortQueryCheck) {
     private static final String RUS_REGEXP = "\\B[АаЯяУуЮюОоЕеЁёЭэИиЫы]\\b";
 
@@ -151,11 +162,12 @@ public interface JpNsiStorage {
      * @return Строка, с убранными последними гласными
      */
     private static String[] normalize(String query) {
-      if (query == null || query.trim().isEmpty()) {
+      if (query == null || query.isBlank()) {
         return null;
       }
       int queryLength = query.length();
       if (queryLength > 3) {
+        query = query.replaceAll("[\"\\(\\),\\\\[\\\\]]", "");
         query = query.replaceAll(RUS_REGEXP, "");
         while (queryLength != query.length()) {
           query = query.replaceAll(RUS_REGEXP, "");

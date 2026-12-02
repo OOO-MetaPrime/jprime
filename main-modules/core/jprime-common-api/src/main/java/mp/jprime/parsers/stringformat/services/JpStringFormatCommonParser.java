@@ -26,9 +26,9 @@ public final class JpStringFormatCommonParser implements JpStringFormatParser {
 
   private static final int FULL_AGS_LENGTH = 21;
 
-  private final Pattern DIGIT_PATTERN = Pattern.compile("\\d+");
-  private final Pattern SNILS_PATTERN = Pattern.compile("(\\d{3})(?:\\s|-)?(\\d{3})(?:\\s|-)?(\\d{3})(?:\\s|-)?(\\d{2})(?:\\s|$|[.,)\\]|\\|])+");
-  private final Pattern PHONE_PATTERN = Pattern.compile("(?<phone>(?<country>\\+\\d|8)?[\\s\\-]*\\(?" +
+  private static final Pattern DIGIT_PATTERN = Pattern.compile("\\d+");
+  private static final Pattern SNILS_PATTERN = Pattern.compile("(\\d{3})(?:\\s|-)?(\\d{3})(?:\\s|-)?(\\d{3})(?:\\s|-)?(\\d{2})(?:\\s|$|[.,)\\]|\\|])+");
+  private static final Pattern PHONE_PATTERN = Pattern.compile("(?<phone>(?<country>\\+\\d|8)?[\\s\\-]*\\(?" +
       "\\s*(?<code>\\d{3})\\s*\\)?[\\s\\-]*(?<code1>\\d{3})" +
       "[\\s\\-]*(?<code2>\\d{2})[\\s\\-]*(?<code3>\\d{2}))" +
       "(?:\\s|$|[,\\.)\\]\\|])");
@@ -37,7 +37,7 @@ public final class JpStringFormatCommonParser implements JpStringFormatParser {
   private static final Pattern ZAGS_SERIES_PATTERN = Pattern.compile("^[IVX]+[А-ЯЁ]{2}$");
   private static final Pattern ZAGS_DEPARTMENT_CODE_PATTERN = Pattern.compile("^(R\\d{7}|\\d{8})$");
 
-  private final Pattern ZERO_REMOVAL_PATTERN = Pattern.compile("^0+");
+  private static final Pattern ZERO_REMOVAL_PATTERN = Pattern.compile("^0+");
 
   private static final ResultRecord ERROR = ResultRecord.error();
   private static final ResultRecord EMPTY = ResultRecord.ok(null);
@@ -45,20 +45,23 @@ public final class JpStringFormatCommonParser implements JpStringFormatParser {
   private final Map<JPStringFormat, Function<String, Result>> byFormat = new HashMap<>();
 
   private JpStringFormatCommonParser() {
+    byFormat.put(JPStringFormat.BANK_ACCOUNT_IBAN_NUMBER, this::parseBankAccountIbanNumber);
     byFormat.put(JPStringFormat.BANK_ACCOUNT_NUMBER, this::parseBankAccountNumber);
     byFormat.put(JPStringFormat.BANK_CARD_NUMBER, this::parseBankCardNumber);
-    byFormat.put(JPStringFormat.BIK, this::parseBik);
+    byFormat.put(JPStringFormat.BIC, this::parseBic);
     byFormat.put(JPStringFormat.EMAIL, this::parseEmail);
     byFormat.put(JPStringFormat.ERN, this::parseErn);
     byFormat.put(JPStringFormat.INN, this::parseInn);
     byFormat.put(JPStringFormat.INN_10, this::parseInn10);
     byFormat.put(JPStringFormat.INN_ANY, this::parseInnAny);
     byFormat.put(JPStringFormat.KBK, this::parseKbk);
+    byFormat.put(JPStringFormat.KBK_EXP, this::parseKbkExp);
     byFormat.put(JPStringFormat.KPP, this::parseKpp);
     byFormat.put(JPStringFormat.OGRN, this::parseOgrn);
     byFormat.put(JPStringFormat.OKTMO, this::parseOktmo);
     byFormat.put(JPStringFormat.OKTMO_11, this::parseOktmo11);
     byFormat.put(JPStringFormat.OKTMO_ANY, this::parseAnyOktmo);
+    byFormat.put(JPStringFormat.PERSONAL_ORG_ACCOUNT_NUMBER, this::parsePersonalOrgAccountNumber);
     byFormat.put(JPStringFormat.PHONE, this::parsePhone);
     byFormat.put(JPStringFormat.SNILS, this::parseSnils);
     byFormat.put(JPStringFormat.ZAGS_AGS, this::parseZagsAgs);
@@ -86,7 +89,7 @@ public final class JpStringFormatCommonParser implements JpStringFormatParser {
   }
 
   @Override
-  public JpStringFormatParser.Result parseBik(String value) {
+  public JpStringFormatParser.Result parseBic(String value) {
     if (value == null) {
       return EMPTY;
     }
@@ -98,12 +101,24 @@ public final class JpStringFormatCommonParser implements JpStringFormatParser {
   }
 
   @Override
-  public JpStringFormatParser.Result parseBankAccountNumber(String value) {
+  public JpStringFormatParser.Result parseBankAccountIbanNumber(String value) {
     if (value == null) {
       return EMPTY;
     }
     value = clearDigit(value);
     if (value != null && value.length() >= 20 && value.length() <= 34) {
+      return ResultRecord.ok(value);
+    }
+    return ERROR;
+  }
+
+  @Override
+  public JpStringFormatParser.Result parseBankAccountNumber(String value) {
+    if (value == null) {
+      return EMPTY;
+    }
+    value = clearDigit(value);
+    if (value != null && value.length() == 20) {
       return ResultRecord.ok(value);
     }
     return ERROR;
@@ -173,6 +188,18 @@ public final class JpStringFormatCommonParser implements JpStringFormatParser {
 
   @Override
   public JpStringFormatParser.Result parseKbk(String value) {
+    if (value == null) {
+      return EMPTY;
+    }
+    value = clearDigit(value);
+    if (value != null && value.length() == 20) {
+      return ResultRecord.ok(value);
+    }
+    return ERROR;
+  }
+
+  @Override
+  public JpStringFormatParser.Result parseKbkExp(String value) {
     if (value == null) {
       return EMPTY;
     }
@@ -342,6 +369,18 @@ public final class JpStringFormatCommonParser implements JpStringFormatParser {
   }
 
   @Override
+  public JpStringFormatParser.Result parsePersonalOrgAccountNumber(String value) {
+    if (value == null) {
+      return EMPTY;
+    }
+    value = clearDigit(value);
+    if (value != null && value.length() == 11) {
+      return ResultRecord.ok(value);
+    }
+    return ERROR;
+  }
+
+  @Override
   public JpStringFormatParser.Result parseZagsSeries(String value) {
     if (value == null) {
       return EMPTY;
@@ -385,7 +424,7 @@ public final class JpStringFormatCommonParser implements JpStringFormatParser {
     if (value == null) {
       return EMPTY;
     }
-    value = value.trim();
+    value = value.strip();
     if (ZAGS_DEPARTMENT_CODE_PATTERN.matcher(value).matches()) {
       return ResultRecord.ok(value);
     }

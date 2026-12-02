@@ -10,18 +10,15 @@ import java.util.Map;
 /**
  * Базовый класс для создания/обновления
  */
-public abstract class JPBatchSave extends JPBaseOperation {
+public abstract class JPBatchSave extends JpBaseOperation {
   private final String jpClass;
 
-  /**
-   * Конструктор
-   *
-   * @param jpClass Код класса
-   * @param source  Источник данных
-   * @param auth    Данные аутентификации
-   */
-  protected JPBatchSave(String jpClass, Source source, AuthInfo auth, Map<String, String> props) {
-    super(source, auth, props);
+  protected JPBatchSave(String jpClass,
+                        Source source,
+                        AuthInfo auth,
+                        Map<String, String> props,
+                        Map<String, String> rootObjectProps) {
+    super(source, auth, props, rootObjectProps);
     this.jpClass = jpClass;
   }
 
@@ -58,7 +55,7 @@ public abstract class JPBatchSave extends JPBaseOperation {
   /**
    * Построитель {@link JPBatchSave}
    */
-  public abstract static class Builder<T extends Builder<?>> extends JPBaseOperation.Builder<T> {
+  public abstract static class Builder<T extends Builder<?>> extends JpBaseOperation.Builder<T> {
     protected final String jpClass;
 
     protected Builder(String jpClass) {

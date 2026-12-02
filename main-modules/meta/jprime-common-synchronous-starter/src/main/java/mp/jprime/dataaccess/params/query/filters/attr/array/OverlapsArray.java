@@ -32,4 +32,9 @@ public class OverlapsArray extends AttrValueFilter<JPArray<?>> {
   public OverlapsArray ofAttr(String attrCode) {
     return new OverlapsArray(attrCode, this.getValue());
   }
+
+  @Override
+  public boolean isEmpty() {
+    return getValue() == null || getValue().isEmpty();
+  }
 }

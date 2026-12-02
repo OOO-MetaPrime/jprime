@@ -1,5 +1,6 @@
 package mp.jprime.files;
 
+import mp.jprime.reactor.core.publisher.JPMono;
 import mp.jprime.web.JPHttpHeaders;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,14 +17,8 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
-import static org.springframework.http.MediaType.APPLICATION_OCTET_STREAM_VALUE;
-
 public interface DownloadFile {
   Logger LOG = LoggerFactory.getLogger(DownloadFile.class);
-
-  String CONTENT_DISP_PREFIX = "filename=";
-  String CONTENT_DISP_EXTRA_PREFIX = "filename*=UTF-8''";
-  String USER_AGENT_FIREFOX = "Firefox";
 
   default Mono<Void> writeTo(ServerWebExchange swe, JPFileThumbnail thumbnail, String userAgent) {
     return writeTo(swe, thumbnail.isOriginal() ? HttpStatus.OK : HttpStatus.NO_CONTENT,
@@ -47,20 +42,25 @@ public interface DownloadFile {
   default Mono<Void> writeTo(ServerWebExchange swe, HttpStatus status,
                              InputStream is, String fileTitle, Long fileLength,
                              String contentType, String userAgent) {
-    return Mono.justOrEmpty(contentType)
+    return JPMono.justOrEmpty(contentType)
         .defaultIfEmpty(FileTypeDetector.mediaType(fileTitle))
         .flatMap(x -> {
               String encodedFileName = rfc5987_encode(fileTitle);
 
               ServerHttpResponse resp = swe.getResponse();
               resp.setStatusCode(status);
+
+              HttpHeaders headers = resp.getHeaders();
               if (fileLength != null) {
-                resp.getHeaders().set(HttpHeaders.CONTENT_LENGTH, Long.toString(fileLength));
+                headers.set(HttpHeaders.CONTENT_LENGTH, Long.toString(fileLength));
               }
-              resp.getHeaders().set(HttpHeaders.CONTENT_TYPE, x == null ? APPLICATION_OCTET_STREAM_VALUE : MediaType.valueOf(x).toString());
-              resp.getHeaders().set(HttpHeaders.CONTENT_DISPOSITION, userAgent == null || !userAgent.contains(USER_AGENT_FIREFOX) ?
-                  CONTENT_DISP_PREFIX + "\"" + encodedFileName + "\"" : CONTENT_DISP_EXTRA_PREFIX + encodedFileName);
-              resp.getHeaders().set(JPHttpHeaders.X_JPRIME_FILE_TITLE, fileTitle);
+
+              headers.set(HttpHeaders.CONTENT_TYPE, MediaType.valueOf(x).toString());
+              headers.set(
+                  HttpHeaders.CONTENT_DISPOSITION,
+                  "attachment; filename=\"" + encodedFileName + "\"; filename*=UTF-8''" + encodedFileName
+              );
+              headers.set(JPHttpHeaders.X_JPRIME_FILE_TITLE, fileTitle);
               return resp.writeWith(DataBufferUtils.read(new InputStreamResource(is), resp.bufferFactory(), 512));
             }
         );
@@ -71,7 +71,7 @@ public interface DownloadFile {
     final int len = s_bytes.length;
     final StringBuilder sb = new StringBuilder(len << 1);
     final char[] digits = {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F'};
-    final byte[] attr_char = {'!', '#', '$', '&', '+', '-', '.', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '^', '_', '`', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z', '|', '~'};
+    final byte[] attr_char = {'!', '#', '&', '+', '-', '.', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '^', '_', '`', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z', '|', '~'};
     for (byte b : s_bytes) {
       if (Arrays.binarySearch(attr_char, b) >= 0) {
         sb.append((char) b);

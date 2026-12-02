@@ -54,6 +54,13 @@ public interface JPUtilModeSettings {
   String[] getAuthRoles();
 
   /**
+   * Предметные группы, имеющиеся доступ к этой утилите
+   *
+   * @return Список предметных групп
+   */
+  int[] getAuthSubjectGroups();
+
+  /**
    * Признак логирования действий
    *
    * @return Признак логирования действия

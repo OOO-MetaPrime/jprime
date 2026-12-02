@@ -32,4 +32,9 @@ public class NotIN extends AttrValueFilter<Collection<? extends Comparable>> {
   public NotIN ofAttr(String attrCode) {
     return new NotIN(attrCode, this.getValue());
   }
+
+  @Override
+  public boolean isEmpty() {
+    return getValue() == null || getValue().isEmpty();
+  }
 }

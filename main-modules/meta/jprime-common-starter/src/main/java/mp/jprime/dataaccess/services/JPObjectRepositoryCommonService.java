@@ -34,21 +34,21 @@ public final class JPObjectRepositoryCommonService implements JPObjectRepository
 
   private static final Map<Class<?>, JPObjectRepository> REPO_MAP = new ConcurrentHashMap<>();
 
-  private final JPMetaStorageService storageService;
-
-  private JPObjectRepositoryCommonService(@Autowired JPMetaStorageService storageService) {
-    this.storageService = storageService;
-  }
-
   @Service
   private static final class Links {
-    private Links(@Autowired(required = false) Collection<JPObjectRepository> asyncRepos,
+    private static JPMetaStorageService STORAGE_SERVICE;
+
+    private Links(@Autowired JPMetaStorageService storageService,
+                  @Autowired(required = false) Collection<JPObjectRepository> asyncRepos,
                   @Autowired(required = false) Collection<JPSyncObjectRepository> syncRepos) {
+      STORAGE_SERVICE = storageService;
+
       if (asyncRepos != null) {
         for (JPObjectRepository repo : asyncRepos) {
           fill(repo.getClass(), javaClass -> REPO_MAP.put(javaClass, repo));
         }
       }
+
       if (syncRepos != null) {
         for (JPSyncObjectRepository repo : syncRepos) {
           if (repo instanceof JPObjectRepository) {
@@ -59,6 +59,10 @@ public final class JPObjectRepositoryCommonService implements JPObjectRepository
         }
       }
     }
+  }
+
+  private JPMetaStorageService getMetaStorage() {
+    return Links.STORAGE_SERVICE;
   }
 
   private static void fill(Class<?> repoClass, Consumer<Class<?>> func) {
@@ -80,7 +84,7 @@ public final class JPObjectRepositoryCommonService implements JPObjectRepository
 
   private JPObjectRepository getRepository(String classCode) {
     try {
-      JPStorage storage = storageService.getJpStorage(classCode);
+      JPStorage storage = getMetaStorage().getJpStorage(classCode);
       if (!(storage instanceof JPObjectStorage)) {
         throw new JPClassMapNotFoundException(classCode);
       }
@@ -103,7 +107,7 @@ public final class JPObjectRepositoryCommonService implements JPObjectRepository
 
   @Override
   public Optional<String> getStorageCode(String classCode) {
-    JPStorage jpStorage = storageService.getJpStorage(classCode);
+    JPStorage jpStorage = getMetaStorage().getJpStorage(classCode);
     if (jpStorage != null) {
       return Optional.of(jpStorage.getCode());
     }

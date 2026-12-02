@@ -30,10 +30,11 @@ public class RestApiDefValueController {
   private final JWTService jwtService;
   private final JPMetaFilter jpMetaFilter;
 
-  public RestApiDefValueController(@Autowired JPJsonMapper jpJsonMapper,
-                                   @Autowired JPObjectDefValueService jpObjectDefValueService,
-                                   @Autowired JWTService jwtService,
-                                   @Autowired JPMetaFilter jpMetaFilter) {
+  public RestApiDefValueController(
+      @Autowired JPJsonMapper jpJsonMapper,
+      @Autowired JPObjectDefValueService jpObjectDefValueService,
+      @Autowired JWTService jwtService,
+      @Autowired JPMetaFilter jpMetaFilter) {
     this.jpJsonMapper = jpJsonMapper;
     this.jpObjectDefValueService = jpObjectDefValueService;
     this.jwtService = jwtService;

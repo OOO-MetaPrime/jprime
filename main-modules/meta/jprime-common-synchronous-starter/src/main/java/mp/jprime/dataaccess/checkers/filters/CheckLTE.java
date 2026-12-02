@@ -1,5 +1,6 @@
 package mp.jprime.dataaccess.checkers.filters;
 
+import mp.jprime.dataaccess.checkers.JpNotContainsAction;
 import mp.jprime.dataaccess.params.query.filters.attr.LTE;
 import mp.jprime.dataaccess.params.query.filters.attr.annotations.FilterLink;
 import mp.jprime.lang.JPMap;
@@ -14,12 +15,16 @@ import org.apache.commons.lang3.ObjectUtils;
 )
 public class CheckLTE extends CheckBaseFilter<LTE> {
   @Override
-  public boolean check(LTE filter, JPMap data, AuthInfo auth, boolean notContainsDefaultValue) {
+  public boolean check(LTE filter, JPMap data, AuthInfo auth, JpNotContainsAction action) {
     Object value = filter.getValue();
 
     String attrCode = filter.getAttrCode();
     if (!data.containsKey(attrCode)) {
-      return notContainsDefaultValue;
+      if (JpNotContainsAction.FALSE == action) {
+        return false;
+      } else if (JpNotContainsAction.TRUE == action) {
+        return true;
+      }
     }
     Object attrValue = attrCode != null ? data.get(attrCode) : null;
     if (attrValue == null) {

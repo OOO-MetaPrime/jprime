@@ -1,0 +1,3 @@
+<xml>
+ <tag>1</tag>
+</xml>

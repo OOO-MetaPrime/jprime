@@ -46,4 +46,17 @@ public abstract class BooleanFilter extends Filter {
    * @return Условие
    */
   abstract public BooleanCondition getCond();
+
+  @Override
+  public boolean isEmpty() {
+    if (filters == null || filters.isEmpty()) {
+      return true;
+    }
+    for (Filter filter : filters) {
+      if (!filter.isEmpty()) {
+        return false;
+      }
+    }
+    return true;
+  }
 }

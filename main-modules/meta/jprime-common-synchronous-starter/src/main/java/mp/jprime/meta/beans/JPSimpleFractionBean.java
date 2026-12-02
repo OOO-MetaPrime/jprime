@@ -76,7 +76,7 @@ public final class JPSimpleFractionBean implements JPSimpleFraction {
      *
      * @return JPSimpleFractionBean
      */
-    public JPSimpleFractionBean build() {
+    public JPSimpleFraction build() {
       return new JPSimpleFractionBean(integerAttrCode, numeratorAttrCode, denominatorAttrCode);
     }
 

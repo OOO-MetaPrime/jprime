@@ -57,6 +57,20 @@ public interface JPUtilInParams {
   }
 
   /**
+   * Возвращает идентификатор или null, если такого нет
+   *
+   * @return идентификатор
+   */
+  @JsonIgnore
+  default String findFirstId() {
+    Collection<String> objectIds = getObjectIds();
+    if (objectIds == null || objectIds.isEmpty()) {
+      return null;
+    }
+    return objectIds.iterator().next();
+  }
+
+  /**
    * Информация о корневом объекте
    *
    * @param <R> Тип идентификатора

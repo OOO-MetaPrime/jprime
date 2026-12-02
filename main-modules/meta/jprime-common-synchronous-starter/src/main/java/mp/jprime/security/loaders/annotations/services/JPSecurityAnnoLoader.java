@@ -2,13 +2,14 @@ package mp.jprime.security.loaders.annotations.services;
 
 import mp.jprime.security.JPSecurityLoader;
 import mp.jprime.security.JPSecurityPackage;
+import mp.jprime.security.JPSecurityPackageAccess;
 import mp.jprime.security.JPSecuritySettings;
 import mp.jprime.security.annotations.JPAccess;
 import mp.jprime.security.annotations.JPPackage;
 import mp.jprime.security.annotations.JPPackages;
-import mp.jprime.security.beans.JPSecurityPackageAccessBean;
+import mp.jprime.security.beans.JpSecurityPackageAccessBean;
 import mp.jprime.security.beans.JPAccessType;
-import mp.jprime.security.beans.JPSecurityPackageBean;
+import mp.jprime.security.beans.JpSecurityPackageBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -48,14 +49,14 @@ public class JPSecurityAnnoLoader implements JPSecurityLoader {
         if (accesses.length == 0) {
           continue;
         }
-        JPSecurityPackageBean.Builder builder = JPSecurityPackageBean.newBuilder()
+        JpSecurityPackageBean.Builder builder = JpSecurityPackageBean.newBuilder()
             .code(pack.code())
             .name(pack.name())
             .description(pack.description())
             .qName(pack.qName());
 
         for (JPAccess access : accesses) {
-          JPSecurityPackageAccessBean accessBean = JPSecurityPackageAccessBean.newBuilder()
+          JPSecurityPackageAccess accessBean = JpSecurityPackageAccessBean.newBuilder()
               .role(access.role())
               .create(access.create())
               .read(access.read())

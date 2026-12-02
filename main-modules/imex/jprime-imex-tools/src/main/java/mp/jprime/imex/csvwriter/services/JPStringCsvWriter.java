@@ -2,8 +2,9 @@ package mp.jprime.imex.csvwriter.services;
 
 import mp.jprime.concurrent.JPCompletableFuture;
 import mp.jprime.exceptions.JPRuntimeException;
-import mp.jprime.streams.JPPipedInputStream;
-import mp.jprime.streams.JPPipedOutputStream;
+import mp.jprime.security.AuthInfo;
+import mp.jprime.streams.JpPipedInputStream;
+import mp.jprime.streams.JpPipedOutputStream;
 import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,8 +28,8 @@ public class JPStringCsvWriter extends JPCsvBaseWriter<String[]> {
 
   public static InputStream writeCsv(Collection<String[]> values, JPCsvBaseWriterSettings settings) {
     try {
-      JPPipedOutputStream os = new JPPipedOutputStream();
-      JPPipedInputStream is = new JPPipedInputStream(os);
+      JpPipedOutputStream os = new JpPipedOutputStream();
+      JpPipedInputStream is = new JpPipedInputStream(os);
       JPCompletableFuture.runAsync(() -> {
         try (JPStringCsvWriter writer = new JPStringCsvWriter(os, settings)) {
           writer.write(values);
@@ -46,7 +47,7 @@ public class JPStringCsvWriter extends JPCsvBaseWriter<String[]> {
   }
 
   @Override
-  protected Collection<String[]> toBatch(Collection<String[]> values) {
+  protected Collection<String[]> toBatch(Collection<String[]> values, AuthInfo authInfo) {
     return values;
   }
 

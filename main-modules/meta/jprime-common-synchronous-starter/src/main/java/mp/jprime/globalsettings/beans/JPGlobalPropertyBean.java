@@ -211,7 +211,7 @@ public final class JPGlobalPropertyBean implements JPGlobalProperty {
       return this;
     }
 
-    public JPGlobalPropertyBean build() {
+    public JPGlobalProperty build() {
       return new JPGlobalPropertyBean(
           code, name, description, type,
           mandatory, readonly, min, max, stringFormat, stringMask, enums

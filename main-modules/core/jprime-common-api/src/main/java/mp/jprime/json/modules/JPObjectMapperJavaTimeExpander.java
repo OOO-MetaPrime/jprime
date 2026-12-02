@@ -24,7 +24,7 @@ import java.time.LocalTime;
 public final class JPObjectMapperJavaTimeExpander implements JPObjectMapperExpander, JPObjectMapperXmlExpander {
 
   private LocalTime toLocalTime(String value) {
-    value = value != null ? value.trim() : null;
+    value = value != null ? value.strip() : null;
     if (value == null || value.isEmpty()) {
       return null;
     }
@@ -36,7 +36,7 @@ public final class JPObjectMapperJavaTimeExpander implements JPObjectMapperExpan
   }
 
   private LocalDate toLocalDate(String value) {
-    value = value != null ? value.trim() : null;
+    value = value != null ? value.strip() : null;
     if (value == null || value.isEmpty()) {
       return null;
     }
@@ -48,7 +48,7 @@ public final class JPObjectMapperJavaTimeExpander implements JPObjectMapperExpan
   }
 
   private LocalDateTime toLocalDateTime(String value) {
-    value = value != null ? value.trim() : null;
+    value = value != null ? value.strip() : null;
     if (value == null || value.isEmpty()) {
       return null;
     }

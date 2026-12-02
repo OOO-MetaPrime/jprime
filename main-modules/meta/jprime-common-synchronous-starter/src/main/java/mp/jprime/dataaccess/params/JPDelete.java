@@ -9,18 +9,15 @@ import java.util.Map;
 /**
  * Запрос удаления
  */
-public class JPDelete extends JPBaseOperation {
+public class JPDelete extends JpBaseOperation {
   private final JPId jpId;
 
-  /**
-   * Конструктор
-   *
-   * @param jpId   Идентификатор объекта
-   * @param auth   Данные аутентификации
-   * @param source Источник данных
-   */
-  private JPDelete(JPId jpId, AuthInfo auth, Source source, Map<String, String> props) {
-    super(source, auth, props);
+  private JPDelete(JPId jpId,
+                   AuthInfo auth,
+                   Source source,
+                   Map<String, String> props,
+                   Map<String, String> rootObjectProps) {
+    super(source, auth, props, rootObjectProps);
     this.jpId = jpId;
   }
 
@@ -66,7 +63,7 @@ public class JPDelete extends JPBaseOperation {
   /**
    * Построитель JPDelete
    */
-  public static final class Builder extends JPBaseOperation.Builder<Builder> {
+  public static final class Builder extends JpBaseOperation.Builder<Builder> {
     private final JPId jpId;
 
     private Builder(JPId jpId) {
@@ -79,7 +76,7 @@ public class JPDelete extends JPBaseOperation {
      * @return JPDelete
      */
     public JPDelete build() {
-      return new JPDelete(jpId, auth, source, props);
+      return new JPDelete(jpId, auth, source, props, rootObjectProps);
     }
   }
 }

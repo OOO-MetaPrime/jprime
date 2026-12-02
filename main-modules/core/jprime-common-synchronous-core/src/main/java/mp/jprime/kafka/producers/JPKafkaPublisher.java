@@ -15,7 +15,7 @@ public interface JPKafkaPublisher<E> {
    *
    * @param events события
    */
-  void publish(Collection<E> events);
+  void publish(Collection<? extends E> events);
 
   /**
    * Отправить события без гарантии доставки
@@ -24,7 +24,7 @@ public interface JPKafkaPublisher<E> {
    *
    * @param events события
    */
-  void publishAsync(Collection<E> events);
+  void publishAsync(Collection<? extends E> events);
 
   /**
    * Отправить события без гарантии доставки
@@ -34,5 +34,5 @@ public interface JPKafkaPublisher<E> {
    * @param events          события
    * @param failureCallback действие в случае ошибки
    */
-  void publishAsync(Collection<E> events, Consumer<Throwable> failureCallback);
+  void publishAsync(Collection<? extends E> events, Consumer<Throwable> failureCallback);
 }

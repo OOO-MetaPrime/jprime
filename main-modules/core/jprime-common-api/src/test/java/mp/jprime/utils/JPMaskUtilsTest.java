@@ -83,7 +83,7 @@ public class JPMaskUtilsTest {
   @Test
   void apply_UnsupportedJPStringFormat_ReturnError() {
     JPRuntimeException jpThrow = assertThrows(JPRuntimeException.class,
-        () -> JPMaskUtils.apply(JPStringFormat.BIK, "123456789"));
-    assertEquals(jpThrow.getMessage(), "Не возможно применить маску null к значению 123456789. Отсутствует маска для Типа формата строки BIK.");
+        () -> JPMaskUtils.apply(JPStringFormat.BIC, "123456789"));
+    assertEquals(jpThrow.getMessage(), "Не возможно применить маску null к значению 123456789. Отсутствует маска для Типа формата строки BIC.");
   }
 }

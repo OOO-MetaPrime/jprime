@@ -93,6 +93,10 @@ public final class JsonViewUtils {
   }
 
   public static void putValue(ObjectNode item, Object o) {
+    putValue(item, Collections.emptyMap(), o);
+  }
+
+  public static void putValue(ObjectNode item, Map<Class<?>, BiConsumer<ObjectNode, Object>> valueHandlers, Object o) {
     if (o == null) {
       item.put(JsonViewPropertiesConst.TYPE, "unknown");
       item.putNull(JsonViewPropertiesConst.VALUE);
@@ -104,7 +108,10 @@ public final class JsonViewUtils {
     item.put(JsonViewPropertiesConst.TYPE, type);
 
     // Поищем handler по точному классу
-    BiConsumer<ObjectNode, Object> handler = HANDLERS.get(o.getClass());
+    BiConsumer<ObjectNode, Object> handler = valueHandlers != null ? valueHandlers.get(o.getClass()) : null;
+    if (handler == null) {
+      handler = HANDLERS.get(o.getClass());
+    }
 
     if (handler != null) {
       handler.accept(item, o);

@@ -18,7 +18,7 @@ public final class StringToDoubleParser extends BaseTypeParser<String, Double> {
     if (value == null) {
       return null;
     }
-    value = value.trim();
+    value = value.strip();
     if (value.isEmpty()) {
       return null;
     }

@@ -5,7 +5,6 @@ import mp.jprime.reactor.core.publisher.JPMono;
 import mp.jprime.streams.UploadInputStream;
 import org.springframework.core.io.buffer.DataBuffer;
 import org.springframework.core.io.buffer.DataBufferUtils;
-import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -20,18 +19,13 @@ import java.io.PipedOutputStream;
  */
 @Service
 public class UploadInputStreamCommonService implements UploadInputStreamService {
-  /**
-   * Читаем файл
-   *
-   * @param filePart Файл
-   * @return Читаем UploadInputStream
-   */
-  public Mono<UploadInputStream> read(FilePart filePart) {
+  @Override
+  public Mono<UploadInputStream> read(String fileName,
+                                      long contentLength,
+                                      Flux<DataBuffer> content) {
     return JPMono.fromCallable(() ->
-        new UploadInputStream(filePart.filename(), filePart.headers().getContentLength())
-            .collectInputStream(
-                readAsInputStream(filePart.content())
-            )
+        new UploadInputStream(fileName, contentLength)
+            .collectInputStream(readAsInputStream(content))
     );
   }
 

@@ -119,7 +119,7 @@ public abstract class JpOktmoUtilsBaseService implements JpOktmoUtilsService, JP
     Matcher matcher = PATTERN.matcher(query);
     boolean isFind = matcher.find();
     String oktmoQuery = isFind ? matcher.group() : null;
-    String nameQuery = isFind ? matcher.replaceAll("").trim() : query;
+    String nameQuery = isFind ? matcher.replaceAll("").strip() : query;
 
     return repo.getList(
             JPSelect.from(getClassCode())

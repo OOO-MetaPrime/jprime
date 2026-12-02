@@ -30,6 +30,7 @@ public final class JPAttrBean implements JPAttr {
   private final String description;
   private final String qName;
   private final String jpPackage;
+  private final boolean inner;
   private final String refJpClass;
   private final String refJpAttr;
   private final JPFile refJpFile;
@@ -44,7 +45,7 @@ public final class JPAttrBean implements JPAttr {
                      JPStringFormat stringFormat, String stringMask, Integer length,
                      boolean identifier, boolean mandatory,
                      String name, String shortName, String description,
-                     String qName, String jpPackage,
+                     String qName, String jpPackage, boolean inner,
                      String refJpClass, String refJpAttr,
                      JPFile refJpFile, JPSimpleFraction simpleFraction, JPMoney money,
                      JPGeometry geometry, JPVirtualPath virtualReference, String signAttrCode,
@@ -59,6 +60,7 @@ public final class JPAttrBean implements JPAttr {
     this.description = description != null && !description.isEmpty() ? description : this.name;
     this.qName = qName != null && !qName.isEmpty() ? qName : null;
     this.jpPackage = jpPackage != null && !jpPackage.isEmpty() ? jpPackage : null;
+    this.inner = inner;
     this.refJpClass = refJpClass != null && !refJpClass.isEmpty() ? refJpClass : null;
     this.refJpAttr = refJpAttr != null && !refJpAttr.isEmpty() ? refJpAttr : null;
     this.refJpFile = refJpFile;
@@ -161,6 +163,11 @@ public final class JPAttrBean implements JPAttr {
   }
 
   @Override
+  public boolean isInner() {
+    return inner;
+  }
+
+  @Override
   public String getRefJpClass() {
     return refJpClass;
   }
@@ -256,6 +263,7 @@ public final class JPAttrBean implements JPAttr {
     private String description;
     private String qName;
     private String jpPackage;
+    private boolean inner;
     private String refJpClass;
     private String refJpAttr;
     private JPFile refJpFile;
@@ -274,10 +282,10 @@ public final class JPAttrBean implements JPAttr {
      *
      * @return Метаописание
      */
-    public JPAttrBean build() {
+    public JPAttr build() {
       return new JPAttrBean(jpClassCode, guid, code, type,
           stringFormat, stringMask, length, identifier, mandatory,
-          name, shortName, description, qName, jpPackage,
+          name, shortName, description, qName, jpPackage, inner,
           refJpClass, refJpAttr, refJpFile, simpleFraction, money,
           geometry, virtualReference, signAttrCode, actionLog
       );
@@ -522,6 +530,17 @@ public final class JPAttrBean implements JPAttr {
      */
     public Builder jpPackage(String jpPackage) {
       this.jpPackage = jpPackage;
+      return this;
+    }
+
+    /**
+     * Признак атрибута только для внутреннего доступа
+     *
+     * @param inner Признак атрибута только для внутреннего доступа
+     * @return Builder
+     */
+    public Builder inner(boolean inner) {
+      this.inner = inner;
       return this;
     }
 

@@ -82,7 +82,7 @@ public final class JPUtilXmlAction extends JPUtiBaseAction {
       modes.put(modeCode, new Mode(
           params,
           modeOperations != null && modeOperations.isUseTransaction(),
-          storages != null ? Arrays.stream(storages.split(",")).map(String::trim).toArray(String[]::new) : null,
+          storages != null ? Arrays.stream(storages.split(",")).map(String::strip).toArray(String[]::new) : null,
           modeExecutors,
           jpMode.getJpResult()
       ));

@@ -41,4 +41,12 @@ public interface JPTemplateValueService {
    * @return JPTemplateValue
    */
   JPTemplateValue getTemplate(Object value);
+
+  /**
+   * Возвращает шаблонное значение по коду
+   *
+   * @param code Код
+   * @return JPTemplateValue
+   */
+  JPTemplateValue getTemplateByCode(String code);
 }

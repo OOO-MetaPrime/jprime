@@ -48,7 +48,7 @@ public final class JPClassAttrBean implements JPClassAttr {
     private Builder() {
     }
 
-    public JPClassAttrBean build() {
+    public JPClassAttr build() {
       return new JPClassAttrBean(jpClass, jpAttr);
     }
 

@@ -90,6 +90,13 @@ public interface JPUtilSettings {
   String[] getAuthRoles();
 
   /**
+   * Предметные группы, имеющиеся доступ к этой утилите
+   *
+   * @return Список предметных групп
+   */
+  int[] getAuthSubjectGroups();
+
+  /**
    * Признак универсальной утилиты
    *
    * @return Да/Нет

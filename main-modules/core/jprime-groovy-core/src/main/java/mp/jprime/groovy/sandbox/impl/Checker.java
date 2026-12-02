@@ -2,11 +2,9 @@ package mp.jprime.groovy.sandbox.impl;
 
 import groovy.lang.*;
 import mp.jprime.groovy.sandbox.SandboxTransformer;
-import org.codehaus.groovy.classgen.asm.BinaryExpressionHelper;
 import org.codehaus.groovy.runtime.InvokerHelper;
+import org.codehaus.groovy.runtime.NullObject;
 import org.codehaus.groovy.runtime.ScriptBytecodeAdapter;
-import org.codehaus.groovy.runtime.callsite.CallSite;
-import org.codehaus.groovy.runtime.callsite.CallSiteArray;
 import org.codehaus.groovy.syntax.Types;
 
 import java.io.File;
@@ -23,11 +21,6 @@ import static org.codehaus.groovy.runtime.MetaClassHelper.convertToTypeArray;
  * Intercepted Groovy script calls into this class.
  */
 public class Checker {
-  private static CallSite fakeCallSite(String method) {
-    CallSiteArray csa = new CallSiteArray(Checker.class, new String[]{method});
-    return csa.array[0];
-  }
-
   public static Object checkedCall(Object _receiver, boolean safe, boolean spread, String _method, Object[] _args) throws Throwable {
     if (safe && _receiver == null) return null;
     _args = fixNull(_args);
@@ -138,7 +131,12 @@ public class Checker {
           if (chain.hasNext())
             return chain.next().onMethodCall(this, receiver, method, args);
           else
-            return fakeCallSite(method).call(receiver, args);
+            try {
+              Object target = receiver != null ? receiver : NullObject.getNullObject();
+              return InvokerHelper.getMetaClass(target).invokeMethod(receiver, method, args);
+            } catch (Exception e) {
+              throw e;
+            }
         }
       }.call(_receiver, _method, _args);
     }
@@ -166,10 +164,11 @@ public class Checker {
   public static Object checkedStaticCall(Class _receiver, String _method, Object[] _args) throws Throwable {
     return new VarArgInvokerChain(_receiver) {
       public Object call(Object receiver, String method, Object... args) throws Throwable {
-        if (chain.hasNext())
+        if (chain.hasNext()) {
           return chain.next().onStaticCall(this, (Class) receiver, method, args);
-        else
-          return fakeCallSite(method).callStatic((Class) receiver, args);
+        } else {
+          return InvokerHelper.getMetaClass((Class) receiver).invokeStaticMethod(receiver, method, args); // ЗАМЕНА
+        }
       }
     }.call(_receiver, _method, fixNull(_args));
   }
@@ -180,10 +179,9 @@ public class Checker {
         if (chain.hasNext())
           return chain.next().onNewInstance(this, (Class) receiver, args);
         else
-          // I believe the name is unused
-          return fakeCallSite("<init>").callConstructor((Class) receiver, args);
+          return InvokerHelper.getMetaClass((Class) receiver).invokeConstructor(args); // ЗАМЕНА
       }
-    }.call(_type, null, fixNull(_args));
+    }.call(_type, "<init>", fixNull(_args));
   }
 
   public static Object checkedSuperCall(Class _senderType, Object _receiver, String _method, Object[] _args) throws Throwable {
@@ -400,11 +398,12 @@ public class Checker {
   public static Object checkedGetArray(Object _receiver, Object _index) throws Throwable {
     return new SingleArgInvokerChain(_receiver) {
       public Object call(Object receiver, String method, Object index) throws Throwable {
-        if (chain.hasNext())
+        if (chain.hasNext()) {
           return chain.next().onGetArray(this, receiver, index);
-        else
-          // BinaryExpressionHelper.eval maps this to "getAt" call
-          return fakeCallSite("getAt").call(receiver, index);
+        } else {
+          Object target = receiver != null ? receiver : NullObject.getNullObject();
+          return InvokerHelper.getMetaClass(target).invokeMethod(receiver, "getAt", new Object[]{index});
+        }
       }
     }.call(_receiver, null, _index);
   }
@@ -424,11 +423,11 @@ public class Checker {
     } else {
       return new TwoArgInvokerChain(_receiver) {
         public Object call(Object receiver, String method, Object index, Object value) throws Throwable {
-          if (chain.hasNext())
+          if (chain.hasNext()) {
             return chain.next().onSetArray(this, receiver, index, value);
-          else {
-            // BinaryExpressionHelper.assignToArray maps this to "putAt" call
-            fakeCallSite("putAt").call(receiver, index, value);
+          } else {
+            Object target = receiver != null ? receiver : NullObject.getNullObject();
+            InvokerHelper.getMetaClass(target).invokeMethod(receiver, "putAt", new Object[]{index, value});
             return value;
           }
         }
@@ -484,7 +483,6 @@ public class Checker {
    * In Groovy, binary operators are method calls.
    *
    * @param op One of the binary operators of {@link Types}
-   * @see BinaryExpressionHelper#evaluateBinaryExpressionWithAssignment
    */
   public static Object checkedBinaryOp(Object lhs, int op, Object rhs) throws Throwable {
     return checkedCall(lhs, false, false, Ops.binaryOperatorMethods(op), new Object[]{rhs});

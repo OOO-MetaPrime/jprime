@@ -1,6 +1,5 @@
 plugins {
   id "idea"
   alias(spring.plugins.boot) apply false
-  alias(spring.plugins.dependency.management) apply false
 }
 apply from: 'gradle-scripts/subprojects.gradle'

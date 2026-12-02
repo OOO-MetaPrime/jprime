@@ -16,10 +16,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.codec.multipart.PartEvent;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.server.ServerWebExchange;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
@@ -53,7 +55,7 @@ public class RestApiMultipartCRUDController extends DownloadFileRestBaseControll
     return JPMono.fromCallable(() -> getMetaFilter().get(classCode, auth))
         .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND)))
         .map(jpClass -> {
-          if (attrCode == null || objectId == null || jpClass == null) {
+          if (attrCode == null || objectId == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
           }
           return jpClass;
@@ -77,7 +79,7 @@ public class RestApiMultipartCRUDController extends DownloadFileRestBaseControll
     return JPMono.fromCallable(() -> getMetaFilter().get(classCode, auth))
         .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND)))
         .map(jpClass -> {
-          if (attrCode == null || objectId == null || jpClass == null) {
+          if (attrCode == null || objectId == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
           }
           return jpClass;
@@ -105,7 +107,7 @@ public class RestApiMultipartCRUDController extends DownloadFileRestBaseControll
     return JPMono.fromCallable(() -> getMetaFilter().get(code, auth))
         .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND)))
         .map(jpClass -> {
-          if (attrCode == null || objectId == null || jpClass == null) {
+          if (attrCode == null || objectId == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
           }
           return jpClass;
@@ -135,7 +137,7 @@ public class RestApiMultipartCRUDController extends DownloadFileRestBaseControll
     return JPMono.fromCallable(() -> getMetaFilter().get(code, auth))
         .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND)))
         .map(jpClass -> {
-          if (attrCode == null || jpClass == null) {
+          if (attrCode == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
           }
           return jpClass;
@@ -161,8 +163,9 @@ public class RestApiMultipartCRUDController extends DownloadFileRestBaseControll
   @PreAuthorize("hasAuthority(@JPRoleConst.getAuthAccess())")
   @ResponseStatus(HttpStatus.CREATED)
   public Mono<JsonJPObject> createObject(ServerWebExchange swe,
-                                         @PathVariable("code") String code) {
-    return super.createObject(swe, code);
+                                         @PathVariable("code") String code,
+                                         @RequestBody Flux<PartEvent> partEvents) {
+    return super.createObject(swe, code, partEvents);
   }
 
   @ResponseBody
@@ -172,8 +175,9 @@ public class RestApiMultipartCRUDController extends DownloadFileRestBaseControll
   @PreAuthorize("hasAuthority(@JPRoleConst.getAuthAccess())")
   @ResponseStatus(HttpStatus.OK)
   public Mono<JsonJPObject> updateObject(ServerWebExchange swe,
-                                         @PathVariable("code") String code) {
-    return super.updateObject(swe, code);
+                                         @PathVariable("code") String code,
+                                         @RequestBody Flux<PartEvent> partEvents) {
+    return super.updateObject(swe, code, partEvents);
   }
 
   @GetMapping(value = "/{code}/{objectId}/file/{attrCode}/anonymous")
@@ -186,7 +190,7 @@ public class RestApiMultipartCRUDController extends DownloadFileRestBaseControll
     return JPMono.fromCallable(() -> getMetaFilter().getAnonymous(code))
         .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND)))
         .map(jpClass -> {
-          if (attrCode == null || objectId == null || jpClass == null) {
+          if (attrCode == null || objectId == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
           }
           return jpClass;
@@ -211,7 +215,7 @@ public class RestApiMultipartCRUDController extends DownloadFileRestBaseControll
     return JPMono.fromCallable(() -> getMetaFilter().getAnonymous(code))
         .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND)))
         .map(jpClass -> {
-          if (attrCode == null || jpClass == null) {
+          if (attrCode == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
           }
           return jpClass;

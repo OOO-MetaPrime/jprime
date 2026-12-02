@@ -19,34 +19,36 @@ import java.util.stream.Collectors;
  * Работа с функциями формирования данных, доступными в системе
  */
 @Service
-public final class JPDataFunctionCommonService implements JPDataFunctionService {
+public final class JpDataFunctionCommonService implements JPDataFunctionService {
   /**
    * Список всех функций в системе
    */
   private final Map<String, JPDataFunction> functions;
 
-  @Autowired(required = false)
-  private JPDataFunctionCommonService(Collection<JPDataFunction> functions) {
+  private JpDataFunctionCommonService(
+      @Autowired(required = false) Collection<JPDataFunction> functions) {
     this.functions = functions == null ? Collections.emptyMap() : Collections.unmodifiableMap(
         functions.stream().collect(Collectors.toMap(JPDataFunction::getCode, f -> f))
     );
   }
 
   @Override
-  public void eval(Map<String, List<? extends JPMutableMap>> data, FormatConsumer formatConsumer, AuthInfo auth) {
+  public void eval(Map<String, List<? extends JPMutableMap>> data,
+                   FormatConsumer formatConsumer,
+                   AuthInfo auth) {
     Map<String, Collection<JPDataFunctionParams>> functionArgs = getArgs(data);
     // Ключ - код функции, значение - результаты функции
     Map<JPDataFunctionParams, JPDataFunctionResult> functionResult = new HashMap<>();
-    functionArgs.forEach((code, fArgs) -> {
+    functionArgs.forEach((code, params) -> {
       JPDataFunction func = functions.get(code);
       if (func == null) {
         return;
       }
-      Map<JPDataFunctionParams, JPDataFunctionResult> results = func.eval(fArgs, auth);
+      Map<JPDataFunctionParams, JPDataFunctionResult> results = func.eval(params, auth);
       if (results != null) {
         functionResult.putAll(results);
       }
-      fArgs.forEach(x -> functionResult.putIfAbsent(x, null));
+      params.forEach(x -> functionResult.putIfAbsent(x, null));
     });
     replaceData(data, functionResult, formatConsumer);
   }
@@ -138,7 +140,7 @@ public final class JPDataFunctionCommonService implements JPDataFunctionService 
   private void checkAndExecute(Object value, BiConsumer<String[], JPDataFunction> consumer) {
     if (value instanceof String template) {
       // Если значение поля выглядит как плейс-холдер
-      if (isPlaceholder(template)) {
+      if (JPDataFunctionService.isTemplate(template)) {
         // Режем содержимое фигурных скобок по '$'
         String[] split = template.substring(2, template.length() - 1).split("\\$");
         // Если получилось больше нуля подстрок
@@ -156,9 +158,5 @@ public final class JPDataFunctionCommonService implements JPDataFunctionService 
         }
       }
     }
-  }
-
-  private boolean isPlaceholder(String template) {
-    return template.startsWith("${") && template.endsWith("}") && template.length() > 3;
   }
 }

@@ -3,6 +3,7 @@ package mp.jprime.imex.csvwriter.services;
 import mp.jprime.dataaccess.beans.JPObject;
 import mp.jprime.meta.JPAttr;
 import mp.jprime.parsers.ParserService;
+import mp.jprime.security.AuthInfo;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.util.Assert;
 
@@ -49,7 +50,7 @@ public class JPObjectCsvWriter extends JPCsvBaseWriter<JPObject> {
   }
 
   @Override
-  protected Collection<String[]> toBatch(Collection<JPObject> values) {
+  protected Collection<String[]> toBatch(Collection<JPObject> values, AuthInfo auth) {
     if (CollectionUtils.isEmpty(values)) {
       return Collections.emptyList();
     }

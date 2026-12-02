@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 public final class StringToCardNumberHolderParser extends BaseTypeParser<String, TestEntity.CardNumberValueHolder> {
   @Override
   public TestEntity.CardNumberValueHolder parse(String value) {
-    return value == null || value.isEmpty() ? null : TestEntity.CardNumberValueHolder.of(value.trim());
+    return value == null || value.isEmpty() ? null : TestEntity.CardNumberValueHolder.of(value.strip());
   }
 
   @Override

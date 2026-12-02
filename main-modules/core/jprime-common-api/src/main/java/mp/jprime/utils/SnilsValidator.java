@@ -15,7 +15,7 @@ public class SnilsValidator {
       return false;
     }
     snils = clearSnils(snils);
-    if (snils.trim().isEmpty()) {
+    if (snils.strip().isEmpty()) {
       return false;
     }
     if (checkNumber(snils)) {

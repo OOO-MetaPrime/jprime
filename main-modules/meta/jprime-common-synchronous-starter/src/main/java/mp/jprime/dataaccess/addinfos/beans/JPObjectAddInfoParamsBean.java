@@ -20,42 +20,21 @@ public final class JPObjectAddInfoParamsBean implements JPObjectAddInfoParams {
     this.source = source;
   }
 
-  /**
-   * Идентификатор объекта
-   *
-   * @return Идентификатор объекта
-   */
   @Override
   public Object getId() {
     return id;
   }
 
-  /**
-   * Кодовое имя класса объекта
-   *
-   * @return Кодовое имя класса объекта
-   */
   @Override
   public String getJpClassCode() {
     return jpClassCode;
   }
 
-  /**
-   * Данные авторизации
-   * Могут быть не указаны
-   *
-   * @return Данные авторизации
-   */
   @Override
   public AuthInfo getAuth() {
     return auth;
   }
 
-  /**
-   * Источник данных
-   *
-   * @return Источник данных
-   */
   @Override
   public Source getSource() {
     return source != null ? source : Source.SYSTEM;
@@ -76,8 +55,8 @@ public final class JPObjectAddInfoParamsBean implements JPObjectAddInfoParams {
    * Построитель JPObjectAddInfoParamsBean
    */
   public static final class Builder {
-    private Object id;
-    private String jpClassCode;
+    private final Object id;
+    private final String jpClassCode;
     private AuthInfo auth;
     private Source source;
 
@@ -91,7 +70,7 @@ public final class JPObjectAddInfoParamsBean implements JPObjectAddInfoParams {
      *
      * @return JPObjectAddInfoParamsBean
      */
-    public JPObjectAddInfoParamsBean build() {
+    public JPObjectAddInfoParams build() {
       return new JPObjectAddInfoParamsBean(id, jpClassCode, auth, source);
     }
 

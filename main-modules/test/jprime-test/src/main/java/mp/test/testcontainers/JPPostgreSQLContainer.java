@@ -31,7 +31,7 @@ public final class JPPostgreSQLContainer {
   };
 
   public static PostgreSQLContainer initPostgis(Collection<String> sqlPaths) {
-    return init(sqlPaths, "postgis/postgis");
+    return init(sqlPaths, "postgis/postgis:15-3.5-alpine");
   }
 
   public static PostgreSQLContainer initPostgis() {
@@ -39,7 +39,7 @@ public final class JPPostgreSQLContainer {
   }
 
   public static PostgreSQLContainer init(Collection<String> sqlPaths) {
-    return init(sqlPaths, "postgres:18-alpine");
+    return init(sqlPaths, "postgres:15-alpine");
   }
 
   public static PostgreSQLContainer init() {
@@ -67,14 +67,30 @@ public final class JPPostgreSQLContainer {
     }
         .withDatabaseName("postgresql_test")
         .withUsername("postgres")
-        .withPassword("postgres");
-
-    container.withInitScript("sql")
+        .withPassword("postgres")
+        .withInitScript("sql")
         .withTmpFs(Map.of("/tmp/postgresql/data", "rw"))
         .withEnv("PGDATA", "/tmp/postgresql/data")
+        .withCommand(tuningFlags())
         .withReuse(true);
 
     container.start();
+    Runtime.getRuntime().addShutdownHook(new Thread(container::stop));
     return container;
+  }
+
+  private static String[] tuningFlags() {
+    return new String[]{
+        "postgres",
+        "-c", "fsync=off",
+        "-c", "synchronous_commit=off",
+        "-c", "full_page_writes=off",
+        "-c", "wal_level=minimal",
+        "-c", "max_wal_senders=0",
+        "-c", "shared_buffers=256MB",
+        "-c", "work_mem=32MB",
+        "-c", "maintenance_work_mem=128MB",
+        "-c", "max_connections=200"
+    };
   }
 }

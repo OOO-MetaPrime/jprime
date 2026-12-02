@@ -83,7 +83,7 @@ public class RestMetaController implements DownloadFile {
     if (jpClass == null) {
       throw new ResponseStatusException(HttpStatus.NOT_FOUND);
     }
-    return Mono.just(converter.toJson(jpClass));
+    return JPMono.just(converter.toJson(jpClass));
   }
 
   @ResponseBody
@@ -94,7 +94,7 @@ public class RestMetaController implements DownloadFile {
     List<JsonJPClass> list = classes == null || classes.isEmpty() ? Collections.emptyList() : classes.stream()
         .map(converter::toJson)
         .collect(Collectors.toList());
-    return Mono.just(JsonJPClassList.newBuilder()
+    return JPMono.just(JsonJPClassList.newBuilder()
         .classes(list)
         .totalCount(list.size())
         .count(list.size())
@@ -105,8 +105,7 @@ public class RestMetaController implements DownloadFile {
   @GetMapping(value = "attrTypes", produces = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasAuthority(@JPRoleConst.getAuthAccess())")
   public Flux<JsonType> getAttrTypes() {
-    return Flux.fromArray(JPType.values())
-        .filter(x -> x != JPType.NONE)
+    return Flux.fromIterable(JPType.getMetaTypes())
         .map(JsonType::from);
   }
 

@@ -178,12 +178,17 @@ JPRIME_APPLICATION_NAME=sandbox-service
 Если необходимо использовать файл отличный по имени от `jprime.config-properties` и `jprime-distrib.config-properties`,
 то можно задать ext-параметр проекта `project_config_properties` и/или `project_distrib_config_properties`  перед подключением скрипта:
 
-Например
 ```groovy
-apply plugin: 'application'
-
 project.ext.project_config_properties = 'jprime-esrn'
 project.ext.project_distrib_config_properties = 'jprime-esrn-distrib'
+
+apply from: "${rootProject.projectDir}/jprime/gradle-scripts/jprime-settings.gradle"
+```
+Также есть возможность расширить application.yml добавив к нему содержимое других файлов через параметр application_yml_extensions
+```groovy
+project.ext.application_yml_extensions = [
+    (projectCode in [null, 'spb']) ? 'ext-spb.yml' : null
+].findAll() as String[]
 
 apply from: "${rootProject.projectDir}/jprime/gradle-scripts/jprime-settings.gradle"
 ```

@@ -56,6 +56,10 @@ public final class Oktmo {
      * Муниципальные образования города федерального значения Санкт-Петербурга
      */
     String CODE_40000000 = "40000000";
+    /**
+     * Муниципальные образования Московской области
+     */
+    String CODE_46000000 = "46000000";
   }
 
   public static final Collection<String> ROOT_HIERARCHY = List.of(Code.CODE_00000000);

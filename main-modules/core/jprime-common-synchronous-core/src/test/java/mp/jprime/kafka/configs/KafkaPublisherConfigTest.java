@@ -1,8 +1,9 @@
 package mp.jprime.kafka.configs;
 
 import org.apache.kafka.clients.producer.ProducerConfig;
-import org.apache.kafka.common.record.CompressionType;
+import org.apache.kafka.common.record.internal.CompressionType;
 import org.apache.kafka.common.serialization.StringSerializer;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -28,7 +29,15 @@ public class KafkaPublisherConfigTest {
   @Value("${jprime.test.kafka.kafkaServers}")
   private String bootstrapAddress;
 
-  private ProducerFactory<String, String> getKafkaGlobalEventsBatchProducerFactory() {
+  @Bean(name = KAFKA_BATCH_TEMPLATE)
+  public KafkaTemplate<String, String> getKafkaBatchTemplate(
+      @Qualifier(value = "kafkaBatchTemplateProducerFactory") ProducerFactory<String, String> pf
+  ) {
+    return pf == null ? null : new KafkaTemplate<>(pf);
+  }
+
+  @Bean(name = "kafkaBatchTemplateProducerFactory")
+  public ProducerFactory<String, String> getBatchProducerFactory() {
     if (bootstrapAddress == null || bootstrapAddress.isEmpty()) {
       return null;
     }
@@ -41,7 +50,15 @@ public class KafkaPublisherConfigTest {
     return new DefaultKafkaProducerFactory<>(props);
   }
 
-  private ProducerFactory<String, String> getKafkaGlobalEventsNoBatchProducerFactory() {
+  @Bean(name = KAFKA_NOBATCH_TEMPLATE)
+  public KafkaTemplate<String, String> getKafkaNoBatchTemplate(
+      @Qualifier(value = "kafkaNoBatchTemplateProducerFactory") ProducerFactory<String, String> pf
+  ) {
+    return pf == null ? null : new KafkaTemplate<>(pf, true);
+  }
+
+  @Bean(name = "kafkaNoBatchTemplateProducerFactory")
+  public ProducerFactory<String, String> getNoBatchProducerFactory() {
     if (bootstrapAddress == null || bootstrapAddress.isEmpty()) {
       return null;
     }
@@ -53,17 +70,5 @@ public class KafkaPublisherConfigTest {
     props.put(ProducerConfig.MAX_REQUEST_SIZE_CONFIG, MAX_REQUEST_SIZE);
     props.put(ProducerConfig.COMPRESSION_TYPE_CONFIG, CompressionType.GZIP.name);
     return new DefaultKafkaProducerFactory<>(props);
-  }
-
-  @Bean(name = KAFKA_BATCH_TEMPLATE)
-  public KafkaTemplate<String, String> getKafkaBatchTemplate() {
-    ProducerFactory<String, String> pf = getKafkaGlobalEventsBatchProducerFactory();
-    return pf == null ? null : new KafkaTemplate<>(pf);
-  }
-
-  @Bean(name = KAFKA_NOBATCH_TEMPLATE)
-  public KafkaTemplate<String, String> getKafkaNoBatchTemplate() {
-    ProducerFactory<String, String> pf = getKafkaGlobalEventsNoBatchProducerFactory();
-    return pf == null ? null : new KafkaTemplate<>(pf, true);
   }
 }

@@ -1,5 +1,6 @@
 package mp.jprime.parsers.base;
 
+import mp.jprime.dataaccess.enums.FilterValue;
 import mp.jprime.formats.DateFormat;
 import mp.jprime.parsers.BaseTypeParser;
 import org.springframework.stereotype.Service;
@@ -13,9 +14,14 @@ import java.time.LocalTime;
 public final class StringToLocalTimeParser extends BaseTypeParser<String, LocalTime> {
   @Override
   public LocalTime parse(String value) {
-    if (value == null || value.trim().isEmpty()) {
+    if (value == null || value.isBlank()) {
       return null;
     }
+
+    if (FilterValue.CUR_TIME.equals(value)) {
+      return LocalTime.now();
+    }
+
     if (value.length() > 19) {
       value = value.substring(11, 19);
     }

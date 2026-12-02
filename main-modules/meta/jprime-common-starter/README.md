@@ -49,9 +49,9 @@
 
 ### Виртуальное значение
 
-| Код              | Java тип | Описание              |
-|------------------|----------|-----------------------|
-| virtualReference | -        | Виртуальное значение  |
+| Код              | Java тип | Описание             |
+|------------------|----------|----------------------|
+| virtualReference | -        | Виртуальное значение |
 
 Виртуальное значение позволяет отобразить значение связанного объекта, как свойство текущего объекта
 Для построения виртуальной ссылки необходима прямая ссылка на класс, свойство которого хотим виртуализировать
@@ -1385,65 +1385,6 @@ public class CommonHandler extends JPClassHandlerBase {
 пользователя,
 его имени, организации и подразделении
 
-## Использование шаблонных параметров
-
-В различных частях системы, например, блоке filter в search-запросах, возможно использование шаблоны с динамической
-подстановкой
-
-| Свойство              | Описание                                |
-|-----------------------|-----------------------------------------|
-| AUTH_USERID           | Идентификатор пользователя              |
-| AUTH_ORGID            | Организация пользователя                |
-| AUTH_SEPDEPID         | Обособленное подразделение пользователя |
-| AUTH_DEPID            | Подразделение пользователя              |
-| AUTH_EMPLID           | Штатная единица пользователя            |
-| AUTH_SUBJECT_GROUP    | Предметные группы пользователя          |
-| AUTH_OKTMO            | ОКТМО пользователя                      |
-| AUTH_OKTMO_TREE       | Дерево ОКТМО пользователя               |
-| CUR_DATE              | Текущий день                            |
-| CUR_DATETIME          | Текущее дата+время                      |
-| CUR_TIME              | Текущее время                           |
-| CUR_MONTH_BEGIN_DATE  | 1 число текущего месяца                 |
-| CUR_MONTH_END_DATE    | Последнее число текущего месяца         |
-| CUR_YEAR_BEGIN_DATE   | 1 число текущего года                   |
-| CUR_YEAR_END_DATE     | Последнее число текущего года           |
-| PREV_DATE             | Предыдущий день                         |
-| PREV_MONTH_BEGIN_DATE | 1 число предыдущего месяца              |
-| PREV_MONTH_END_DATE   | Последнее число предыдущего месяца      |
-| PREV_YEAR_BEGIN_DATE  | 1 число предыдущего года                |
-| PREV_YEAR_END_DATE    | Последнее число предыдущего года        |
-| NEXT_DATE             | Следующий день                          |
-| NEXT_MONTH_BEGIN_DATE | 1 число следующего месяца               |
-| NEXT_MONTH_END_DATE   | Последнее число следующего месяца       |
-| NEXT_YEAR_BEGIN_DATE  | 1 число следующего года                 |
-| NEXT_YEAR_END_DATE    | Последнее число следующего года         |
-| CUR_MONTH             | Текущий месяц                           |
-| CUR_YEAR              | Текущий год                             |
-| PREV_MONTH            | Предыдущий месяц                        |
-| PREV_YEAR             | Предыдущий год                          |
-| NEXT_MONTH            | Следующий месяц                         |
-| NEXT_YEAR             | Следующий год                           |
-
-Пример:
-
-```json
-{
-  "totalCount": true,
-  "offset": 0,
-  "limit": 50,
-  "filter": {
-    "and": [
-      {
-        "cond": {
-          "attr": "org",
-          "eq": "{AUTH_ORGID}"
-        }
-      }
-    ]
-  }
-}
-```
-
 ## Работа с переопределенной метой
 
 Доступ к мете на основании переопределенных настроек через storage c кодом `jpwrapped` в маппинге метакласса
@@ -1482,6 +1423,7 @@ public class MyClassStorage implements GeneratedJPClassStorage {
 Пример использования:
 
 ```java
+
 @JPClassesLink(
     jpClasses = {TestMeta.CLASS_CODE}
 )
@@ -1494,7 +1436,7 @@ public class TestMetaStorage extends GeneratedJavaBeanStorage {
   private void setBeans(Collection<TestBean> beans) {
     this.beans = beans;
   }
-  
+
   @Override
   protected Collection<JPObject> getValues() {
     if (VALUES.isEmpty()) {
@@ -1524,12 +1466,15 @@ public class TestMetaStorage extends GeneratedJavaBeanStorage {
 ## Предварительные проверки файлов
 
 При загрузке файла в основное хранилище производятся следующие проверки:
+
+* тип загружаемого файла из настройки `files.limits.allowExts` при включенной опции `files.limits.allowExts.enabled`
 * максимальный размер загружаемого файла (Мб). Лимит в системной настройке `files.limits.maxFileSize`
-* максимальный размер файлов в архиве, в случае загрузки файла-архива. Лимит в системной настройке `files.limits.maxArchiveFilesSize"`
+* максимальный размер файлов в архиве, в случае загрузки файла-архива. Лимит в системной настройке
+  `files.limits.maxArchiveFilesSize"`
 * максимальное количество файлов за одну загрузку. Лимит в системной настройке `files.limits.maxUploadFileCounte`
 
 По умолчанию проверяются все архивы, кроме docx, xlsx, pptx
-Ограничения расширений файлов-архивов можно изменить через настройку `jprime.file.archiveCheck.ignoreExtList` 
+Ограничения расширений файлов-архивов можно изменить через настройку `jprime.file.archiveCheck.ignoreExtList`
 
 При включенной опции `jprime.file.precheck.enabled: true` перед сохранением файла в основное хранилище
 он предварительно сохраняется в отдельное ФС по настройке `jprime.file.precheck.storage`

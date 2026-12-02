@@ -1,8 +1,11 @@
 package mp.jprime.parsers.base;
 
+import mp.jprime.json.beans.JsonIntegerRange;
+import mp.jprime.json.services.JPObjectMapper;
 import mp.jprime.lang.JPIntegerRange;
 import mp.jprime.lang.JPRange;
 import mp.jprime.parsers.BaseTypeParser;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
@@ -10,6 +13,12 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public final class StringToJPIntegerRange extends BaseTypeParser<String, JPIntegerRange> {
+  private final JPObjectMapper jpObjectMapper;
+
+  private StringToJPIntegerRange(@Autowired JPObjectMapper jpObjectMapper) {
+    this.jpObjectMapper = jpObjectMapper;
+  }
+
   @Override
   public JPIntegerRange parse(String value) {
     if (value == null || value.isEmpty()) {
@@ -17,6 +26,11 @@ public final class StringToJPIntegerRange extends BaseTypeParser<String, JPInteg
     }
     if (value.equals(JPRange.EMPTY)) {
       return JPIntegerRange.emptyRange();
+    }
+
+    if (value.strip().startsWith("{")) {
+      JsonIntegerRange range = jpObjectMapper.toObject(JsonIntegerRange.class, value);
+      return JPIntegerRange.create(range.getLower(), range.getUpper());
     }
 
     boolean lowerClose = value.charAt(0) == '[';

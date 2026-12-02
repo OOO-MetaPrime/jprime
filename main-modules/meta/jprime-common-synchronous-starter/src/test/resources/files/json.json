@@ -1,0 +1,19 @@
+{
+    "sql": "SELECT * FROM ${smev4_mnemonic}('xml', '${snils}', DATE '${begindate}', '${enddate}')",
+    "addons": {
+        "request": {
+            "priority": "normal",
+            "timeout": "60000",
+            "async": false
+        },
+        "response": {
+            "binaryColumns": [
+                {
+                    "code": "content",
+                    "type": "xml",
+                    "filename": "fileName"
+                }
+            ]
+        }
+    }
+}

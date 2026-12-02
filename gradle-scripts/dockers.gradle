@@ -33,7 +33,7 @@ abstract class DockerLoadSource implements ValueSource<String, DockerLoadSource.
       }
     }
 
-    return output.toString().trim()
+    return output.toString().strip()
   }
 }
 

@@ -16,6 +16,7 @@ public final class JPUtilSettingsBean implements JPUtilSettings {
   private final String qName;
   private final String jpPackage;
   private final String[] authRoles;
+  private final int[] authSubjectGroups;
   private final boolean uni;
   private final String[] jpClasses;
   private final String[] jpClassTags;
@@ -23,15 +24,24 @@ public final class JPUtilSettingsBean implements JPUtilSettings {
   private final JPUtilAction action;
   private final Collection<JPUtilModeSettings> modeList;
 
-  private JPUtilSettingsBean(String code, String title, String qName,
-                             String jpPackage, String[] authRoles,
-                             boolean uni, String[] jpClasses, String[] jpClassTags, String[] jpUtilTags,
-                             JPUtilAction action, Collection<JPUtilModeSettings> modeList) {
+  private JPUtilSettingsBean(String code,
+                             String title,
+                             String qName,
+                             String jpPackage,
+                             String[] authRoles,
+                             int[] authSubjectGroups,
+                             boolean uni,
+                             String[] jpClasses,
+                             String[] jpClassTags,
+                             String[] jpUtilTags,
+                             JPUtilAction action,
+                             Collection<JPUtilModeSettings> modeList) {
     this.code = code;
     this.title = title;
     this.qName = qName;
     this.jpPackage = jpPackage;
     this.authRoles = authRoles;
+    this.authSubjectGroups = authSubjectGroups;
     this.uni = uni;
     this.jpClasses = jpClasses;
     this.jpClassTags = jpClassTags;
@@ -41,13 +51,22 @@ public final class JPUtilSettingsBean implements JPUtilSettings {
     this.modeList = modeList != null ? Collections.unmodifiableCollection(modeList) : Collections.emptyList();
   }
 
-  public static JPUtilSettings of(String code, String title, String qName,
-                                  String jpPackage, String[] authRoles,
-                                  boolean uni, String[] jpClasses, String[] jpClassTags, String[] jpUtilTags,
-                                  JPUtilAction action, Collection<JPUtilModeSettings> modeList) {
-    return new JPUtilSettingsBean(code, title, qName, jpPackage, authRoles,
-        uni, jpClasses, jpClassTags, jpUtilTags,
-        action, modeList);
+  public static JPUtilSettings of(String code,
+                                  String title,
+                                  String qName,
+                                  String jpPackage,
+                                  String[] authRoles,
+                                  int[] authSubjectGroups,
+                                  boolean uni,
+                                  String[] jpClasses,
+                                  String[] jpClassTags,
+                                  String[] jpUtilTags,
+                                  JPUtilAction action,
+                                  Collection<JPUtilModeSettings> modeList) {
+    return new JPUtilSettingsBean(
+        code, title, qName, jpPackage, authRoles, authSubjectGroups,
+        uni, jpClasses, jpClassTags, jpUtilTags, action, modeList
+    );
   }
 
   @Override
@@ -73,6 +92,11 @@ public final class JPUtilSettingsBean implements JPUtilSettings {
   @Override
   public String[] getAuthRoles() {
     return authRoles;
+  }
+
+  @Override
+  public int[] getAuthSubjectGroups() {
+    return authSubjectGroups;
   }
 
   @Override

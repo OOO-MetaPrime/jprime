@@ -2,6 +2,7 @@ package mp.jprime.globalsettings.json.db.beans;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import mp.jprime.lang.JPJsonNode;
 
 import java.util.Collection;
 
@@ -13,6 +14,7 @@ public class JsonDbGlobalValue {
   private String stringValue;
   private Collection<Integer> intArrayValue;
   private Collection<String> stringArrayValue;
+  private JPJsonNode elementValue;
 
   public Boolean getBooleanValue() {
     return booleanValue;
@@ -52,5 +54,13 @@ public class JsonDbGlobalValue {
 
   public void setStringArrayValue(Collection<String> stringArrayValue) {
     this.stringArrayValue = stringArrayValue;
+  }
+
+  public JPJsonNode getElementValue() {
+    return elementValue;
+  }
+
+  public void setElementValue(JPJsonNode elementValue) {
+    this.elementValue = elementValue;
   }
 }

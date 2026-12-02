@@ -10,15 +10,20 @@ import java.util.Map;
 /**
  * Базовый класс для параметров CRUD операций
  */
-abstract public class JPBaseOperation {
+abstract public class JpBaseOperation {
   private final Source source;
-  private final Map<String, String> props;
   private final AuthInfo auth;
+  private Map<String, String> props;
+  private final Map<String, String> rootObjectProps;
 
-  protected JPBaseOperation(Source source, AuthInfo auth, Map<String, String> props) {
+  protected JpBaseOperation(Source source,
+                            AuthInfo auth,
+                            Map<String, String> props,
+                            Map<String, String> rootObjectProps) {
     this.source = source;
     this.auth = auth;
-    this.props = props == null ? new HashMap<>() : new HashMap<>(props);
+    this.props = props == null ? null : new HashMap<>(props);
+    this.rootObjectProps = rootObjectProps == null || rootObjectProps.isEmpty() ? null : new HashMap<>(rootObjectProps);
   }
 
   /**
@@ -37,6 +42,9 @@ abstract public class JPBaseOperation {
    * @param value Значение
    */
   public void setProperty(String key, String value) {
+    if (props == null) {
+      props = new HashMap<>();
+    }
     props.put(key, value);
   }
 
@@ -47,7 +55,7 @@ abstract public class JPBaseOperation {
    * @return Значение
    */
   public String getProperty(String key) {
-    return props.get(key);
+    return props != null ? props.get(key) : null;
   }
 
   /**
@@ -57,7 +65,27 @@ abstract public class JPBaseOperation {
    * @return Да/Нет
    */
   public boolean containsProperty(String key) {
-    return props.containsKey(key);
+    return props != null && props.containsKey(key);
+  }
+
+  /**
+   * Возвращает свойство корневого объекта
+   *
+   * @param key Ключ
+   * @return Значение
+   */
+  public String getRootObjectProperty(String key) {
+    return rootObjectProps != null ? rootObjectProps.get(key) : null;
+  }
+
+  /**
+   * Признак заполнености свойства корневого объекта
+   *
+   * @param key Ключ
+   * @return Да/Нет
+   */
+  public boolean containsRootObjectProperty(String key) {
+    return rootObjectProps != null && rootObjectProps.containsKey(key);
   }
 
   /**
@@ -74,13 +102,14 @@ abstract public class JPBaseOperation {
     protected AuthInfo auth;
     protected Source source;
     protected Map<String, String> props;
+    protected Map<String, String> rootObjectProps;
 
     /**
      * Создание JPBaseOperation
      *
      * @return JPBaseOperation
      */
-    abstract public JPBaseOperation build();
+    abstract public JpBaseOperation build();
 
     /**
      * Аутентификация
@@ -113,6 +142,18 @@ abstract public class JPBaseOperation {
     }
 
     /**
+     * Свойство корневого объекта
+     *
+     * @return Builder
+     */
+    public Map<String, String> getRootObjectProps() {
+      if (rootObjectProps == null) {
+        return Collections.emptyMap();
+      }
+      return rootObjectProps;
+    }
+
+    /**
      * Аутентификация
      *
      * @param auth Аутентификация
@@ -141,11 +182,52 @@ abstract public class JPBaseOperation {
      * @param value Значение
      * @return Builder
      */
-    public T setProperty(String key, String value) {
+    public T property(String key, String value) {
       if (props == null) {
         props = new HashMap<>();
       }
       props.put(key, value);
+      return (T) this;
+    }
+
+    public T rootObjectProps(Map<String, String> props) {
+      if (props != null && !props.isEmpty()) {
+        if (rootObjectProps == null) {
+          rootObjectProps = new HashMap<>();
+        }
+        rootObjectProps.putAll(props);
+      }
+      return (T) this;
+    }
+
+    /**
+     * Свойство корневого объекта
+     *
+     * @param operation JpBaseOperation
+     * @return Builder
+     */
+    public T rootObjectProps(JpBaseOperation operation) {
+      if (operation.rootObjectProps != null) {
+        if (rootObjectProps == null) {
+          rootObjectProps = new HashMap<>();
+        }
+        rootObjectProps.putAll(operation.rootObjectProps);
+      }
+      return (T) this;
+    }
+
+    /**
+     * Свойство корневого объекта
+     *
+     * @param key   Ключ
+     * @param value Значение
+     * @return Builder
+     */
+    public T rootObjectProperty(String key, String value) {
+      if (rootObjectProps == null) {
+        rootObjectProps = new HashMap<>();
+      }
+      rootObjectProps.put(key, value);
       return (T) this;
     }
   }

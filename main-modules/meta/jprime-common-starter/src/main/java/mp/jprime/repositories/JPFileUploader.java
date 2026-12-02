@@ -4,7 +4,7 @@ import mp.jprime.dataaccess.params.JPCreate;
 import mp.jprime.dataaccess.params.JPUpdate;
 import mp.jprime.files.JPFileCommonInfo;
 import mp.jprime.reactor.core.publisher.JPMono;
-import mp.jprime.streams.UploadInputStream;
+import mp.jprime.streams.JpRereadInputStream;
 import reactor.core.publisher.Mono;
 
 import java.io.InputStream;
@@ -23,16 +23,30 @@ public interface JPFileUploader {
    * @param is          InputStream
    * @return JPFileInfo
    */
-  JPFileCommonInfo upload(String storageCode, String storagePath, String fileName, InputStream is);
+  default JPFileCommonInfo upload(String storageCode, String storagePath, String fileName, InputStream is) {
+    return upload(storageCode, storagePath, null, fileName, is);
+  }
+
+  /**
+   * Загружает файл и сохраняет данные в JPFileInfo
+   *
+   * @param storageCode  Код хранилища
+   * @param storagePath  Путь в хранилище
+   * @param fileNamePath Путь файла в хранилище
+   * @param fileName     Имя файла
+   * @param is           InputStream
+   * @return JPFileInfo
+   */
+  JPFileCommonInfo upload(String storageCode, String storagePath, String fileNamePath, String fileName, InputStream is);
 
   /**
    * Загружает файл и сохраняет данные в JPCreate.Builder
    *
    * @param builder     JPCreate.Builder
-   * @param attrStreams UploadInputStream по атрибутам
+   * @param attrStreams JpRereadInputStream по атрибутам
    * @return JPCreate.Builder
    */
-  JPCreate.Builder upload(JPCreate.Builder builder, Map<String, UploadInputStream> attrStreams);
+  JPCreate.Builder upload(JPCreate.Builder builder, Map<String, JpRereadInputStream> attrStreams);
 
   /**
    * Загружает файл и сохраняет данные в JPCreate.Builder
@@ -62,10 +76,10 @@ public interface JPFileUploader {
    * Загружает файл и сохраняет данные в JPUpdate.Builder
    *
    * @param builder     JPCreate.Builder
-   * @param attrStreams UploadInputStream по атрибутам
+   * @param attrStreams JpRereadInputStream по атрибутам
    * @return JPCreate.Builder
    */
-  JPUpdate.Builder upload(JPUpdate.Builder builder, Map<String, UploadInputStream> attrStreams);
+  JPUpdate.Builder upload(JPUpdate.Builder builder, Map<String, JpRereadInputStream> attrStreams);
 
   /**
    * Загружает файл и сохраняет данные в JPUpdate.Builder

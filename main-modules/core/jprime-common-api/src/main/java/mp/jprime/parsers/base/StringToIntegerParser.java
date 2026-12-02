@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 public final class StringToIntegerParser extends BaseTypeParser<String, Integer> {
   @Override
   public Integer parse(String value) {
-    return value == null || value.isEmpty() ? null : Integer.parseInt(value.trim());
+    return value == null || value.isEmpty() ? null : Integer.parseInt(value.strip());
   }
 
   @Override

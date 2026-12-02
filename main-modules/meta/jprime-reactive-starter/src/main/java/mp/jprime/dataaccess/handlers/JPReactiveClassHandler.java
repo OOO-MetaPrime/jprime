@@ -19,27 +19,6 @@ public interface JPReactiveClassHandler {
   Mono<JPId> find(JPCreate query);
 
   /**
-   * Перед созданием до открытия транзакции
-   *
-   * @param query JPCreate
-   */
-  Mono<Void> beforeCommitCreate(JPCreate query);
-
-  /**
-   * Перед обновлением до открытия транзакции
-   *
-   * @param query JPUpdate
-   */
-  Mono<Void> beforeCommitUpdate(JPUpdate query);
-
-  /**
-   * Перед удалением до открытия транзакции
-   *
-   * @param query JPDelete
-   */
-  Mono<Void> beforeCommitDelete(JPDelete query);
-
-  /**
    * Перед созданием
    *
    * @param query JPCreate
@@ -81,26 +60,4 @@ public interface JPReactiveClassHandler {
    * @param query JPDelete
    */
   Mono<Void> afterDelete(JPDelete query);
-
-  /**
-   * После закрытия транзакции на создание
-   *
-   * @param objectId Идентификатор объекта
-   * @param query    JPCreate
-   */
-  Mono<Void> afterCommitCreate(Comparable objectId, JPCreate query);
-
-  /**
-   * После закрытия транзакции на обновление
-   *
-   * @param query JPUpdate
-   */
-  Mono<Void> afterCommitUpdate(JPUpdate query);
-
-  /**
-   * После закрытия транзакции на удаление
-   *
-   * @param query JPDelete
-   */
-  Mono<Void> afterCommitDelete(JPDelete query);
 }

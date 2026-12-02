@@ -8,8 +8,8 @@ import org.springframework.beans.factory.annotation.Value;
 /**
  * Базовые настройки запросов
  * jprime.query.queryTimeout - Время ожидания запроса
- * jprime.api.checkLimit     - Проверка максимального количества (limit) в выборке
- * jprime.api.maxLimit       - Максимальное количество в выборке через api
+ * jprime.api.checkLimit - Проверка максимального количества (limit) в выборке
+ * jprime.api.maxLimit - Максимальное количество в выборке через api
  */
 public abstract class JPQuerySettings {
   protected static final Logger LOG = LoggerFactory.getLogger(JPQuerySettings.class);

@@ -19,7 +19,7 @@ import java.util.function.Function;
  * Функция работы с ОКТМО
  */
 @Service
-public final class JPOktmoFunction extends JPDataBaseFunction<String> {
+public final class JpOktmoFunction extends JPDataBaseFunction<String> {
   /**
    * Кодовое имя функции
    */
@@ -59,7 +59,7 @@ public final class JPOktmoFunction extends JPDataBaseFunction<String> {
   private final ParserService parserService;
   private final Map<String, Function<String, String>> templateFuncList;
 
-  private JPOktmoFunction(@Autowired ParserService parserService,
+  private JpOktmoFunction(@Autowired ParserService parserService,
                           @Autowired JpStringFormatParser stringFormatParser) {
     this.parserService = parserService;
 

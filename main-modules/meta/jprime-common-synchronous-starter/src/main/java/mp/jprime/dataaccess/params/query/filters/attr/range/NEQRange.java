@@ -4,6 +4,9 @@ import mp.jprime.dataaccess.enums.FilterOperation;
 import mp.jprime.dataaccess.params.query.filters.attr.AttrValueFilter;
 import mp.jprime.lang.JPRange;
 
+/**
+ * Не равен период
+ */
 public class NEQRange extends AttrValueFilter<JPRange<?>> {
   /**
    * Конструктор

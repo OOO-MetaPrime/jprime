@@ -45,7 +45,9 @@ public class AppLogger {
   public void debug(Event type, String subject, String object, String objectClassCode, String msg,
                     ConnectionInfo connInfo) {
     fillMDC(type, subject, object, objectClassCode, connInfo);
-    LOG.debug(msg);
+    if (msg != null) {
+      LOG.debug(msg);
+    }
     MDC.clear();
   }
 
@@ -64,7 +66,9 @@ public class AppLogger {
 
   public void info(Event type, String subject, String object, String objectClassCode, String msg, ConnectionInfo connInfo) {
     fillMDC(type, subject, object, objectClassCode, connInfo);
-    LOG.info(msg);
+    if (msg != null) {
+      LOG.info(msg);
+    }
     MDC.clear();
   }
 
@@ -83,7 +87,9 @@ public class AppLogger {
   public void warn(Event type, String subject, String object, String objectClassCode, String msg,
                    ConnectionInfo connInfo) {
     fillMDC(type, subject, object, objectClassCode, connInfo);
-    LOG.warn(msg);
+    if (msg != null) {
+      LOG.warn(msg);
+    }
     MDC.clear();
   }
 
@@ -106,7 +112,9 @@ public class AppLogger {
   public void error(Event type, String subject, String object, String objectClassCode, String msg,
                     ConnectionInfo connInfo) {
     fillMDC(type, subject, object, objectClassCode, connInfo);
-    LOG.error(msg);
+    if (msg != null) {
+      LOG.error(msg);
+    }
     MDC.clear();
   }
 

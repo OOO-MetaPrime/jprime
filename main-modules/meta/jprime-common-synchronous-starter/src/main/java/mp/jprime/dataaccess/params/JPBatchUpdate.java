@@ -20,9 +20,13 @@ import java.util.function.BiConsumer;
 public class JPBatchUpdate extends JPBatchSave {
   private final Map<Comparable<?>, JPMutableData> batches;
 
-  private JPBatchUpdate(String jpClass, Map<Comparable<?>, JPMutableData> batches, Source source, AuthInfo auth,
-                        Map<String, String> props) {
-    super(jpClass, source, auth, props);
+  private JPBatchUpdate(String jpClass,
+                        Map<Comparable<?>, JPMutableData> batches,
+                        Source source,
+                        AuthInfo auth,
+                        Map<String, String> props,
+                        Map<String, String> rootObjectProps) {
+    super(jpClass, source, auth, props, rootObjectProps);
     this.batches = MapUtils.isEmpty(batches) ? Collections.emptyMap() : new LinkedHashMap<>(batches);
   }
 
@@ -108,7 +112,7 @@ public class JPBatchUpdate extends JPBatchSave {
      */
     @Override
     public JPBatchUpdate build() {
-      return new JPBatchUpdate(jpClass, batches, source, auth, props);
+      return new JPBatchUpdate(jpClass, batches, source, auth, props, rootObjectProps);
     }
 
     /**

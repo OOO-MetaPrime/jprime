@@ -1,6 +1,7 @@
 package mp.jprime.utils;
 
 import mp.jprime.exceptions.JPRuntimeException;
+import mp.jprime.reactor.core.publisher.JPMono;
 import mp.jprime.security.AuthInfo;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Flux;
@@ -113,13 +114,13 @@ public interface JPUtilService {
   default Mono<JPUtilCheckOutParams> check(String utilCode, String methodCode, JPUtilInParams in, ServerWebExchange swe, AuthInfo auth) {
     return apply(utilCode, methodCode, in, swe, auth)
         .cast(JPUtilCheckOutParams.class)
-        .onErrorResume(JPRuntimeException.class, e -> Mono.just(JPUtilCheckOutParams.newBuilder()
+        .onErrorResume(JPRuntimeException.class, e -> JPMono.just(JPUtilCheckOutParams.newBuilder()
             .denied(true)
             .qName(e.getMessageCode())
             .description(e.getMessage())
             .build()
         ))
-        .onErrorResume(e -> Mono.just(JPUtilCheckOutParams.newBuilder()
+        .onErrorResume(e -> JPMono.just(JPUtilCheckOutParams.newBuilder()
             .denied(true)
             .qName(e.getMessage())
             .description(e.getMessage())

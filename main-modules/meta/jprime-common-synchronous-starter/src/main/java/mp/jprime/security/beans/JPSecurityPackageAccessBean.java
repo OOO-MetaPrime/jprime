@@ -5,7 +5,7 @@ import mp.jprime.security.JPSecurityPackageAccess;
 /**
  * Настройка уровня доступа
  */
-public class JPSecurityPackageAccessBean implements JPSecurityPackageAccess {
+public final class JpSecurityPackageAccessBean implements JPSecurityPackageAccess {
   private final boolean read;
   private final boolean create;
   private final boolean update;
@@ -21,7 +21,7 @@ public class JPSecurityPackageAccessBean implements JPSecurityPackageAccess {
    * @param delete Доступ на удаление
    * @param role   Роль
    */
-  private JPSecurityPackageAccessBean(boolean read, boolean create, boolean update, boolean delete, String role) {
+  private JpSecurityPackageAccessBean(boolean read, boolean create, boolean update, boolean delete, String role) {
     this.read = read;
     this.create = create;
     this.update = update;
@@ -101,8 +101,8 @@ public class JPSecurityPackageAccessBean implements JPSecurityPackageAccess {
      *
      * @return JPAccess
      */
-    public JPSecurityPackageAccessBean build() {
-      return new JPSecurityPackageAccessBean(read, create, update, delete, role);
+    public JPSecurityPackageAccess build() {
+      return new JpSecurityPackageAccessBean(read, create, update, delete, role);
     }
 
     /**

@@ -156,7 +156,7 @@ public final class JPAbacQueryBean implements JPAbacQuery {
 
     }
 
-    public JPAbacQueryBean build() {
+    public JPAbacQuery build() {
       return new JPAbacQueryBean(name, roles, jpClassCodes,
           useCreate, useRead, useUpdate, useDelete,
           usePermit, useProhibition,

@@ -16,10 +16,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.*;
 import java.util.stream.Collectors;
 
@@ -149,14 +146,22 @@ public class QueryService {
             .offset(query.getOffset() != null ? query.getOffset() : 0)
             .totalCount(query.isTotalCount())
             .limit(query.getLimit() != null ? query.getLimit() : MAX_LIMIT);
-        Optional.ofNullable(query.getAttrs())
-            .ifPresent(x -> x.forEach(builder::attr));
-        Optional.ofNullable(query.getLinkAttrs())
-            .ifPresent(x -> x.forEach((k, v) -> builder.attr(k, v != null && !v.isEmpty() ? v.split(",") : null)));
-        Optional.ofNullable(query.getFilter())
-            .ifPresent(x -> builder.where(toFilter(x)));
-        Optional.ofNullable(query.getOrders())
-            .ifPresent(x -> x.forEach(y -> appendOrderBy(builder, y)));
+        Collection<String> attrs = query.getAttrs();
+        if (attrs != null && !attrs.isEmpty()) {
+          attrs.forEach(builder::attr);
+        }
+        Map<String, String> linkAttrs = query.getLinkAttrs();
+        if (linkAttrs != null && !linkAttrs.isEmpty()) {
+          linkAttrs.forEach((k, v) -> builder.attr(k, v != null && !v.isEmpty() ? v.split(",") : null));
+        }
+        JsonExpr filter = query.getFilter();
+        if (filter != null) {
+          builder.where(toFilter(filter));
+        }
+        Collection<JsonJPOrder> orders = query.getOrders();
+        if (orders != null && !orders.isEmpty()) {
+          orders.forEach(y -> appendOrderBy(builder, y));
+        }
       }
       builder.useDefaultJpAttrs(Boolean.TRUE);
       return builder;
@@ -195,10 +200,14 @@ public class QueryService {
           .from(jpClassCode)
           .auth(auth);
       if (query != null) {
-        Optional.ofNullable(query.getAggrs())
-            .ifPresent(x -> x.forEach(y -> appendAggr(builder, y)));
-        Optional.ofNullable(query.getFilter())
-            .ifPresent(x -> builder.where(toFilter(x)));
+        Collection<JsonAggregate> aggrs = query.getAggrs();
+        if (aggrs != null && !aggrs.isEmpty()) {
+          aggrs.forEach(y -> appendAggr(builder, y));
+        }
+        JsonExpr filter = query.getFilter();
+        if (filter != null) {
+          builder.where(toFilter(filter));
+        }
       }
       return builder;
     } catch (Exception e) {
@@ -271,8 +280,10 @@ public class QueryService {
     String classCode = aggregate.getJpClass();
 
     JsonAggrQuery query = new JsonAggrQuery();
-    Optional.ofNullable(aggregate.getWhere())
-        .ifPresent(x -> query.setFilter(toExp(x, classCode, refClassCodeFunc, attrCodeFunc)));
+    Filter where = aggregate.getWhere();
+    if (where != null) {
+      query.setFilter(toExp(where, classCode, refClassCodeFunc, attrCodeFunc));
+    }
     query.setAggrs(
         aggregate.getAggrs()
             .stream()
@@ -332,8 +343,10 @@ public class QueryService {
                 },
                 HashMap::putAll)
     );
-    Optional.ofNullable(select.getWhere())
-        .ifPresent(x -> query.setFilter(toExp(x, classCode, refClassCodeFunc, attrCodeFunc)));
+    Filter where = select.getWhere();
+    if (where != null) {
+      query.setFilter(toExp(where, classCode, refClassCodeFunc, attrCodeFunc));
+    }
     query.setOrders(
         select.getOrderBy()
             .stream()
@@ -532,10 +545,14 @@ public class QueryService {
           .create(query.getClassCode())
           .source(source)
           .auth(auth);
-      Optional.ofNullable(query.getData())
-          .ifPresent(m -> m.forEach(builder::set));
-      Optional.ofNullable(query.getLinkedData())
-          .ifPresent(m -> m.forEach((x, y) -> addWith(x, y, builder, source, auth)));
+      Map<String, Object> data = query.getData();
+      if (data != null && !data.isEmpty()) {
+        data.forEach(builder::set);
+      }
+      Map<String, JsonObjectLinkedData> linkedData = query.getLinkedData();
+      if (linkedData != null && !linkedData.isEmpty()) {
+        linkedData.forEach((x, y) -> addWith(x, y, builder, source, auth));
+      }
       return builder;
     } catch (Exception e) {
       throw JPRuntimeException.wrapException(e);
@@ -592,13 +609,15 @@ public class QueryService {
 
     JsonObjectData data = toJsonObjectData(query, attrFilter, fromClassCode, toClassCode, attrCodeFunc);
 
-    Optional.ofNullable(query.getLinkedData())
-        .ifPresent(m -> m.forEach((x, y) -> {
-          String attr = attrCodeFunc.apply(fromClassCode, x);
-          if (attr != null) {
-            addCreateWith(attr, attrFilter, classCodeFunc, refClassCodeFunc, attrCodeFunc, y, data);
-          }
-        }));
+    Map<String, Collection<JPCreate>> linkedData = query.getLinkedData();
+    if (linkedData != null && !linkedData.isEmpty()) {
+      linkedData.forEach((x, y) -> {
+        String attr = attrCodeFunc.apply(fromClassCode, x);
+        if (attr != null) {
+          addCreateWith(attr, attrFilter, classCodeFunc, refClassCodeFunc, attrCodeFunc, y, data);
+        }
+      });
+    }
     return data;
   }
 
@@ -608,18 +627,7 @@ public class QueryService {
                                           String toClassCode,
                                           BiFunction<String, String, String> attrCodeFunc) {
     JsonObjectData data = new JsonObjectData();
-    data.setClassCode(toClassCode);
-    Predicate<String> attrClassFilter = attrFilter.apply(fromClassCode);
-    Optional.ofNullable(query.getData())
-        .ifPresent(m -> m.forEach((x, y) -> {
-          if (attrClassFilter != null && !attrClassFilter.test(x)) {
-            return;
-          }
-          String attr = attrCodeFunc.apply(fromClassCode, x);
-          if (attr != null) {
-            data.getData().put(attr, y);
-          }
-        }));
+    toFillData(query.getData(), fromClassCode, toClassCode, attrFilter, attrCodeFunc, data);
     return data;
   }
 
@@ -639,19 +647,29 @@ public class QueryService {
                                   Function<String, Predicate<String>> attrFilter,
                                   BiFunction<String, String, String> attrCodeFunc) {
     JsonUpdate data = new JsonUpdate();
+    toFillData(updateData, fromClassCode, toClassCode, attrFilter, attrCodeFunc, data);
+    return data;
+  }
+
+  private void toFillData(JPMutableData mutableData,
+                          String fromClassCode,
+                          String toClassCode,
+                          Function<String, Predicate<String>> attrFilter,
+                          BiFunction<String, String, String> attrCodeFunc,
+                          JsonObjectData data) {
     data.setClassCode(toClassCode);
     Predicate<String> attrClassFilter = attrFilter.apply(fromClassCode);
-    Optional.ofNullable(updateData)
-        .ifPresent(m -> m.forEach((x, y) -> {
-          if (attrClassFilter != null && !attrClassFilter.test(x)) {
-            return;
-          }
-          String attr = attrCodeFunc.apply(fromClassCode, x);
-          if (attr != null) {
-            data.getData().put(attr, y);
-          }
-        }));
-    return data;
+    if (mutableData != null && !mutableData.isEmpty()) {
+      mutableData.forEach((x, y) -> {
+        if (attrClassFilter != null && !attrClassFilter.test(x)) {
+          return;
+        }
+        String attr = attrCodeFunc.apply(fromClassCode, x);
+        if (attr != null) {
+          data.getData().put(attr, y);
+        }
+      });
+    }
   }
 
 
@@ -769,7 +787,6 @@ public class QueryService {
     }
   }
 
-
   /**
    * Создает описание удаления
    *
@@ -846,12 +863,18 @@ public class QueryService {
           .update(JPId.get(update.getClassCode(), update.getId()))
           .source(source)
           .auth(auth);
-      Optional.ofNullable(update.getData())
-          .ifPresent(m -> m.forEach(builder::set));
-      Optional.ofNullable(update.getLinkedData())
-          .ifPresent(m -> m.forEach((x, y) -> addWith(x, y, builder, source, auth)));
-      Optional.ofNullable(update.getFilter())
-          .ifPresent(x -> builder.where(toFilter(x)));
+      Map<String, Object> data = update.getData();
+      if (data != null && !data.isEmpty()) {
+        data.forEach(builder::set);
+      }
+      Map<String, JsonObjectLinkedData> linkedData = update.getLinkedData();
+      if (linkedData != null && !linkedData.isEmpty()) {
+        linkedData.forEach((x, y) -> addWith(x, y, builder, source, auth));
+      }
+      JsonExpr filter = update.getFilter();
+      if (filter != null) {
+        builder.where(toFilter(filter));
+      }
       return builder;
     } catch (Exception e) {
       throw JPRuntimeException.wrapException(e);
@@ -905,33 +928,40 @@ public class QueryService {
     JsonUpdate data = toJsonUpdate(update, classCode, classCodeFunc.apply(update.getJpId().getJpClass()), attrFilter, attrCodeFunc);
     data.setId(update.getJpId().getId());
 
-    Optional.ofNullable(update.getLinkedCreate())
-        .ifPresent(m -> m.forEach((x, y) -> addCreateWith(
-            attrCodeFunc.apply(classCode, x),
-            attrFilter,
-            classCodeFunc,
-            refClassCodeFunc,
-            attrCodeFunc,
-            y,
-            data))
-        );
-    Optional.ofNullable(update.getLinkedUpdate())
-        .ifPresent(m -> m.forEach((x, y) -> addUpdateWith(
-            attrCodeFunc.apply(classCode, x),
-            attrFilter,
-            classCodeFunc,
-            refClassCodeFunc,
-            attrCodeFunc,
-            y,
-            data)));
-    Optional.ofNullable(update.getLinkedDelete())
-        .ifPresent(m -> m.forEach((x, y) -> addDeleteWith(
-            attrCodeFunc.apply(classCode, x),
-            classCodeFunc,
-            y,
-            data)));
-    Optional.ofNullable(update.getWhere())
-        .ifPresent(x -> data.setFilter(toExp(x, classCode, refClassCodeFunc, attrCodeFunc)));
+    Map<String, Collection<JPCreate>> linkedCreate = update.getLinkedCreate();
+    if (linkedCreate != null && !linkedCreate.isEmpty()) {
+      linkedCreate.forEach((x, y) -> addCreateWith(
+          attrCodeFunc.apply(classCode, x),
+          attrFilter,
+          classCodeFunc,
+          refClassCodeFunc,
+          attrCodeFunc,
+          y,
+          data));
+    }
+    Map<String, Collection<JPUpdate>> linkedUpdate = update.getLinkedUpdate();
+    if (linkedUpdate != null && !linkedUpdate.isEmpty()) {
+      linkedUpdate.forEach((x, y) -> addUpdateWith(
+          attrCodeFunc.apply(classCode, x),
+          attrFilter,
+          classCodeFunc,
+          refClassCodeFunc,
+          attrCodeFunc,
+          y,
+          data));
+    }
+    Map<String, Collection<JPDelete>> linkedDelete = update.getLinkedDelete();
+    if (linkedDelete != null && !linkedDelete.isEmpty()) {
+      linkedDelete.forEach((x, y) -> addDeleteWith(
+          attrCodeFunc.apply(classCode, x),
+          classCodeFunc,
+          y,
+          data));
+    }
+    Filter where = update.getWhere();
+    if (where != null) {
+      data.setFilter(toExp(where, classCode, refClassCodeFunc, attrCodeFunc));
+    }
     return data;
   }
 
@@ -974,8 +1004,10 @@ public class QueryService {
     JsonUpdate data = toJsonUpdate(update, classCode, classCodeFunc.apply(classCode), attrFilter, attrCodeFunc);
     data.setId(null);
 
-    Optional.ofNullable(update.getWhere())
-        .ifPresent(x -> data.setFilter(toExp(x, classCode, refClassCodeFunc, attrCodeFunc)));
+    Filter where = update.getWhere();
+    if (where != null) {
+      data.setFilter(toExp(where, classCode, refClassCodeFunc, attrCodeFunc));
+    }
     return data;
   }
 
@@ -999,9 +1031,9 @@ public class QueryService {
    * @return Описание обновления
    */
   private JsonConditionalDelete toJsonConditionalDelete(JPConditionalDelete delete,
-                                                       Function<String, String> classCodeFunc,
-                                                       BiFunction<String, String, String> refClassCodeFunc,
-                                                       BiFunction<String, String, String> attrCodeFunc) {
+                                                        Function<String, String> classCodeFunc,
+                                                        BiFunction<String, String, String> refClassCodeFunc,
+                                                        BiFunction<String, String, String> attrCodeFunc) {
     return JsonConditionalDelete.of(
         classCodeFunc.apply(delete.getJpClass()),
         delete.getWhere() != null ? toExp(delete.getWhere(), delete.getJpClass(), refClassCodeFunc, attrCodeFunc) : null
@@ -1026,11 +1058,12 @@ public class QueryService {
     if (data == null || attrName == null) {
       return;
     }
-    Optional.ofNullable(data.getCreate())
-        .ifPresent(m -> m.stream()
-            .filter(Objects::nonNull)
-            .forEach(x -> builder.addWith(attrName, getCreate(x, source, auth).build()))
-        );
+    Collection<JsonObjectData> creates = data.getCreate();
+    if (creates != null && !creates.isEmpty()) {
+      creates.stream()
+          .filter(Objects::nonNull)
+          .forEach(x -> builder.addWith(attrName, getCreate(x, source, auth).build()));
+    }
   }
 
   private void addWith(String attrName, JsonObjectLinkedData data, JPUpdate.Builder builder,
@@ -1038,21 +1071,24 @@ public class QueryService {
     if (data == null || attrName == null) {
       return;
     }
-    Optional.ofNullable(data.getCreate())
-        .ifPresent(m -> m.stream()
-            .filter(Objects::nonNull)
-            .forEach(x -> builder.addWith(attrName, getCreate(x, source, auth).build()))
-        );
-    Optional.ofNullable(data.getUpdate())
-        .ifPresent(m -> m.stream()
-            .filter(Objects::nonNull)
-            .forEach(x -> builder.addWith(attrName, getUpdate(x, source, auth).build()))
-        );
-    Optional.ofNullable(data.getDelete())
-        .ifPresent(m -> m.stream()
-            .filter(Objects::nonNull)
-            .forEach(x -> builder.addWith(attrName, getDelete(x, source, auth).build()))
-        );
+    Collection<JsonObjectData> creates = data.getCreate();
+    if (creates != null && !creates.isEmpty()) {
+      creates.stream()
+          .filter(Objects::nonNull)
+          .forEach(x -> builder.addWith(attrName, getCreate(x, source, auth).build()));
+    }
+    Collection<JsonUpdate> updates = data.getUpdate();
+    if (updates != null && !updates.isEmpty()) {
+      updates.stream()
+          .filter(Objects::nonNull)
+          .forEach(x -> builder.addWith(attrName, getUpdate(x, source, auth).build()));
+    }
+    Collection<JsonObjectData> deletes = data.getDelete();
+    if (deletes != null && !deletes.isEmpty()) {
+      deletes.stream()
+          .filter(Objects::nonNull)
+          .forEach(x -> builder.addWith(attrName, getDelete(x, source, auth).build()));
+    }
   }
 
   /**

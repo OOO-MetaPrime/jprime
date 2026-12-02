@@ -1,5 +1,6 @@
 package mp.jprime.dataaccess.checkers.filters;
 
+import mp.jprime.dataaccess.checkers.JpNotContainsAction;
 import mp.jprime.dataaccess.params.query.filters.attr.NotNull;
 import mp.jprime.dataaccess.params.query.filters.attr.annotations.FilterLink;
 import mp.jprime.lang.JPArray;
@@ -16,10 +17,14 @@ import java.util.Collection;
 )
 public class CheckNotNull extends CheckBaseFilter<NotNull> {
   @Override
-  public boolean check(NotNull filter, JPMap data, AuthInfo auth, boolean notContainsDefaultValue) {
+  public boolean check(NotNull filter, JPMap data, AuthInfo auth, JpNotContainsAction action) {
     String attrCode = filter.getAttrCode();
     if (!data.containsKey(attrCode)) {
-      return notContainsDefaultValue;
+      if (JpNotContainsAction.FALSE == action) {
+        return false;
+      } else if (JpNotContainsAction.TRUE == action) {
+        return true;
+      }
     }
     Object attrValue = attrCode != null ? data.get(attrCode) : null;
     if (attrValue instanceof Collection<?> aC) {

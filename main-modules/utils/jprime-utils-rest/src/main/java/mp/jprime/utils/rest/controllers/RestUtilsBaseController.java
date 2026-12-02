@@ -1,12 +1,13 @@
 package mp.jprime.utils.rest.controllers;
 
 import mp.jprime.json.services.JPJsonMapper;
+import mp.jprime.lang.JPStringArray;
 import mp.jprime.parsers.exceptions.JPParseException;
 import mp.jprime.reactor.core.publisher.JPFlux;
 import mp.jprime.reactor.core.publisher.JPMono;
 import mp.jprime.security.AuthInfo;
 import mp.jprime.security.jwt.JWTService;
-import mp.jprime.streams.UploadInputStream;
+import mp.jprime.streams.JpInputStream;
 import mp.jprime.streams.services.UploadInputStreamService;
 import mp.jprime.utils.*;
 import mp.jprime.utils.exceptions.JPUtilNotFoundException;
@@ -38,23 +39,11 @@ import static org.springframework.http.MediaType.*;
 
 public abstract class RestUtilsBaseController {
   private static final Logger LOG = LoggerFactory.getLogger(RestUtilsBaseController.class);
-  /**
-   * Сервис работы с утилитами
-   */
-  protected JPUtilService jpUtilService;
-  /**
-   * Обработчик JWT
-   */
-  protected JWTService jwtService;
-  /**
-   * Работа с UploadInputStream
-   */
-  protected UploadInputStreamService uploadInputStreamService;
-  /**
-   * Базовый класс JSON-обработчиков
-   */
-  protected JPJsonMapper jpJsonMapper;
 
+  protected JPUtilService jpUtilService;
+  protected JWTService jwtService;
+  protected UploadInputStreamService uploadInputStreamService;
+  protected JPJsonMapper jpJsonMapper;
   private JsonUtilsConverter converter;
 
   @Autowired
@@ -118,9 +107,9 @@ public abstract class RestUtilsBaseController {
                     utils.forEach(utilCode ->
                         p.add(
                             Mono.zip(
-                                Mono.just(objectClassCode),
-                                Mono.just(id),
-                                Mono.just(utilCode),
+                                JPMono.just(objectClassCode),
+                                JPMono.just(id),
+                                JPMono.just(utilCode),
                                 jpUtilService.check(
                                     utilCode,
                                     JPUtil.Mode.CHECK_MODE,
@@ -147,7 +136,7 @@ public abstract class RestUtilsBaseController {
         })
         .reduce(JPUtilBatchCheckOutParams.newBuilder(), (builder, next) -> builder.add(next.getT1(), next.getT2(), next.getT3(), next.getT4()))
         .map(JPUtilBatchCheckOutParams.Builder::build)
-        .switchIfEmpty(Mono.just(JPUtilBatchCheckOutParams.newBuilder().build()));
+        .switchIfEmpty(JPMono.just(JPUtilBatchCheckOutParams.newBuilder().build()));
   }
 
   @ResponseBody
@@ -168,7 +157,7 @@ public abstract class RestUtilsBaseController {
           try {
             Class<?> inClass = mode.getInClass();
             JPUtilInParams inParams = inClass == null ? null : (JPUtilInParams) jpJsonMapper.toObject(inClass, query);
-            return Mono.zip(Mono.just(mode), Mono.justOrEmpty(inParams));
+            return JPMono.zip(JPMono.just(mode), JPMono.justOrEmpty(inParams));
           } catch (Exception e) {
             LOG.error(e.getMessage(), e);
             throw new JPParseException("utils.params.badFormat", "Неверный формат данных");
@@ -187,24 +176,24 @@ public abstract class RestUtilsBaseController {
                                                         @PathVariable("utilCode") String utilCode,
                                                         @PathVariable("modeCode") String modeCode) {
     AuthInfo auth = jwtService.getAuthInfo(swe);
-    AtomicReference<Collection<UploadInputStream>> is = new AtomicReference<>(Collections.emptyList());
+    AtomicReference<Collection<? extends JpInputStream>> is = new AtomicReference<>(Collections.emptyList());
     return JPMono.fromCallable(() -> auth)
         .flatMap(x -> jpUtilService.apply(utilCode, modeCode, x))
         .switchIfEmpty(Mono.error(new JPUtilNotFoundException(utilCode)))
         .flatMap(mode ->
             Mono.zip(
-                Mono.just(mode),
+                JPMono.just(mode),
                 swe.getMultipartData()
                     .map(MultiValueMap::toSingleValueMap)
                     .flatMapIterable(Map::entrySet)
                     .filter(x -> x.getValue() instanceof FormFieldPart)
-                    .flatMap(x -> Mono.zip(Mono.just(x.getKey()), Mono.just(((FormFieldPart) x.getValue()).value())))
+                    .flatMap(x -> JPMono.zip(JPMono.just(x.getKey()), JPMono.just(((FormFieldPart) x.getValue()).value())))
                     .collectMap(Tuple2::getT1, Tuple2::getT2),
                 swe.getMultipartData()
                     .map(MultiValueMap::toSingleValueMap)
                     .flatMapIterable(Map::entrySet)
                     .filter(x -> x.getValue() instanceof FilePart)
-                    .flatMap(x -> Mono.zip(Mono.just(x.getKey()), getIsValue((FilePart) x.getValue())))
+                    .flatMap(x -> JPMono.zip(JPMono.just(x.getKey()), getIsValue((FilePart) x.getValue())))
                     .collectMap(Tuple2::getT1, Tuple2::getT2)
             )
         )
@@ -212,7 +201,7 @@ public abstract class RestUtilsBaseController {
           try {
             JPUtilMode mode = tuple.getT1();
             Map<String, String> stringData = tuple.getT2();
-            Map<String, UploadInputStream> isData = tuple.getT3();
+            Map<String, ? extends JpInputStream> isData = tuple.getT3();
             is.set(isData.values());
 
             Class<?> inClass = mode.getInClass();
@@ -222,9 +211,19 @@ public abstract class RestUtilsBaseController {
               for (Map.Entry<String, String> entry : stringData.entrySet()) {
                 String k = entry.getKey();
                 String v = entry.getValue();
-                if (v.startsWith("[") && v.endsWith("]")) {
-                  inputData.put(k, jpJsonMapper.toObject(String[].class, v));
-                } else {
+
+                if (v != null && v.startsWith("[") && v.endsWith("]")) {
+                  String[] items = jpJsonMapper.toObject(String[].class, v);
+                  Collection<String> values = new ArrayList<>();
+                  if (items != null) {
+                    for (String item : items) {
+                      if (item != null && !item.isBlank()) {
+                        values.add(item);
+                      }
+                    }
+                  }
+                  inputData.put(k, JPStringArray.of(values));
+                } else if (v != null && !v.isBlank()) {
                   inputData.put(k, v);
                 }
               }
@@ -238,18 +237,18 @@ public abstract class RestUtilsBaseController {
               wrapper.setAutoGrowNestedPaths(true);
               wrapper.setPropertyValues(isData);
             }
-            return Mono.zip(Mono.just(mode), Mono.justOrEmpty(inParams));
+            return JPMono.zip(JPMono.just(mode), JPMono.justOrEmpty(inParams));
           } catch (Exception e) {
             LOG.error(e.getMessage(), e);
             throw new JPParseException("utils.params.badFormat", "Неверный формат данных");
           }
         })
         .flatMap(tuple -> jpUtilService.apply(tuple.getT1(), tuple.getT2(), swe, auth))
-        .doOnTerminate(() -> is.get().forEach(UploadInputStream::close));
+        .doOnTerminate(() -> is.get().forEach(JpInputStream::close));
   }
 
-  public Mono<UploadInputStream> getIsValue(FilePart part) {
-    return Mono.just(part)
+  public Mono<JpInputStream> getIsValue(FilePart part) {
+    return JPMono.just(part)
         .flatMap(uploadInputStreamService::read);
   }
 

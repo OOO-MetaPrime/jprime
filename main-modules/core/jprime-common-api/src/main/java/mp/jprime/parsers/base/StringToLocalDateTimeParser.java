@@ -1,5 +1,6 @@
 package mp.jprime.parsers.base;
 
+import mp.jprime.dataaccess.enums.FilterValue;
 import mp.jprime.parsers.BaseTypeParser;
 import org.springframework.stereotype.Service;
 
@@ -39,13 +40,19 @@ public final class StringToLocalDateTimeParser extends BaseTypeParser<String, Lo
       .parseDefaulting(SECOND_OF_MINUTE, 0)
       .toFormatter()
       .withZone(TimeZone.getDefault().toZoneId());
+
   @Override
   public LocalDateTime parse(String value) {
-    if (value == null || value.trim().isEmpty()) {
+    if (value == null || value.isBlank()) {
       return null;
     }
+
+    if (FilterValue.CUR_DATETIME.equals(value)) {
+      return LocalDateTime.now();
+    }
+
     ZonedDateTime zdt = ZonedDateTime.parse(value, LOCAL_DATETIME_FORMAT);
-    return zdt == null ? null : zdt.withZoneSameInstant(TimeZone.getDefault().toZoneId()).toLocalDateTime();
+    return zdt.withZoneSameInstant(TimeZone.getDefault().toZoneId()).toLocalDateTime();
   }
 
   @Override

@@ -30,6 +30,13 @@ public @interface JPUtilModeLink {
   String[] authRoles() default {};
 
   /**
+   * Предметные группы, имеющиеся доступ к этому шагу
+   *
+   * @return Список предметных групп
+   */
+  int[] authSubjectGroups() default {};
+
+  /**
    * Кодовое имя шага
    *
    * @return Кодовое имя шага

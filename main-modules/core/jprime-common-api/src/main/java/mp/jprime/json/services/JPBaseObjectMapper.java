@@ -41,6 +41,10 @@ public abstract class JPBaseObjectMapper {
     }
   }
 
+  public String toString(JPJsonNode jpJsonNode) {
+    return toString(jpJsonNode != null ? jpJsonNode.toJsonNode() : null);
+  }
+
   public String toString(JPJsonNode jpJsonNode, String... paths) {
     if (jpJsonNode == null || paths == null || paths.length == 0) {
       return toString(jpJsonNode);

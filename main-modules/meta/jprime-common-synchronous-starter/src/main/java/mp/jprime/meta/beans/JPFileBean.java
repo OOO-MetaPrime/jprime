@@ -221,7 +221,7 @@ public final class JPFileBean implements JPFile {
      *
      * @return JPFileBean
      */
-    public JPFileBean build() {
+    public JPFile build() {
       return new JPFileBean(fileAttrCode,
           storageCode, storageFilePath, storageCodeAttrCode, storageFilePathAttrCode,
           fileTitleAttrCode, fileExtAttrCode, fileSizeAttrCode, fileDateAttrCode, fileInfoAttrCode, fileStampAttrCode);

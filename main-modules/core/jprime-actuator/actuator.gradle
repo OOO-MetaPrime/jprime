@@ -25,7 +25,7 @@ abstract class GitSubmodulesHashSource implements ValueSource<String, ValueSourc
       spec.commandLine('git', 'submodule', 'foreach', 'git', 'rev-parse', '--short', 'HEAD')
       spec.standardOutput = output
     }
-    return output.toString().trim()
+    return output.toString().strip()
   }
 }
 
@@ -40,7 +40,7 @@ abstract class GitRootHashSource implements ValueSource<String, ValueSourceParam
       spec.commandLine('git', 'rev-parse', '--short', 'HEAD')
       spec.standardOutput = output
     }
-    return output.toString().trim()
+    return output.toString().strip()
   }
 }
 

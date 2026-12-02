@@ -164,7 +164,7 @@ public final class JPClassMapBean implements JPClassMap {
      *
      * @return Метаописание
      */
-    public JPClassMapBean build() {
+    public JPClassMap build() {
       return new JPClassMapBean(code, storage, map, schema, attrs, immutable);
     }
 

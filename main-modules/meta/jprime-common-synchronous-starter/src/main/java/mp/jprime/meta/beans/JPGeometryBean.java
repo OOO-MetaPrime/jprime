@@ -51,7 +51,7 @@ public class JPGeometryBean implements JPGeometry {
      *
      * @return JPGeometryBean
      */
-    public JPGeometryBean build() {
+    public JPGeometry build() {
       return new JPGeometryBean(SRID);
     }
 

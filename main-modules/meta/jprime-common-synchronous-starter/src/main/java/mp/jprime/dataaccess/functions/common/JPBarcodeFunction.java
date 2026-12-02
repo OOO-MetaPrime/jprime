@@ -22,7 +22,7 @@ import java.util.*;
  * Функция генерации штрихкода
  */
 @Service
-public final class JPBarcodeFunction extends JPDataBaseFunction<byte[]> {
+public final class JpBarcodeFunction extends JPDataBaseFunction<byte[]> {
   /**
    * Кодовое имя функции
    */
@@ -73,7 +73,7 @@ public final class JPBarcodeFunction extends JPDataBaseFunction<byte[]> {
 
   private final ParserService parserService;
 
-  private JPBarcodeFunction(@Autowired ParserService parserService) {
+  private JpBarcodeFunction(@Autowired ParserService parserService) {
     this.parserService = parserService;
   }
 

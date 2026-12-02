@@ -15,7 +15,6 @@ public interface JPObjectAddInfoService {
    */
   Collection<AddInfo> getAddInfo(JPObjectAddInfoParams params);
 
-
   /**
    * Возвращает сведения об объекте
    *

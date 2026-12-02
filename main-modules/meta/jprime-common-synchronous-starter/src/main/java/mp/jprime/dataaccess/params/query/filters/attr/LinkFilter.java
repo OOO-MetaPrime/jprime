@@ -45,4 +45,9 @@ public abstract class LinkFilter extends Filter {
    * @return Условие
    */
   abstract public AnalyticFunction getFunction();
+
+  @Override
+  public boolean isEmpty() {
+    return filter == null || filter.isEmpty();
+  }
 }

@@ -30,10 +30,11 @@ public class RestApiApplyValueController {
   private final JWTService jwtService;
   private final JPMetaFilter jpMetaFilter;
 
-  public RestApiApplyValueController(@Autowired JPJsonMapper jpJsonMapper,
-                                     @Autowired JPObjectApplyValueService jpObjectApplyValueService,
-                                     @Autowired JWTService jwtService,
-                                     @Autowired JPMetaFilter jpMetaFilter) {
+  public RestApiApplyValueController(
+      @Autowired JPJsonMapper jpJsonMapper,
+      @Autowired JPObjectApplyValueService jpObjectApplyValueService,
+      @Autowired JWTService jwtService,
+      @Autowired JPMetaFilter jpMetaFilter) {
     this.jpJsonMapper = jpJsonMapper;
     this.jpObjectApplyValueService = jpObjectApplyValueService;
     this.jwtService = jwtService;

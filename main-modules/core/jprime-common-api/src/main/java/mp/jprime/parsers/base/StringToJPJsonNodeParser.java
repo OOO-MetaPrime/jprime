@@ -15,10 +15,10 @@ import tools.jackson.databind.JsonNode;
  */
 @Service
 public final class StringToJPJsonNodeParser extends BaseTypeParser<String, JPJsonNode> {
-  private JPJsonMapper jsonMapper;
+  private final JPJsonMapper jsonMapper;
 
-  @Autowired
-  private void setJsonMapper(JPJsonMapper jsonMapper) {
+  private StringToJPJsonNodeParser(
+      @Autowired JPJsonMapper jsonMapper) {
     this.jsonMapper = jsonMapper;
   }
 

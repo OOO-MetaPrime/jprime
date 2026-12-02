@@ -1,8 +1,12 @@
 package mp.jprime.xml.utils;
 
+import jakarta.xml.bind.JAXBContext;
+import jakarta.xml.bind.JAXBElement;
+import jakarta.xml.bind.Marshaller;
+import jakarta.xml.bind.ValidationEventHandler;
 import mp.jprime.xml.exceptions.JPXmlMarshalException;
 import mp.jprime.xml.factories.JPDocumentBuilderFactory;
-import mp.jprime.xml.factories.JPSchemaFactory;
+import mp.jprime.xml.factories.JpSchemaFactory;
 import org.glassfish.jaxb.runtime.marshaller.NamespacePrefixMapper;
 import org.springframework.core.io.Resource;
 import org.w3c.dom.Document;
@@ -10,19 +14,20 @@ import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.xml.sax.InputSource;
 
-import jakarta.xml.bind.JAXBContext;
-import jakarta.xml.bind.JAXBElement;
-import jakarta.xml.bind.Marshaller;
-import jakarta.xml.bind.ValidationEventHandler;
 import javax.xml.namespace.QName;
-import java.io.*;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.StringReader;
+import java.io.StringWriter;
 import java.util.Map;
 
 /**
  * Набор утилитарных методов преобразования в XML-данные
  */
 public final class MarshalUtils {
-  private MarshalUtils() { }
+  private MarshalUtils() {
+  }
 
   /**
    * Преобразует объект класса в xml-строку
@@ -404,7 +409,7 @@ public final class MarshalUtils {
    */
   public static byte[] marshalToByteArray(Object data, String encoding, QName qName, Class... classesToBeBound) {
     try {
-      Marshaller jaxbMarshaller = getMarshaller(data.getClass(), encoding,null,null, null, classesToBeBound);
+      Marshaller jaxbMarshaller = getMarshaller(data.getClass(), encoding, null, null, null, classesToBeBound);
       try (ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
         jaxbMarshaller.marshal(getJAXBElement(qName, data), bos);
         return bos.toByteArray();
@@ -417,16 +422,16 @@ public final class MarshalUtils {
   /**
    * Преобразует объект класса в массив байтов
    *
-   * @param data             объект класса
-   * @param encoding         кодировка
-   * @param qName            квалификационное имя результирующего xml-элемента
+   * @param data              объект класса
+   * @param encoding          кодировка
+   * @param qName             квалификационное имя результирующего xml-элемента
    * @param namespacePrefixes маппинг URI пространств имен на их префиксы (k: namespace, v: prefix)
-   * @param classesToBeBound классы контекста преобразования
+   * @param classesToBeBound  классы контекста преобразования
    * @return массив байтов
    */
   public static byte[] marshalToByteArray(Object data, String encoding, QName qName, Map<String, String> namespacePrefixes, Class... classesToBeBound) {
     try {
-      Marshaller jaxbMarshaller = getMarshaller(data.getClass(), encoding,null,null, namespacePrefixes, classesToBeBound);
+      Marshaller jaxbMarshaller = getMarshaller(data.getClass(), encoding, null, null, namespacePrefixes, classesToBeBound);
       try (ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
         jaxbMarshaller.marshal(getJAXBElement(qName, data), bos);
         return bos.toByteArray();
@@ -471,7 +476,7 @@ public final class MarshalUtils {
     }
 
     if (scheme != null) {
-      jaxbMarshaller.setSchema(JPSchemaFactory.getSchema(scheme));
+      jaxbMarshaller.setSchema(JpSchemaFactory.getSchema(scheme));
       if (eventHandler != null) {
         jaxbMarshaller.setEventHandler(eventHandler);
       }

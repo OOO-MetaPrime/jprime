@@ -28,10 +28,11 @@ public class RestApiAggregateController extends JPQuerySettings {
   private final JWTService jwtService;
   private final JPMetaFilter jpMetaFilter;
 
-  public RestApiAggregateController(@Autowired QueryService queryService,
-                                    @Autowired JPObjectRepositoryService repo,
-                                    @Autowired JWTService jwtService,
-                                    @Autowired JPMetaFilter jpMetaFilter) {
+  public RestApiAggregateController(
+      @Autowired QueryService queryService,
+      @Autowired JPObjectRepositoryService repo,
+      @Autowired JWTService jwtService,
+      @Autowired JPMetaFilter jpMetaFilter) {
     this.queryService = queryService;
     this.repo = repo;
     this.jwtService = jwtService;

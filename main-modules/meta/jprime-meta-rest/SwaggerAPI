@@ -272,6 +272,13 @@ components:
           format: boolean
           description: Признак неизменяемости метаописания
           example: true
+        rootProps:
+          description: Настройки корневого объекта
+          additionalProperties:
+            type: string
+            example: 'attrValue'
+          example:
+            oktmo: oktmoAttr
         attrs:
           type: array
           description: Список атрибутов класса

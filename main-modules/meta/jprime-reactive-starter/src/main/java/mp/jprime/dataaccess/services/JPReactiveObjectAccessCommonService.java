@@ -11,7 +11,7 @@ import mp.jprime.meta.JPClass;
 import mp.jprime.meta.JPMeta;
 import mp.jprime.reactor.core.publisher.JPMono;
 import mp.jprime.security.AuthInfo;
-import mp.jprime.security.services.JPResourceAccess;
+import mp.jprime.security.JpResourceAccess;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
@@ -107,7 +107,7 @@ public final class JPReactiveObjectAccessCommonService extends JPObjectAccessBas
     if (jpClass == null) {
       return Mono.just(false);
     }
-    JPResourceAccess access = getAccessService().checkRead(id.getJpClass(), auth);
+    JpResourceAccess access = getAccessService().checkRead(id.getJpClass(), auth);
     if (!access.isAccess()) {
       return Mono.just(false);
     }
@@ -128,7 +128,7 @@ public final class JPReactiveObjectAccessCommonService extends JPObjectAccessBas
     if (jpClass == null) {
       return Mono.just(false);
     }
-    JPResourceAccess access = getAccessService().checkDelete(id.getJpClass(), auth);
+    JpResourceAccess access = getAccessService().checkDelete(id.getJpClass(), auth);
     if (!access.isAccess()) {
       return Mono.just(false);
     }
@@ -149,7 +149,7 @@ public final class JPReactiveObjectAccessCommonService extends JPObjectAccessBas
     if (jpClass == null) {
       return Mono.just(false);
     }
-    JPResourceAccess access = getAccessService().checkUpdate(id.getJpClass(), auth);
+    JpResourceAccess access = getAccessService().checkUpdate(id.getJpClass(), auth);
     if (!access.isAccess()) {
       return Mono.just(false);
     }
@@ -170,7 +170,7 @@ public final class JPReactiveObjectAccessCommonService extends JPObjectAccessBas
     return result;
   }
 
-  private Mono<JPObject> getObject(JPId id, JPClass jpClass, JPResourceAccess access, AuthInfo auth) {
+  private Mono<JPObject> getObject(JPId id, JPClass jpClass, JpResourceAccess access, AuthInfo auth) {
     return repo.getAsyncObject(
         toSelect(id, jpClass, access, auth)
     );

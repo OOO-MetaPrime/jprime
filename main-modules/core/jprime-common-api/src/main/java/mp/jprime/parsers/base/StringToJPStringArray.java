@@ -17,10 +17,10 @@ import java.util.List;
 public final class StringToJPStringArray extends BaseTypeParser<String, JPStringArray> {
   private final TypeReference<List<String>> TYPE_REF = new TypeReference<>() {};
 
-  private JPJsonMapper jsonMapper;
+  private final JPJsonMapper jsonMapper;
 
-  @Autowired
-  private void setJPJsonMapper(JPJsonMapper jsonMapper) {
+  private StringToJPStringArray(
+      @Autowired JPJsonMapper jsonMapper) {
     this.jsonMapper = jsonMapper;
   }
 

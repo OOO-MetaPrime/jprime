@@ -7,6 +7,7 @@ import mp.jprime.utils.annotations.JPUtilResultType;
 import org.apache.commons.collections4.CollectionUtils;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -40,6 +41,23 @@ public class JPUtilValidateOutParams extends BaseJPUtilOutParams<JsonValidateRes
       return JPUtilValidateOutParams.valid();
     }
     return JPUtilValidateOutParams.nonValid(errorsMsg);
+  }
+
+  public static JPUtilValidateOutParams nonValidMessages(Collection<String> errorsMsg) {
+    return nonValid(toList(errorsMsg));
+  }
+
+  public static JPUtilValidateOutParams defineValidMessages(Collection<String> errorsMsg) {
+    return defineValid(toList(errorsMsg));
+  }
+
+  private static Collection<JsonErrorDetail> toList(Collection<String> errorsMsg) {
+    if (CollectionUtils.isEmpty(errorsMsg)) {
+      return Collections.emptyList();
+    }
+    return errorsMsg.stream()
+        .map(e -> JsonErrorDetail.of("", e))
+        .toList();
   }
 
   private JPUtilValidateOutParams(String description, String qName, boolean changeData, JsonValidateResult result) {

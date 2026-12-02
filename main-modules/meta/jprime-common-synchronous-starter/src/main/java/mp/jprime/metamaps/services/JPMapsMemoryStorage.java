@@ -26,33 +26,42 @@ public final class JPMapsMemoryStorage implements JPMapsStorage, JPApplicationMe
   }};
 
   private final RepositoryGlobalStorage repoStorage;
-  private final Collection<JPMapsLoader> loaders;
 
-  private JPMapsMemoryStorage(@Autowired RepositoryGlobalStorage repoStorage,
-                              @Autowired Collection<JPMapsLoader> loaders) {
+  private JPMapsMemoryStorage(@Autowired RepositoryGlobalStorage repoStorage) {
     this.repoStorage = repoStorage;
-    this.loaders = loaders;
   }
 
   @Service
   private static final class Links {
+    private static Collection<JPMapsLoader> LOADERS;
     private static Collection<JPMapsDynamicMultiLoader> DYNAMIC_LOADERS;
 
-    private Links(@Autowired(required = false) Collection<JPMapsDynamicMultiLoader> dynamicLoaders) {
+    private Links(@Autowired Collection<JPMapsLoader> loaders,
+                  @Autowired(required = false) Collection<JPMapsDynamicMultiLoader> dynamicLoaders) {
+      LOADERS = loaders;
       DYNAMIC_LOADERS = dynamicLoaders == null ? Collections.emptyList() : dynamicLoaders;
     }
   }
 
-  private Collection<JPMapsDynamicMultiLoader> getReportDynamicLoaders() {
+  private Collection<JPMapsLoader> getLoaders() {
+    return Links.LOADERS;
+  }
+
+  private Collection<JPMapsDynamicMultiLoader> getDynamicLoaders() {
     return Links.DYNAMIC_LOADERS;
   }
 
   @Override
+  public JPClassMap get(JPClass jpClass) {
+    return cacheRef.get().maps.get(jpClass.getCode());
+  }
+
+  @Override
   public void applicationBoot() {
-    loaders.forEach(x -> applyJPClassMaps(x.load()));
+    getLoaders().forEach(x -> applyJPClassMaps(x.load()));
 
     AtomicInteger i = new AtomicInteger(1);
-    getReportDynamicLoaders().forEach(x -> x.load().forEach(loader -> {
+    getDynamicLoaders().forEach(x -> x.load().forEach(loader -> {
       int sourceNum = i.getAndIncrement();
       loader.subscribe(list -> applyDynamicJPClassMaps(sourceNum, list));
     }));
@@ -99,32 +108,12 @@ public final class JPMapsMemoryStorage implements JPMapsStorage, JPApplicationMe
     }
   }
 
-  @Override
-  public JPClassMap get(JPClass jpClass) {
-    Map<String, JPClassMap> storages = cacheRef.get().maps.get(jpClass.getCode());
-    if (storages == null) {
-      return null;
-    }
-    for (JPClassMap map : storages.values()) {
-      JPStorage storage = repoStorage.getStorage(map.getStorage());
-      if (storage != null) {
-        return map;
-      }
-    }
-    return null;
-  }
-
-  @Override
-  public Collection<JPClassMap> getAll(JPClass jpClass) {
-    return cacheRef.get().maps.get(jpClass.getCode()).values();
-  }
-
-  private static class Cache {
+  private class Cache {
     private static final Integer IMMUTABLE_SOURCE_CODE = 0;
 
     private final UUID uuid = UUID.randomUUID();
     // Описания привязки метаинформации к хранилищу
-    private final Map<String, Map<String, JPClassMap>> maps = new ConcurrentHashMap<>();
+    private final Map<String, JPClassMap> maps = new ConcurrentHashMap<>();
     // Список по источникам
     private final Map<Integer, Collection<JPClassMap>> sourceMaps = new ConcurrentHashMap<>();
 
@@ -161,14 +150,13 @@ public final class JPMapsMemoryStorage implements JPMapsStorage, JPApplicationMe
     }
 
     private void add(Integer sourceCode, JPClassMap map) {
-      Map<String, JPClassMap> storages = maps.computeIfAbsent(map.getCode(), x -> new ConcurrentHashMap<>());
-      if (storages.containsKey(map.getStorage())) {
+      JPStorage storage = map != null ? repoStorage.getStorage(map.getStorage()) : null;
+      if (storage == null) {
         return;
       }
-      storages.put(map.getStorage(), map);
+      maps.put(map.getCode(), map);
       sourceMaps.computeIfAbsent(sourceCode, x -> ConcurrentHashMap.newKeySet()).add(map);
     }
-
 
     @Override
     public boolean equals(Object o) {

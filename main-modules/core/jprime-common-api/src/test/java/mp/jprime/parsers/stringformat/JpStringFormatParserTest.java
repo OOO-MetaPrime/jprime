@@ -29,9 +29,9 @@ class JpStringFormatParserTest {
   }
 
   @Test
-  void testBik() {
-    assertEquals("111111111", stringFormatParser.parseBik("111111111").getParseValue());
-    assertFalse(stringFormatParser.parseBik("1111111111").isCheck());
+  void testBic() {
+    assertEquals("111111111", stringFormatParser.parseBic("111111111").getParseValue());
+    assertFalse(stringFormatParser.parseBic("1111111111").isCheck());
   }
 
   @Test
@@ -77,6 +77,12 @@ class JpStringFormatParserTest {
   }
 
   @Test
+  void testKbkExp() {
+    assertEquals("11111111111111111111", stringFormatParser.parseKbkExp("11111111111111111111").getParseValue());
+    assertFalse(stringFormatParser.parseKbkExp("1111111111111111111").isCheck());
+  }
+
+  @Test
   void testKpp() {
     assertEquals("111111111", stringFormatParser.parseKpp("111111111").getParseValue());
     assertFalse(stringFormatParser.parseKpp("1111111111").isCheck());
@@ -100,6 +106,12 @@ class JpStringFormatParserTest {
   void testOktmo11() {
     assertEquals("01123123123", stringFormatParser.parseOktmo11("01123123123").getParseValue());
     assertFalse(stringFormatParser.parseOktmo11("011231231231").isCheck());
+  }
+
+  @Test
+  void testPersonalOrgAccountNumber() {
+    assertEquals("12345678901", stringFormatParser.parsePersonalOrgAccountNumber("1234 5678 901").getParseValue());
+    assertFalse(stringFormatParser.parsePersonalOrgAccountNumber("1234567890").isCheck());
   }
 
   @Test

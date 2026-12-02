@@ -11,8 +11,6 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 class PeriodsTest {
 
   @Test
@@ -24,9 +22,9 @@ class PeriodsTest {
     d = (d % 30); // Уменьшаем дни
     Period period = Period.of(Math.max(y, 0), Math.max(m, 0), Math.max(d, 0)).normalized();
 
-    assertEquals(1, period.getYears());
-    assertEquals(4, period.getMonths());
-    assertEquals(10, period.getDays());
+    Assertions.assertEquals(1, period.getYears());
+    Assertions.assertEquals(4, period.getMonths());
+    Assertions.assertEquals(10, period.getDays());
   }
 
   @Test
@@ -36,7 +34,7 @@ class PeriodsTest {
         LocalDate.of(2020, 1, 22)
     );
 
-    assertEquals(2, period.getDays() + 1);
+    Assertions.assertEquals(2, period.getDays() + 1);
   }
 
   @Test
@@ -73,7 +71,8 @@ class PeriodsTest {
                 LocalDate.of(2017, 12, 31)
             )
         ).getPeriod();
-    assertEquals(2, periods.size());
+
+    Assertions.assertEquals(2, periods.size());
   }
 
   @Test
@@ -105,7 +104,7 @@ class PeriodsTest {
                 LocalDate.of(2017, 12, 31)
             )
         );
-    assertEquals(2, periods.size());
+    Assertions.assertEquals(2, periods.size());
   }
 
   @Test
@@ -487,7 +486,7 @@ class PeriodsTest {
     );
 
     Collection<JPPeriod> result = JPPeriodUtils.intersections(period1, period2, period3, infinitePeriod);
-    assertTrue(CollectionUtils.isEqualCollection(expected, result));
+    Assertions.assertTrue(CollectionUtils.isEqualCollection(expected, result));
   }
 
   @Test
@@ -495,7 +494,7 @@ class PeriodsTest {
     JPPeriods infinitePeriod = JPPeriods.get().add(JPPeriod.get(null, null));
 
     Collection<JPPeriod> result = JPPeriodUtils.intersections(infinitePeriod, infinitePeriod);
-    assertTrue(CollectionUtils.isEqualCollection(infinitePeriod.getPeriod(), result));
+    Assertions.assertTrue(CollectionUtils.isEqualCollection(infinitePeriod.getPeriod(), result));
   }
 
   @Test
@@ -506,18 +505,19 @@ class PeriodsTest {
 
     Collection<JPPeriod> periods = jpPeriods.getPeriod();
 
-    assertEquals(1, periods.size());
+    Assertions.assertEquals(1, periods.size())
+    ;
     JPPeriod next = periods.iterator().next();
-    assertNotNull(next);
-    assertNull(next.getFrom());
-    assertNull(next.getTo());
+    Assertions.assertNotNull(next);
+    Assertions.assertNull(next.getFrom());
+    Assertions.assertNull(next.getTo());
 
     jpPeriods = JPPeriods.get()
         .add(JPPeriod.get(LocalDate.of(2013, 1, 1), LocalDate.of(2013, 1, 31)))
         .add(JPPeriod.get(LocalDate.of(2013, 1, 31), LocalDate.of(2013, 2, 10)));
 
     periods = jpPeriods.getPeriod();
-    assertEquals(1, periods.size());
+    Assertions.assertEquals(1, periods.size());
   }
 
   @Test
@@ -525,13 +525,13 @@ class PeriodsTest {
     Collection<JPPeriod> result = JPPeriodUtils.split(Arrays.asList(
         JPPeriod.get(null, LocalDate.of(2020, 1, 1)),
         JPPeriod.get(LocalDate.of(2020, 1, 1), null)));
-    assertEquals(3, result.size());
+    Assertions.assertEquals(3, result.size());
     Collection<JPPeriod> expectedPeriods = Arrays.asList(
         JPPeriod.get(null, LocalDate.of(2019, 12, 31)),
         JPPeriod.get(LocalDate.of(2020, 1, 1), LocalDate.of(2020, 1, 1)),
         JPPeriod.get(LocalDate.of(2020, 1, 2), null)
     );
-    assertTrue(CollectionUtils.isEqualCollection(expectedPeriods, result));
+    Assertions.assertTrue(CollectionUtils.isEqualCollection(expectedPeriods, result));
   }
 
   @Test
@@ -542,7 +542,7 @@ class PeriodsTest {
         JPPeriod.get(LocalDate.of(2020, 2, 1), LocalDate.of(2020, 3, 1)),
         JPPeriod.get(LocalDate.of(2020, 1, 5), LocalDate.of(2020, 1, 15)))
     );
-    assertEquals(6, result.size());
+    Assertions.assertEquals(6, result.size());
     Collection<JPPeriod> expectedPeriods = Arrays.asList(
         JPPeriod.get(LocalDate.of(2020, 1, 1), LocalDate.of(2020, 1, 2)),
         JPPeriod.get(LocalDate.of(2020, 1, 3), LocalDate.of(2020, 1, 4)),
@@ -551,17 +551,17 @@ class PeriodsTest {
         JPPeriod.get(LocalDate.of(2020, 1, 14), LocalDate.of(2020, 1, 15)),
         JPPeriod.get(LocalDate.of(2020, 2, 1), LocalDate.of(2020, 3, 1))
     );
-    assertTrue(CollectionUtils.isEqualCollection(expectedPeriods, result));
+    Assertions.assertTrue(CollectionUtils.isEqualCollection(expectedPeriods, result));
   }
 
   @Test
   void shouldReturnEmptyCollection_whenEmptyMinuendPassed() {
-    assertTrue(JPPeriodUtils.subtract(Collections.emptyList(), null).isEmpty());
+    Assertions.assertTrue(JPPeriodUtils.subtract(Collections.emptyList(), null).isEmpty());
   }
 
   @Test
   void shouldReturnEmptyCollection_whenNullMinuendPassed() {
-    assertTrue(JPPeriodUtils.subtract(Collections.emptyList(), null).isEmpty());
+    Assertions.assertTrue(JPPeriodUtils.subtract(Collections.emptyList(), null).isEmpty());
   }
 
   @Test
@@ -569,8 +569,8 @@ class PeriodsTest {
     JPPeriods minuend = JPPeriods.get()
         .add(JPPeriod.get(LocalDate.of(2000, 1, 1), LocalDate.of(2000, 1, 30)));
     Collection<JPPeriod> actual = JPPeriodUtils.subtract(minuend.getPeriod(), Collections.emptyList());
-    assertFalse(actual.isEmpty());
-    assertTrue(CollectionUtils.isEqualCollection(minuend.getPeriod(), actual));
+    Assertions.assertFalse(actual.isEmpty());
+    Assertions.assertTrue(CollectionUtils.isEqualCollection(minuend.getPeriod(), actual));
   }
 
   @Test
@@ -578,8 +578,8 @@ class PeriodsTest {
     JPPeriods minuend = JPPeriods.get()
         .add(JPPeriod.get(LocalDate.of(2000, 1, 1), LocalDate.of(2000, 1, 30)));
     Collection<JPPeriod> actual = JPPeriodUtils.subtract(minuend, null);
-    assertFalse(actual.isEmpty());
-    assertTrue(CollectionUtils.isEqualCollection(minuend.getPeriod(), actual));
+    Assertions.assertFalse(actual.isEmpty());
+    Assertions.assertTrue(CollectionUtils.isEqualCollection(minuend.getPeriod(), actual));
   }
 
   @Test
@@ -597,7 +597,7 @@ class PeriodsTest {
         .add(JPPeriod.get(LocalDate.of(2000, 1, 5), LocalDate.of(2000, 1, 6)));
 
     Collection<JPPeriod> actual = JPPeriodUtils.subtract(minuend, sub);
-    assertFalse(CollectionUtils.isEmpty(actual));
+    Assertions.assertFalse(CollectionUtils.isEmpty(actual));
 
     Collection<JPPeriod> expected = List.of(
         JPPeriod.get(null, LocalDate.of(1999, 5, 4)),
@@ -608,7 +608,7 @@ class PeriodsTest {
         JPPeriod.get(LocalDate.of(2000, 1, 7), LocalDate.of(2000, 1, 30)),
         JPPeriod.get(LocalDate.of(2001, 10, 10), null)
     );
-    assertTrue(CollectionUtils.isEqualCollection(expected, actual));
+    Assertions.assertTrue(CollectionUtils.isEqualCollection(expected, actual));
   }
 
   @Test
@@ -619,7 +619,7 @@ class PeriodsTest {
     JPPeriods sub = JPPeriods.get()
         .add(JPPeriod.get(null, null));
 
-    assertTrue(JPPeriodUtils.subtract(minuend, sub).isEmpty());
+    Assertions.assertTrue(JPPeriodUtils.subtract(minuend, sub).isEmpty());
   }
 
   @Test
@@ -627,7 +627,7 @@ class PeriodsTest {
     JPPeriods periods = JPPeriods.get()
         .add(JPPeriod.get(null, null));
 
-    assertTrue(JPPeriodUtils.subtract(periods, periods).isEmpty());
+    Assertions.assertTrue(JPPeriodUtils.subtract(periods, periods).isEmpty());
   }
 
   @Test
@@ -635,7 +635,7 @@ class PeriodsTest {
     JPPeriods periods = JPPeriods.get()
         .add(JPPeriod.get(LocalDate.of(2000, 1, 1), LocalDate.of(2000, 1, 30)));
 
-    assertTrue(JPPeriodUtils.subtract(periods, periods).isEmpty());
+    Assertions.assertTrue(JPPeriodUtils.subtract(periods, periods).isEmpty());
   }
 
   @Test
@@ -646,41 +646,41 @@ class PeriodsTest {
     JPPeriods sub = JPPeriods.get()
         .add(JPPeriod.get(LocalDate.of(1999, 1, 1), LocalDate.of(2001, 1, 30)));
 
-    assertTrue(JPPeriodUtils.subtract(minuend, sub).isEmpty());
+    Assertions.assertTrue(JPPeriodUtils.subtract(minuend, sub).isEmpty());
   }
 
   @Test
   void shouldReturnTrue_PeriodContainsInPeriod() {
     JPPeriod period = JPPeriod.get(LocalDate.of(2000, 1, 1), LocalDate.of(2001, 1, 1));
     JPPeriod inPeriod = JPPeriod.get(LocalDate.of(2000, 2, 1), LocalDate.of(2000, 3, 1));
-    assertTrue(period.contains(inPeriod));
+    Assertions.assertTrue(period.contains(inPeriod));
   }
 
   @Test
   void shouldReturnTrue_PeriodContainsInPeriodEqual() {
     JPPeriod period = JPPeriod.get(LocalDate.of(2000, 1, 1), LocalDate.of(2001, 1, 1));
     JPPeriod inPeriod = JPPeriod.get(LocalDate.of(2000, 1, 1), LocalDate.of(2001, 1, 1));
-    assertTrue(period.contains(inPeriod));
+    Assertions.assertTrue(period.contains(inPeriod));
   }
 
   @Test
   void shouldReturnFalse_PeriodNotContainsInPeriod_FailedFrom() {
     JPPeriod period = JPPeriod.get(LocalDate.of(2000, 1, 1), LocalDate.of(2001, 1, 1));
     JPPeriod inPeriod = JPPeriod.get(LocalDate.of(1999, 1, 1), LocalDate.of(2000, 3, 1));
-    assertFalse(period.contains(inPeriod));
+    Assertions.assertFalse(period.contains(inPeriod));
   }
 
   @Test
   void shouldReturnFalse_PeriodNotContainsInPeriod_FailedTo() {
     JPPeriod period = JPPeriod.get(LocalDate.of(2000, 1, 1), LocalDate.of(2001, 1, 1));
     JPPeriod inPeriod = JPPeriod.get(LocalDate.of(2000, 1, 1), LocalDate.of(2001, 2, 1));
-    assertFalse(period.contains(inPeriod));
+    Assertions.assertFalse(period.contains(inPeriod));
   }
 
   @Test
   void shouldReturnFalse_PeriodNotContainsInPeriod_FailedFromAndTo() {
     JPPeriod period = JPPeriod.get(LocalDate.of(2000, 1, 1), LocalDate.of(2001, 1, 1));
     JPPeriod inPeriod = JPPeriod.get(LocalDate.of(1999, 1, 1), LocalDate.of(2001, 2, 1));
-    assertFalse(period.contains(inPeriod));
+    Assertions.assertFalse(period.contains(inPeriod));
   }
 }

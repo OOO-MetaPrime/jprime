@@ -14,7 +14,7 @@ import mp.jprime.imex.rules.JPMapRules;
 import mp.jprime.lang.JPMap;
 import mp.jprime.meta.beans.JPType;
 import mp.jprime.parsers.ParserService;
-import org.apache.tika.utils.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

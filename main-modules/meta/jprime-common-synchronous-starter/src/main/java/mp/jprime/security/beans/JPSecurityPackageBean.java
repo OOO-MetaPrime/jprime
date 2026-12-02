@@ -11,7 +11,7 @@ import java.util.Map;
 /**
  * Настройки безопасности пакета
  */
-public class JPSecurityPackageBean implements JPSecurityPackage {
+public final class JpSecurityPackageBean implements JPSecurityPackage {
   /**
    * Код пакета
    */
@@ -41,8 +41,12 @@ public class JPSecurityPackageBean implements JPSecurityPackage {
    */
   private final boolean immutable;
 
-  private JPSecurityPackageBean(String code, String description, String name, String qName,
-                                Collection<JPSecurityPackageAccess> permitAccess, Collection<JPSecurityPackageAccess> prohibitionAccess,
+  private JpSecurityPackageBean(String code,
+                                String description,
+                                String name,
+                                String qName,
+                                Collection<JPSecurityPackageAccess> permitAccess,
+                                Collection<JPSecurityPackageAccess> prohibitionAccess,
                                 boolean immutable) {
     this.immutable = immutable;
 
@@ -225,7 +229,7 @@ public class JPSecurityPackageBean implements JPSecurityPackage {
 
   @Override
   public String toString() {
-    return "JPPackageSecurity{" +
+    return "JPSecurityPackage{" +
         "code='" + code + '\'' +
         ", name='" + description + '\'' +
         ", qName='" + qName + '\'' +
@@ -236,7 +240,7 @@ public class JPSecurityPackageBean implements JPSecurityPackage {
   }
 
   /**
-   * Построитель JPPackageSecurity
+   * Построитель JPSecurityPackage
    *
    * @return Builder
    */
@@ -245,27 +249,27 @@ public class JPSecurityPackageBean implements JPSecurityPackage {
   }
 
   /**
-   * Построитель JPPackageSecurity
+   * Построитель JPSecurityPackage
    */
   public static final class Builder {
     private String code;
     private String description;
     private String name;
     private String qName;
-    private Collection<JPSecurityPackageAccess> permitAccess = new ArrayList<>();
-    private Collection<JPSecurityPackageAccess> prohibitionAccess = new ArrayList<>();
+    private final Collection<JPSecurityPackageAccess> permitAccess = new ArrayList<>();
+    private final Collection<JPSecurityPackageAccess> prohibitionAccess = new ArrayList<>();
     private boolean immutable = true;
 
     private Builder() {
     }
 
     /**
-     * Создаем JPPackageSecurity
+     * Создаем JPSecurityPackage
      *
-     * @return JPPackageSecurity
+     * @return JPSecurityPackage
      */
-    public JPSecurityPackageBean build() {
-      return new JPSecurityPackageBean(code, description, name, qName, permitAccess, prohibitionAccess, immutable);
+    public JPSecurityPackage build() {
+      return new JpSecurityPackageBean(code, description, name, qName, permitAccess, prohibitionAccess, immutable);
     }
 
     /**

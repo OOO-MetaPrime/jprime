@@ -6,18 +6,9 @@ REST-методы публикации метаданных на чтение
 
 ### Получение типов атрибутов
 
-``GET /meta/v1/attrTypes/``
+``GET /meta/v1/attrTypes``
 
 * роль AUTH_ACCESS
-
-* ответ
-
-| Код | Описание                   |
-|-----|----------------------------|
-| 401 | Нет доступа                |
-| 404 | Адрес не найден            |
-| 500 | Ошибка сервера             |
-| 200 | Утилита отработала успешно |
 
 ```json
 [
@@ -101,6 +92,9 @@ REST-методы публикации метаданных на чтение
       "description": "Таблица с информацией о пользовательских событиях",
       "jpPackage": "adminAccess",
       "immutable": true,
+      "rootProps": {
+        "oktmo": "oktmoAttr"
+      },
       "attrs": [
         {
           "guid": "85e203ef-e611-4983-a102-fa046f45874c",
@@ -143,6 +137,9 @@ REST-методы публикации метаданных на чтение
   "description": "Таблица с информацией о пользовательских событиях",
   "jpPackage": "adminAccess",
   "immutable": true,
+  "rootProps": {
+    "oktmo": "oktmoAttr"
+  },
   "attrs": [
     {
       "guid": "85e203ef-e611-4983-a102-fa046f45874c",
@@ -170,7 +167,7 @@ REST-методы публикации метаданных на чтение
       "mandatory": false,
       "type": "file",
       "stringFormat": null,
-      "stringMask": null,      
+      "stringMask": null,
       "length": null,
       "refJpClass": null,
       "refJpAttr": null,
@@ -196,7 +193,7 @@ REST-методы публикации метаданных на чтение
       "mandatory": false,
       "type": "json",
       "stringFormat": null,
-      "stringMask": null,      
+      "stringMask": null,
       "length": null,
       "refJpClass": null,
       "refJpAttr": null,
@@ -242,6 +239,7 @@ REST-методы публикации метаданных на чтение
 | qName       | qName класса                        |
 | tags        | Теги класса                         |
 | immutable   | Признак неизменяемости метаописания |
+| rootProps   | Настройки корневого объекта         |
 | attrs       | Список атрибутов класса             |
 
 Параметры атрибута
@@ -298,6 +296,6 @@ REST-методы публикации метаданных на чтение
 Предоставляет возможность более глубокой настройки параметров выгрузки метаописания с помощью `JpCsvBaseWriterSettings`
 в `OutputStream`.
 
-### Сервис `JPAttrCsvWriterCommonService`
+### Сервис `JPAttrCsvWriterService`
 
 Предоставляет возможность выгрузить описание атрибутов переданного класса в `InputStream` формата csv

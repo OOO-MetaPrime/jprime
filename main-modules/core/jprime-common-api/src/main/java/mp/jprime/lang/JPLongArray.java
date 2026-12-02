@@ -1,9 +1,6 @@
 package mp.jprime.lang;
 
-import java.util.Collection;
-import java.util.Collections;
-import java.util.LinkedHashSet;
-import java.util.List;
+import java.util.*;
 
 public final class JPLongArray extends JPArray<Long> {
   private JPLongArray(List<Long> values) {
@@ -84,6 +81,24 @@ public final class JPLongArray extends JPArray<Long> {
         continue;
       }
       result.addAll(value.toList());
+    }
+    return JPLongArray.of(result);
+  }
+
+  /**
+   * Создать JPLongArray
+   *
+   * @param old    Старый массив
+   * @param values Массив значений
+   * @return JPLongArray
+   */
+  public static JPLongArray of(JPLongArray old, Long... values) {
+    Collection<Long> result = new LinkedHashSet<>();
+    if (old != null) {
+      result.addAll(old.toList());
+    }
+    if (values != null) {
+      result.addAll(Arrays.asList(values));
     }
     return JPLongArray.of(result);
   }

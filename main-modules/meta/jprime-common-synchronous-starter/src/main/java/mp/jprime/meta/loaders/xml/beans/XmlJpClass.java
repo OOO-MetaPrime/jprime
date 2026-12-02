@@ -16,6 +16,8 @@ public class XmlJpClass {
   private Boolean actionLog;
   @JacksonXmlProperty(localName = "tags")
   private XmlJpClassTags tags;
+  @JacksonXmlProperty(localName = "rootProps")
+  private XmlJpRootProps rootProps;
   @JacksonXmlProperty(localName = "jpAttrs")
   private XmlJpAttrs jpAttrs;
 
@@ -107,6 +109,14 @@ public class XmlJpClass {
     this.tags = tags;
   }
 
+  public XmlJpRootProps getRootProps() {
+    return rootProps;
+  }
+
+  public void setRootProps(XmlJpRootProps rootProps) {
+    this.rootProps = rootProps;
+  }
+
   @Override
   public String toString() {
     return "XmlJpClass{" +
@@ -120,6 +130,7 @@ public class XmlJpClass {
         ", inner='" + inner + '\'' +
         ", actionLog='" + (actionLog != null && actionLog)+ '\'' +
         (tags != null ? ", tags=" + tags : "") +
+        (rootProps != null ? ", rootProps=" + rootProps : "") +
         ", jpAttrs=" + jpAttrs +
         '}';
   }

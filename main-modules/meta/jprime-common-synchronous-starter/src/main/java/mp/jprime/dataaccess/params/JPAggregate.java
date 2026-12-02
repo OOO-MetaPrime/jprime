@@ -15,26 +15,21 @@ import java.util.Map;
 /**
  * Запрос агрегации данных
  */
-public class JPAggregate extends JPBaseOperation {
+public class JPAggregate extends JpBaseOperation {
   private final String jpClass;
   private final Collection<Aggregate> aggrs;
   private final Filter where;
   private final Integer timeout;
 
-  /**
-   * Конструктор
-   *
-   * @param jpClass Кодовое имя класса
-   * @param aggrs   Агрегации по классу
-   * @param where   Условие выборки
-   * @param auth    Данные аутентификации
-   * @param timeout Время ожидания запроса
-   * @param source  Источник данных
-   * @param props   Дополнительные свойства
-   */
-  private JPAggregate(String jpClass, Collection<Aggregate> aggrs, Filter where, AuthInfo auth,
-                      Integer timeout, Source source, Map<String, String> props) {
-    super(source, auth, props);
+  private JPAggregate(String jpClass,
+                      Collection<Aggregate> aggrs,
+                      Filter where,
+                      AuthInfo auth,
+                      Integer timeout,
+                      Source source,
+                      Map<String, String> props,
+                      Map<String, String> rootObjectProps) {
+    super(source, auth, props, rootObjectProps);
 
     this.jpClass = jpClass;
     this.aggrs = aggrs == null ? Collections.emptyList() : Collections.unmodifiableCollection(aggrs);
@@ -102,7 +97,7 @@ public class JPAggregate extends JPBaseOperation {
   /**
    * Построитель JPAggregate
    */
-  public static final class Builder extends JPBaseOperation.Builder<Builder> {
+  public static final class Builder extends JpBaseOperation.Builder<Builder> {
     private String jpClass;
     private final Collection<Aggregate> aggrs = new ArrayList<>();
     private Filter where;
@@ -119,7 +114,7 @@ public class JPAggregate extends JPBaseOperation {
      */
     @Override
     public JPAggregate build() {
-      return new JPAggregate(jpClass, aggrs, where, auth, timeout, source, props);
+      return new JPAggregate(jpClass, aggrs, where, auth, timeout, source, props, rootObjectProps);
     }
 
     /**

@@ -3,8 +3,10 @@ package mp.jprime.dataaccess;
 import mp.jprime.dataaccess.beans.JPMutableData;
 import mp.jprime.dataaccess.params.*;
 import mp.jprime.formats.JPStringFormat;
+import mp.jprime.lang.JPStringArray;
 import mp.jprime.meta.JPAttr;
 import mp.jprime.meta.JPClass;
+import mp.jprime.meta.beans.JPType;
 import mp.jprime.parsers.ValueParser;
 import mp.jprime.parsers.stringformat.JpStringFormatParser;
 import mp.jprime.parsers.stringformat.JpStringFormatUtils;
@@ -12,10 +14,7 @@ import mp.jprime.parsers.stringformat.exceptions.JpStringFormatParseException;
 import mp.jprime.security.AuthInfo;
 import mp.jprime.security.services.JPSecurityStorage;
 
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.function.BiFunction;
 
 /**
@@ -106,16 +105,44 @@ public interface JPAttrValidator {
       if (isRemove) {
         data.remove(attrCode);
       } else if (stringFormat != null) {
-        String value = ValueParser.toString(data.get(attrCode));
+        boolean isCheck;
+        Object value = data.get(attrCode);
+        String sValue = ValueParser.toString(value);
+        Object parseValue = null;
+        if (jpAttr.getValueType() == JPType.STRING_ARRAY) {
+          isCheck = true;
+          Collection<String> parseValues = new ArrayList<>();
 
-        JpStringFormatParser.Result result = JpStringFormatUtils.parse(stringFormat, value);
-        if (result.isCheck()) {
-          data.put(attrCode, result.getParseValue());
+          JPStringArray array = ValueParser.parseTo(JPStringArray.class, value);
+          if (array != null) {
+            for (String v : array.toList()) {
+              JpStringFormatParser.Result result = JpStringFormatUtils.parse(stringFormat, v);
+              if (!result.isCheck()) {
+                isCheck = false;
+              } else {
+                parseValues.add(result.getParseValue());
+              }
+            }
+          }
+
+          if (isCheck) {
+            parseValue = JPStringArray.of(parseValues);
+          }
+        } else {
+          JpStringFormatParser.Result result = JpStringFormatUtils.parse(stringFormat, sValue);
+          isCheck = result.isCheck();
+          if (isCheck) {
+            parseValue = result.getParseValue();
+          }
+        }
+
+        if (isCheck) {
+          data.put(attrCode, parseValue);
         } else {
           errorFields = errorFields != null ? errorFields : new HashMap<>();
           errorTitles = errorTitles != null ? errorTitles : new HashMap<>();
 
-          errorFields.put(attrCode, value);
+          errorFields.put(attrCode, sValue);
           errorTitles.put(attrCode, jpAttr.getName());
         }
       }

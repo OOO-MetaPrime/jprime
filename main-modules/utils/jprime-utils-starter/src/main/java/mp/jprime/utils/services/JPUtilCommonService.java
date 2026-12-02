@@ -10,6 +10,7 @@ import mp.jprime.json.services.JPJsonMapper;
 import mp.jprime.log.AppLogger;
 import mp.jprime.meta.JPClass;
 import mp.jprime.meta.services.JPMetaStorage;
+import mp.jprime.reactor.core.publisher.JPFlux;
 import mp.jprime.reactor.core.publisher.JPMono;
 import mp.jprime.security.AuthInfo;
 import mp.jprime.security.services.JPSecurityStorage;
@@ -30,6 +31,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.*;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -137,6 +139,7 @@ public final class JPUtilCommonService implements JPUtilService {
                 utilJpUtilTags,
                 util.getJpPackage(),
                 util.getAuthRoles(),
+                util.getAuthSubjectGroups(),
                 JPUtilCheckOutParams.CODE
             )
         );
@@ -151,6 +154,7 @@ public final class JPUtilCommonService implements JPUtilService {
                 utilJpUtilTags,
                 util.getJpPackage(),
                 util.getAuthRoles(),
+                util.getAuthSubjectGroups(),
                 JPUtilDefValuesOutParams.CODE
             )
         );
@@ -229,13 +233,13 @@ public final class JPUtilCommonService implements JPUtilService {
   @Override
   public Flux<? extends JPUtilMode> getUtils() {
     return JPMono.fromCallable(this::utilsStream)
-        .flatMapMany(Flux::fromStream);
+        .flatMapMany(JPFlux::fromStream);
   }
 
   @Override
   public Flux<? extends JPUtilMode> getUtils(AuthInfo auth) {
     return JPMono.fromCallable(this::utilsStream)
-        .flatMapMany(Flux::fromStream)
+        .flatMapMany(JPFlux::fromStream)
         .filter(x -> checkAccess(x, auth));
   }
 
@@ -270,12 +274,21 @@ public final class JPUtilCommonService implements JPUtilService {
     if (mode == null) {
       return true;
     }
-    String[] methodRoles = mode.getAuthRoles();
-    if (methodRoles != null && methodRoles.length > 0) {
-      if (auth == null || Collections.disjoint(auth.getRoles(), Arrays.asList(methodRoles))) {
+
+    Collection<String> methodRoles = mode.getAuthRoles();
+    if (methodRoles != null && !methodRoles.isEmpty()) {
+      if (auth == null || Collections.disjoint(auth.getRoles(), methodRoles)) {
         return false;
       }
     }
+
+    Collection<Integer> methodSubjectGroups = mode.getAuthSubjectGroups();
+    if (methodSubjectGroups != null && !methodSubjectGroups.isEmpty()) {
+      if (auth == null || Collections.disjoint(auth.getSubjectGroups(), methodSubjectGroups)) {
+        return false;
+      }
+    }
+
     boolean result = true;
     String jpPackage = mode.getJpPackage();
     if (jpPackage != null) {
@@ -287,7 +300,7 @@ public final class JPUtilCommonService implements JPUtilService {
   @Override
   public Mono<ModeInfo> apply(String utilCode, String methodCode, AuthInfo auth) {
     return JPMono.fromCallable(() -> jpUtils.get(utilCode))
-        .switchIfEmpty(Mono.justOrEmpty(jpUniUtils.get(utilCode)))
+        .switchIfEmpty(JPMono.justOrEmpty(jpUniUtils.get(utilCode)))
         .switchIfEmpty(Mono.error(new JPUtilNotFoundException(utilCode)))
         .filter(x -> x.util != null)
         .switchIfEmpty(Mono.error(new JPUtilNotFoundException(utilCode)))
@@ -329,7 +342,8 @@ public final class JPUtilCommonService implements JPUtilService {
                 }
 
                 JPUtilAction jpAction = util.getAction();
-                return jpAction.exec(modeCode, in, swe, auth);
+                return jpAction.exec(modeCode, in, swe, auth)
+                    .doOnError(NullPointerException.class, e -> LOG.error(e.getMessage(), e));
               } catch (JPAppRuntimeException e) {
                 return Mono.error(e);
               } catch (Exception e) {
@@ -402,7 +416,8 @@ public final class JPUtilCommonService implements JPUtilService {
     private final String title;
     private final String qName;
     private final String jpPackage;
-    private final String[] authRoles;
+    private final Collection<String> authRoles;
+    private final Collection<Integer> authSubjectGroups;
     private final String confirmMessage;
     private final boolean uni;
     private final Collection<String> jpClasses;
@@ -422,8 +437,15 @@ public final class JPUtilCommonService implements JPUtilService {
     private final boolean validate;
     private final Properties properties;
 
-    private ModeInfo(JPUtilSettings util, boolean uni, String[] jpClasses, String[] jpClassTags,
-                     String[] jpUtilTags, String jpPackage, String[] authRoles, String resultType) {
+    private ModeInfo(JPUtilSettings util,
+                     boolean uni,
+                     String[] jpClasses,
+                     String[] jpClassTags,
+                     String[] jpUtilTags,
+                     String jpPackage,
+                     String[] authRoles,
+                     int[] authSubjectGroups,
+                     String resultType) {
       Collection<String> jpClassList = new HashSet<>();
       if (jpClasses != null) {
         Collections.addAll(jpClassList, jpClasses);
@@ -455,7 +477,11 @@ public final class JPUtilCommonService implements JPUtilService {
       this.actionLogIgnoreParams = Collections.emptyList();
       this.outCustomParams = Collections.emptyList();
       this.jpPackage = StringUtils.hasText(jpPackage) ? jpPackage : null;
-      this.authRoles = authRoles;
+      this.authRoles = authRoles == null ? Collections.emptyList() : Arrays.stream(authRoles)
+          .collect(Collectors.toSet());
+      this.authSubjectGroups = authSubjectGroups == null ? Collections.emptyList() : Arrays.stream(authSubjectGroups)
+          .boxed()
+          .collect(Collectors.toSet());
       this.paramInClass = DefaultInParams.class;
       this.actionLog = true;
       this.infoMessage = null;
@@ -507,7 +533,14 @@ public final class JPUtilCommonService implements JPUtilService {
 
       String jpPackage = mode.getJpPackage();
       this.jpPackage = StringUtils.hasText(jpPackage) ? jpPackage : null;
-      this.authRoles = mode.getAuthRoles();
+
+      String[] authRoles = mode.getAuthRoles();
+      int[] authSubjectGroups = mode.getAuthSubjectGroups();
+      this.authRoles = authRoles == null ? Collections.emptyList() : Arrays.stream(authRoles)
+          .collect(Collectors.toSet());
+      this.authSubjectGroups = authSubjectGroups == null ? Collections.emptyList() : Arrays.stream(authSubjectGroups)
+          .boxed()
+          .collect(Collectors.toSet());
 
       String infoMessage = mode.getInfoMessage();
       this.infoMessage = StringUtils.hasText(infoMessage) ? infoMessage : null;
@@ -618,8 +651,12 @@ public final class JPUtilCommonService implements JPUtilService {
       return jpPackage;
     }
 
-    private String[] getAuthRoles() {
+    private Collection<String> getAuthRoles() {
       return authRoles;
+    }
+
+    private Collection<Integer> getAuthSubjectGroups() {
+      return authSubjectGroups;
     }
 
     @Override

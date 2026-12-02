@@ -5,7 +5,7 @@ import mp.jprime.meta.beans.JPType;
 import java.util.*;
 
 /**
- * метаописание класса
+ * Метаописание класса
  */
 public interface JPClass {
 
@@ -66,9 +66,9 @@ public interface JPClass {
   String getJpPackage();
 
   /**
-   * Признак класса только для внутренного доступа
+   * Признак класса только для внутреннего доступа
    *
-   * @return Признак класса только для внутренного доступа
+   * @return Признак класса только для внутреннего доступа
    */
   boolean isInner();
 
@@ -98,6 +98,22 @@ public interface JPClass {
    * @return атрибут логируется
    */
   boolean isActionLogAttr(String attrCode);
+
+  /**
+   * Список настроек свойств корневого объекта
+   *
+   * @return Настройки корневого объекта
+   */
+  Map<String, String> getRootProps();
+
+  /**
+   * Возвращает настройку корневого объекта по ключу
+   *
+   * @param key ключ настройки
+   *
+   * @return Настройка корневого объекта
+   */
+  String getRootProp(String key);
 
   /**
    * Список атрибутов

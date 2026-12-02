@@ -4,6 +4,7 @@ import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.apache.kafka.common.serialization.StringSerializer;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
@@ -22,8 +23,9 @@ public class KafkaSystemEventServiceConfiguration {
   private String bootstrapAddress;
 
   @Bean(name = "kafkaSystemEventsContainerFactory")
-  public ConcurrentKafkaListenerContainerFactory<String, String> getKafkaSystemEventsContainerFactory() {
-    ConsumerFactory<String, String> cf = getKafkaSystemEventsConsumerFactory();
+  public ConcurrentKafkaListenerContainerFactory<String, String> getKafkaSystemEventsContainerFactory(
+      @Qualifier(value = "kafkaSystemEventsContainerConsumerFactory") ConsumerFactory<String, String> cf
+  ) {
     if (cf == null) {
       return null;
     }
@@ -33,12 +35,14 @@ public class KafkaSystemEventServiceConfiguration {
   }
 
   @Bean(name = "kafkaSystemEventsTemplate")
-  public KafkaTemplate<String, String> getKafkaTemplate() {
-    ProducerFactory<String, String> pf = getKafkaSystemEventsProducerFactory();
+  public KafkaTemplate<String, String> getKafkaTemplate(
+      @Qualifier(value = "kafkaSystemEventsProducerFactory") ProducerFactory<String, String> pf
+  ) {
     return pf == null ? null : new KafkaTemplate<>(pf);
   }
 
-  private ConsumerFactory<String, String> getKafkaSystemEventsConsumerFactory() {
+  @Bean(name = "kafkaSystemEventsContainerConsumerFactory")
+  public ConsumerFactory<String, String> getConsumerFactory() {
     if (bootstrapAddress == null || bootstrapAddress.isEmpty()) {
       return null;
     }
@@ -51,7 +55,8 @@ public class KafkaSystemEventServiceConfiguration {
     return new DefaultKafkaConsumerFactory<>(props);
   }
 
-  private ProducerFactory<String, String> getKafkaSystemEventsProducerFactory() {
+  @Bean(name = "kafkaSystemEventsProducerFactory")
+  public ProducerFactory<String, String> getProducerFactory() {
     if (bootstrapAddress == null || bootstrapAddress.isEmpty()) {
       return null;
     }

@@ -4,6 +4,7 @@ import com.opencsv.CSVWriter;
 import com.opencsv.ICSVWriter;
 import mp.jprime.exceptions.JPRuntimeException;
 import mp.jprime.imex.csvwriter.JPCsvWriter;
+import mp.jprime.security.AuthInfo;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.io.IOUtils;
 import org.springframework.util.Assert;
@@ -55,12 +56,12 @@ public abstract class JPCsvBaseWriter<T> implements JPCsvWriter<T> {
   }
 
   @Override
-  public void write(Collection<T> values) {
+  public void write(Collection<T> values, AuthInfo auth) {
     if (CollectionUtils.isEmpty(values)) {
       return;
     }
 
-    Collection<String[]> batch = toBatch(values);
+    Collection<String[]> batch = toBatch(values, auth);
 
     if (CollectionUtils.isEmpty(batch)) {
       return;
@@ -87,9 +88,10 @@ public abstract class JPCsvBaseWriter<T> implements JPCsvWriter<T> {
    * Преобразование коллекции входящих значений в коллекцию строк
    *
    * @param values Входящие значения
+   * @param auth   AuthInfo
    * @return Коллекция строк
    */
-  protected abstract Collection<String[]> toBatch(Collection<T> values);
+  protected abstract Collection<String[]> toBatch(Collection<T> values, AuthInfo auth);
 
   /**
    * Очистка буфера и закрытие потока записи

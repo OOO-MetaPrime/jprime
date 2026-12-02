@@ -27,7 +27,7 @@ public final class JpDocTypeFormatCommonParser implements JpDocTypeFormatParser 
     if (series == null) {
       checkSeries = true;
     } else {
-      String s = series.trim();
+      String s = series.strip();
       boolean split = series.contains("-");
       int length = series.length();
 
@@ -36,8 +36,8 @@ public final class JpDocTypeFormatCommonParser implements JpDocTypeFormatParser 
       if (split || length > 2) {
         if (split) {
           String[] tokens = series.split("-");
-          s1 = tokens[0].trim();
-          s2 = tokens[1].trim();
+          s1 = tokens[0].strip();
+          s2 = tokens[1].strip();
         } else {
           s1 = s.substring(0, length - 2);
           s2= s.substring(length - 2, length);

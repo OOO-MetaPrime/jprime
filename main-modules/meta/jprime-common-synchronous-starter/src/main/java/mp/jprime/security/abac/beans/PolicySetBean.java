@@ -111,7 +111,7 @@ public class PolicySetBean implements PolicySet {
       this.name = name;
     }
 
-    public PolicySetBean build() {
+    public PolicySet build() {
       return new PolicySetBean(code, name, qName, target, policies, immutable);
     }
 

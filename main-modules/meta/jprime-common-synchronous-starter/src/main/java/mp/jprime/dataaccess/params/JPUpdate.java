@@ -19,26 +19,19 @@ public class JPUpdate extends JPSave {
   private final Filter where;
   private final boolean autoChangeDate;
 
-  /**
-   * Конструктор
-   *
-   * @param jpId         Идентификатор объекта
-   * @param data         Значение атрибута при обновлении
-   * @param systemAttrs  Атрибуты, значения которых, указаны от имени системы
-   * @param linkedCreate параметры для создания ссылочного объекта
-   * @param linkedUpdate параметры для обновления ссылочного объекта
-   * @param linkedDelete параметры для удаления ссылочного объекта
-   * @param auth         Данные аутентификации
-   * @param source       Источник данных
-   */
-  private JPUpdate(JPId jpId, Map<String, Object> data,
+  private JPUpdate(JPId jpId,
+                   Map<String, Object> data,
                    Collection<String> systemAttrs,
                    Map<String, Collection<JPCreate>> linkedCreate,
                    Map<String, Collection<JPUpdate>> linkedUpdate,
                    Map<String, Collection<JPDelete>> linkedDelete,
-                   Filter where, AuthInfo auth, Source source, boolean autoChangeDate,
-                   Map<String, String> props) {
-    super(data, systemAttrs, source, auth, props);
+                   Filter where,
+                   AuthInfo auth,
+                   Source source,
+                   boolean autoChangeDate,
+                   Map<String, String> props,
+                   Map<String, String> rootObjectProps) {
+    super(data, systemAttrs, source, auth, props, rootObjectProps);
     this.jpId = jpId;
     this.linkedCreate = linkedCreate == null ? Collections.emptyMap() : Collections.unmodifiableMap(linkedCreate);
     this.linkedUpdate = linkedUpdate == null ? Collections.emptyMap() : Collections.unmodifiableMap(linkedUpdate);
@@ -155,8 +148,10 @@ public class JPUpdate extends JPSave {
      */
     @Override
     public JPUpdate build() {
-      return new JPUpdate(jpId, data, systemAttrs, linkedCreate, linkedUpdate, linkedDelete, where,
-          auth, source, autoChangeDate, props);
+      return new JPUpdate(
+          jpId, data, systemAttrs, linkedCreate, linkedUpdate, linkedDelete, where,
+          auth, source, autoChangeDate, props, rootObjectProps
+      );
     }
 
     /**

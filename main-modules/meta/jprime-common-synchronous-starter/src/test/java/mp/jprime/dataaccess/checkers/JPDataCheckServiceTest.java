@@ -4,6 +4,7 @@ import mp.jprime.dataaccess.JPSubQueryService;
 import mp.jprime.dataaccess.beans.JPMutableData;
 import mp.jprime.dataaccess.params.query.Filter;
 import mp.jprime.json.services.JPJsonMapper;
+import mp.jprime.lang.JPIntegerRange;
 import mp.jprime.security.services.JPResourceAccessService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -251,6 +252,48 @@ class JPDataCheckServiceTest {
         Filter.or(
             Filter.attr("attr1").gte(1),
             Filter.attr("attr2").gte(1)
+        ),
+        JPMutableData.of(data)
+    );
+    assertEquals(Boolean.TRUE, out);
+  }
+
+  @Test
+  void testEQRange() {
+    Map<String, Object> data = new HashMap<>() {{
+      put("attr1", JPIntegerRange.closed(1,2));
+    }};
+    Object out = jpDataCheckService.check(
+        Filter.or(
+            Filter.attr("attr1").eqRange(JPIntegerRange.closed(1,2))
+        ),
+        JPMutableData.of(data)
+    );
+    assertEquals(Boolean.TRUE, out);
+  }
+
+  @Test
+  void testNEQRange() {
+    Map<String, Object> data = new HashMap<>() {{
+      put("attr1", JPIntegerRange.closed(1,2));
+    }};
+    Object out = jpDataCheckService.check(
+        Filter.or(
+            Filter.attr("attr1").neqRange(JPIntegerRange.closed(3,4))
+        ),
+        JPMutableData.of(data)
+    );
+    assertEquals(Boolean.TRUE, out);
+  }
+
+  @Test
+  void testOverlapsRange() {
+    Map<String, Object> data = new HashMap<>() {{
+      put("attr1", JPIntegerRange.closed(1,3));
+    }};
+    Object out = jpDataCheckService.check(
+        Filter.or(
+            Filter.attr("attr1").overlapsRange(JPIntegerRange.closed(2,4))
         ),
         JPMutableData.of(data)
     );

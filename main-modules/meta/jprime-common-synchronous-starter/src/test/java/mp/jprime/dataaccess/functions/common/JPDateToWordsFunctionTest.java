@@ -19,47 +19,47 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @ExtendWith(SpringExtension.class)
 @ContextConfiguration(classes = {
-    JPDateToWordsFunction.class, ParserCommonService.class
+    JpDateToWordsFunction.class, ParserCommonService.class
 })
-public class JPDateToWordsFunctionTest {
+public class JpDateToWordsFunctionTest {
 
   @Autowired
-  private JPDateToWordsFunction func;
+  private JpDateToWordsFunction func;
 
   @Test
   void test() {
     Map<JPDataFunctionParams, JPDataFunctionResult<String>> result = func.eval(List.of(
-        JPDataFunctionParamsBean.of("test", 1, "test", JPDateToWordsFunction.Template.FORMAT_1,
+        JPDataFunctionParamsBean.of("test", 1, "test", JpDateToWordsFunction.Template.FORMAT_1,
             List.of(LocalDate.of(2000, 1, 1)))), null);
     assertEquals(1, result.size());
     Assertions.assertEquals("01 января 2000 г.", result.values().iterator().next().getResult());
 
     result = func.eval(List.of(
-        JPDataFunctionParamsBean.of("test", 1, "test", JPDateToWordsFunction.Template.FORMAT_2,
+        JPDataFunctionParamsBean.of("test", 1, "test", JpDateToWordsFunction.Template.FORMAT_2,
             List.of(LocalDate.of(2000, 1, 1)))), null);
     assertEquals(1, result.size());
     Assertions.assertEquals("01 января 2000 года", result.values().iterator().next().getResult());
 
     result = func.eval(List.of(
-        JPDataFunctionParamsBean.of("test", 1, "test", JPDateToWordsFunction.Template.FORMAT_3,
+        JPDataFunctionParamsBean.of("test", 1, "test", JpDateToWordsFunction.Template.FORMAT_3,
             List.of(LocalDate.of(2000, 1, 1)))), null);
     assertEquals(1, result.size());
     Assertions.assertEquals("1 января 2000 г.", result.values().iterator().next().getResult());
 
     result = func.eval(List.of(
-        JPDataFunctionParamsBean.of("test", 1, "test", JPDateToWordsFunction.Template.FORMAT_4,
+        JPDataFunctionParamsBean.of("test", 1, "test", JpDateToWordsFunction.Template.FORMAT_4,
             List.of(LocalDate.of(2000, 1, 1)))), null);
     assertEquals(1, result.size());
     Assertions.assertEquals("1 января 2000 года", result.values().iterator().next().getResult());
 
     result = func.eval(List.of(
-        JPDataFunctionParamsBean.of("test", 1, "test", JPDateToWordsFunction.Template.WORDS_1,
+        JPDataFunctionParamsBean.of("test", 1, "test", JpDateToWordsFunction.Template.WORDS_1,
             List.of(LocalDate.of(2000, 1, 1)))), null);
     assertEquals(1, result.size());
     Assertions.assertEquals("первое января двухтысячного года", result.values().iterator().next().getResult());
 
     result = func.eval(List.of(
-        JPDataFunctionParamsBean.of("test", 1, "test", JPDateToWordsFunction.Template.WORDS_1,
+        JPDataFunctionParamsBean.of("test", 1, "test", JpDateToWordsFunction.Template.WORDS_1,
             List.of(LocalDate.of(2001, 1, 1)))), null);
     assertEquals(1, result.size());
     Assertions.assertEquals("первое января две тысячи первого года", result.values().iterator().next().getResult());

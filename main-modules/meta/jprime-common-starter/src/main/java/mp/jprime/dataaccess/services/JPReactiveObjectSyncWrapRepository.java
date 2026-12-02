@@ -6,6 +6,7 @@ import mp.jprime.dataaccess.beans.JPData;
 import mp.jprime.dataaccess.beans.JPId;
 import mp.jprime.dataaccess.beans.JPObject;
 import mp.jprime.dataaccess.params.*;
+import mp.jprime.reactor.core.publisher.JPFlux;
 import mp.jprime.reactor.core.publisher.JPMono;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -32,7 +33,7 @@ public final class JPReactiveObjectSyncWrapRepository implements JPReactiveObjec
   @Override
   public Flux<JPObject> getAsyncList(JPSelect query) {
     return JPMono.fromCallable(() -> repo.getList(query))
-        .flatMapMany(Flux::fromIterable);
+        .flatMapMany(JPFlux::fromIterable);
   }
 
   @Override

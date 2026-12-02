@@ -185,7 +185,7 @@ public final class JpScheduleEditorCronBean extends JpScheduleCronBean implement
     return (toExpression(secondConfig) + " " + toExpression(minuteConfig) + " " +
         toExpression(hourConfig) + " " + toExpression(dayConfig) + " " +
         toExpression(monthConfig) + " " + toExpression(dayOfWeekConfig)
-    ).trim();
+    ).strip();
   }
 
   private static boolean isConfigInvalid(Config config) {

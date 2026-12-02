@@ -32,7 +32,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class JPUniqueValuesCommonService implements JPUniqueValuesService {
   private static final Logger LOG = LoggerFactory.getLogger(JPUniqueValuesCommonService.class);
 
-  private static final Map<Class, JPUniqueValuesRepository> REPO_MAP = new ConcurrentHashMap<>();
+  private static final Map<Class<?>, JPUniqueValuesRepository> REPO_MAP = new ConcurrentHashMap<>();
   private Map<String, JPUniqueValuesHandler> jpHandlers = new HashMap<>();
 
   private final JPMetaStorageService storageService;
@@ -79,7 +79,7 @@ public final class JPUniqueValuesCommonService implements JPUniqueValuesService 
             if (anno == null) {
               continue;
             }
-            for (Class javaClass : anno.classes()) {
+            for (Class<?> javaClass : anno.classes()) {
               if (javaClass == null) {
                 continue;
               }
@@ -99,7 +99,7 @@ public final class JPUniqueValuesCommonService implements JPUniqueValuesService 
       if (!(storage instanceof JPObjectStorage)) {
         throw new JPClassMapNotFoundException(classCode);
       }
-      Class storageClass = storage.getClass();
+      Class<?> storageClass = storage.getClass();
       JPUniqueValuesRepository rep = null;
       while (rep == null && storageClass != null) {
         rep = REPO_MAP.get(storageClass);

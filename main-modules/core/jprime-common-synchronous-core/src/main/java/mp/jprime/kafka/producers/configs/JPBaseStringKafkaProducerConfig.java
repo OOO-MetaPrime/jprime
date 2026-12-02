@@ -1,8 +1,8 @@
 package mp.jprime.kafka.producers.configs;
 
-import org.apache.commons.lang3.StringUtils;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.common.serialization.StringSerializer;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -29,15 +29,14 @@ public class JPBaseStringKafkaProducerConfig {
   private String compressionType;
 
   @Bean(name = JP_BASE_STRING_KAFKA_PRODUCER_CONFIG)
-  public KafkaOperations<String, String> getKafkaTemplate() {
-    ProducerFactory<String, String> kafkaProducerFactory = getKafkaProducerFactory();
-    return kafkaProducerFactory == null ? null : new KafkaTemplate<>(kafkaProducerFactory);
+  public KafkaOperations<String, String> getKafkaTemplate(
+      @Qualifier(value = "jpBaseStringKafkaProducerConfigProducerFactory") ProducerFactory<String, String> pf
+  ) {
+    return pf == null ? null : new KafkaTemplate<>(pf);
   }
 
-  private ProducerFactory<String, String> getKafkaProducerFactory() {
-    if (StringUtils.isBlank(bootstrapAddress)) {
-      return null;
-    }
+  @Bean(name = "jpBaseStringKafkaProducerConfigProducerFactory")
+  public ProducerFactory<String, String> getProducerFactory() {
     Map<String, Object> props = new HashMap<>();
     props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapAddress);
     props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);

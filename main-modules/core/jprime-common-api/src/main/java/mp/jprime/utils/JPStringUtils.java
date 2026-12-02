@@ -1,22 +1,30 @@
 package mp.jprime.utils;
 
 import jakarta.annotation.Nonnull;
+import mp.jprime.exceptions.JPRuntimeException;
 import mp.jprime.parsers.ValueParser;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.function.TriFunction;
 
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.temporal.WeekFields;
 import java.util.*;
 import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 /**
  * Набор функций обработки строк
  */
-public abstract class JPStringUtils {
-  private static final Pattern ATTR_VALUE_PATTERN = Pattern.compile("\\{ATTR_VALUE\\.([^}]+)\\}");
+public final class JPStringUtils {
+  private JPStringUtils() {
+
+  }
+
+  private static final Pattern ARRAY_ATTR_VALUE_PATTERN = Pattern.compile("\\[\"\\$\\{ATTR_VALUE\\.([^}]+)\\}\"\\]");
+  private static final Pattern PLAIN_ATTR_VALUE_PATTERN = Pattern.compile("\\$\\{ATTR_VALUE\\.([^}]+)\\}");
   private static final Pattern PARAMS_PATTERN = Pattern.compile("\\{PARAMS\\.([^}]+)\\}");
   private static final Pattern CODE_REGEXP_PATTERN = Pattern.compile("^[a-zA-Z0-9\\.\\-\\_]+$");
   private static final Pattern DIGIT_PATTERN = Pattern.compile("^\\d+$");
@@ -26,7 +34,25 @@ public abstract class JPStringUtils {
   private static final int MAX_LENGTH_CARD_NUMBER_COMMON = 19;
 
   private static final Collection<String> FIO_IGNORE_LIST = Set.of(
-      "-", "не указано", "нет", "отсутствует"
+      "-",
+      "–",
+      "не указано",
+      "нет",
+      "отсутствует"
+  );
+
+  private static final Collection<String> FIO_IMMUTABLE_TOKENS = Set.of(
+      "оглы",
+      "угли",
+      "уулу",
+      "нур",
+      "ван",
+      "дер",
+      "ден",
+      "ди",
+      "дель",
+      "делла",
+      "де"
   );
 
   private static final Map<Character, String> TRANSLIT_MAP;
@@ -224,25 +250,50 @@ public abstract class JPStringUtils {
   }
 
   /**
-   * Заменяет в строке с фильтром значения параметров вида {ATTR_VALUE.attr1}
+   * Заменяет в строке с фильтром значения параметров вида ${ATTR_VALUE.attr1} или коллекции ["${ATTR_VALUE.codes}"]
    *
    * @param sFilter   Строка фильтра
    * @param valueFunc Функция для параметров
    * @return Строка с добавленными значениями
    */
   public static String replaceAttrValues(String sFilter, Function<String, Object> valueFunc) {
+    String s = replaceAttrValues(
+        sFilter,
+        ARRAY_ATTR_VALUE_PATTERN,
+        (sf, code, sValue) -> sf.replace("[\"${ATTR_VALUE." + code + "}\"]", sValue != null ? "[" + sValue + "]" : "[]"),
+        valueFunc
+    );
+    s = replaceAttrValues(
+        s,
+        PLAIN_ATTR_VALUE_PATTERN,
+        (sf, code, sValue) -> {
+          if (sValue != null) {
+            return sf.replace("${ATTR_VALUE." + code + "}", sValue);
+          } else {
+            return sf.replace("\"${ATTR_VALUE." + code + "}\"", "null")
+                .replace("${ATTR_VALUE." + code + "}", "");
+          }
+        },
+        valueFunc
+    );
+    return s;
+  }
+
+  private static String replaceAttrValues(String sFilter, Pattern pattern,
+                                          TriFunction<String, String, String, String> replaceFunc,
+                                          Function<String, Object> valueFunc) {
     if (sFilter == null || sFilter.isEmpty()) {
       return sFilter;
     }
 
-    Matcher matcher = ATTR_VALUE_PATTERN.matcher(sFilter);
+    Matcher matcher = pattern.matcher(sFilter);
     Collection<String> codes = new HashSet<>();
     while (matcher.find()) {
       codes.add(matcher.group(1));
     }
     for (String code : codes) {
       String sValue = ValueParser.parseTo(String.class, valueFunc.apply(code));
-      sFilter = sFilter.replace("{ATTR_VALUE." + code + "}", sValue != null ? sValue : "");
+      sFilter = replaceFunc.apply(sFilter, code, sValue);
     }
     return sFilter;
   }
@@ -359,6 +410,18 @@ public abstract class JPStringUtils {
   }
 
   /**
+   * Очистить фамилию, имя или отчество, убрав все разделители
+   *
+   * @param value строка
+   * @return Данные фамилии/имени/отчества
+   */
+  public static String clearFio(String value) {
+    return value != null ? value.toLowerCase()
+        .replaceAll("[\\s,\\-–']", "")
+        .replace("ё", "е") : null;
+  }
+
+  /**
    * Очистить фамилию, имя или отчество
    *
    * @param value строка
@@ -368,14 +431,115 @@ public abstract class JPStringUtils {
     if (value == null) {
       return null;
     }
-    value = value.trim();
-    if (value.isEmpty() || FIO_IGNORE_LIST.contains(value)) {
+    value = value.strip();
+    if (value.isEmpty() || FIO_IGNORE_LIST.contains(value.toLowerCase())) {
       return null;
     }
-    return Arrays.stream(value.split("\\s+"))
-        .map(String::trim)
-        .map(x -> Character.toUpperCase(x.charAt(0)) + x.substring(1).toLowerCase())
-        .collect(Collectors.joining(" "));
+
+    String[] tokens = value.split("\\s+");
+    if (tokens.length > 1) {
+      for (int i = 0; i < tokens.length; i++) {
+        tokens[i] = tryToUpperBySymbols(tokens[i].strip());
+      }
+      return String.join(" ", tokens);
+    } else {
+      String lowerCase = value.toLowerCase();
+      if (FIO_IMMUTABLE_TOKENS.contains(lowerCase)) {
+        return lowerCase;
+      }
+      return tryToUpperBySymbols(toUpperFirst(value));
+    }
+  }
+
+  /**
+   * Проверяет ФИО на соответствия ФИО
+   *
+   * @param fio1 ФИО-1
+   * @param fio2 ФИО-2
+   * @return Да/Нет
+   */
+  public static boolean isFioSimilar(String fio1, String fio2) {
+    Collection<String> olds = JPStringUtils.getFioCombinations(
+        JPStringUtils.clearFio(fio1)
+    );
+    return olds.contains(JPStringUtils.clearFio(fio2));
+  }
+
+  /**
+   * Возвращает все варианты написания ФИО
+   *
+   * @param fio ФИО
+   * @return Список вариантов написания
+   */
+  public static Collection<String> getFioCombinations(String fio) {
+    Collection<String> result = new ArrayList<>();
+    generateFioCombinations(fio.toCharArray(), 0, result);
+    return result;
+  }
+
+  private static void generateFioCombinations(char[] chars, int index, Collection<String> result) {
+    // Базовый случай: если дошли до конца строки, сохраняем комбинацию
+    if (index == chars.length) {
+      result.add(new String(chars));
+      return;
+    }
+    char curChar = chars[index];
+    // Проверяем, является ли текущий символ буквой 'е' или 'Е'
+    if (curChar == 'е' || curChar == 'Е' || curChar == 'ё' || curChar == 'Ё') {
+      // Вариант 1: Оставляем текущую букву 'е'/'Е' и идем дальше
+      generateFioCombinations(chars, index + 1, result);
+
+      // Вариант 2: Заменяем на 'ё'/'Ё' и идем дальше
+      char newChar = curChar;
+      if (curChar == 'е') {
+        newChar = 'ё';
+      } else if (curChar == 'Е') {
+        newChar = 'Ё';
+      } else if (curChar == 'ё') {
+        newChar = 'е';
+      } else if (curChar == 'Ё') {
+        newChar = 'Е';
+      }
+
+      chars[index] = newChar;
+      generateFioCombinations(chars, index + 1, result);
+
+      // Возвращаем исходный символ на место (бэктрекинг)
+      chars[index] = curChar;
+    } else {
+      // Если символ не 'е'/'Е', просто переходим к следующему
+      generateFioCombinations(chars, index + 1, result);
+    }
+  }
+
+  private static String tryToUpperBySymbols(String value) {
+    value = tryToUpper(value, "'", "'", true);
+    value = tryToUpper(value, "–", "-", false); // Длинное тире
+    return tryToUpper(value, "-", "-", false); // Короткое тире
+  }
+
+  private static String tryToUpper(String value,
+                                   String regex,
+                                   String joining,
+                                   boolean useFirstLower) {
+    String[] tokens = value.split(regex);
+    if (tokens.length > 1) {
+      for (int i = 0; i < tokens.length; i++) {
+        String lowerCase = tokens[i].strip().toLowerCase();
+        if (i == 0 && useFirstLower) {
+          tokens[i] = lowerCase;
+        } else {
+          tokens[i] = toUpperFirst(lowerCase);
+        }
+      }
+      return String.join(joining, tokens);
+    } else {
+      return value;
+    }
+  }
+
+  private static String toUpperFirst(String value) {
+    return Character.toUpperCase(value.charAt(0)) + value.substring(1).toLowerCase();
   }
 
   /**
@@ -389,5 +553,51 @@ public abstract class JPStringUtils {
       return null;
     }
     return NOT_DIGIT_PATTERN.matcher(value).replaceAll("");
+  }
+
+  /**
+   * Получение массива байт из Data Url
+   * <a href="https://developer.mozilla.org/ru/docs/Web/URI/Reference/Schemes/data">...</a>
+   *
+   * @param dataUrl Data Url
+   * @return Массив байт
+   */
+  public static DataUrl decodeDataUrlToBytes(String dataUrl) {
+    String dataKey = "data:";
+    String filenameKey = "filename=";
+    if (dataUrl == null || !dataUrl.startsWith(dataKey)) {
+      throw new JPRuntimeException("dataUrl.badFormat", "Некорректный формат Data URL");
+    }
+
+    int commaIndex = dataUrl.indexOf(',');
+    if (commaIndex == -1) {
+      throw new JPRuntimeException("dataUrl.commaNotExists", "В Data URL отсутствует разделитель ',");
+    }
+
+    String fileName = null;
+    int endIndex = dataUrl.lastIndexOf(';');
+    if (endIndex > 0) {
+      for (String part : dataUrl.substring(0, endIndex).split(";")) {
+        if (part.startsWith(filenameKey)) {
+          fileName = part.substring(filenameKey.length());
+        }
+      }
+    }
+
+    String metadata = dataUrl.substring(dataKey.length(), commaIndex);
+    String rawData = dataUrl.substring(commaIndex + 1);
+
+    byte[] bytes;
+    if (metadata.endsWith(";base64")) {
+      bytes = Base64.getDecoder().decode(rawData);
+    } else {
+      String decodedText = URLDecoder.decode(rawData, StandardCharsets.UTF_8);
+      bytes = decodedText.getBytes(StandardCharsets.UTF_8);
+    }
+    return new DataUrl(fileName, bytes);
+  }
+
+  public record DataUrl(String fileName, byte[] bytes) {
+
   }
 }

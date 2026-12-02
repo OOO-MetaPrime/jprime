@@ -13,5 +13,5 @@ public interface JPSubQueryService {
    * @param auth     AuthInfo
    * @return Список значений
    */
-  Collection<Comparable> getValues(JPSubQuery subQuery, AuthInfo auth);
+  Collection<Comparable<?>> getValues(JPSubQuery subQuery, AuthInfo auth);
 }

@@ -1,7 +1,11 @@
 package mp.jprime.utils;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 /**
  * Утилитный класс для работы с коллекциями.
@@ -79,5 +83,26 @@ public final class JPCollectionUtils {
    */
   public static <T> T first(Collection<T> collection) {
     return collection != null && !collection.isEmpty() ? collection.iterator().next() : null;
+  }
+
+  /**
+   * Разбивает коллекция на набор коллекций указанной длины
+   *
+   * @param source    коллекция
+   * @param batchSize максимальный размер части
+   * @param <T>       тип элементов коллекции
+   * @return набор коллекций указанной длины
+   */
+  public static <T> Collection<Collection<T>> partition(Collection<T> source, int batchSize) {
+    if (batchSize <= 0) {
+      throw new IllegalArgumentException("batchSize must be positive");
+    }
+    List<T> list = source instanceof List<T> l ? l : new ArrayList<>(source);
+
+    return IntStream.iterate(0, i -> i < list.size(), i -> i + batchSize)
+        .mapToObj(i -> new ArrayList<>(
+            list.subList(i, Math.min(i + batchSize, list.size()))
+        ))
+        .collect(Collectors.toList());
   }
 }

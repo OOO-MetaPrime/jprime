@@ -19,6 +19,7 @@ public final class JPUtilModeSettingsBean implements JPUtilModeSettings {
   private final Class<?> paramInClass;
   private final String jpPackage;
   private final String[] authRoles;
+  private final int[] authSubjectGroups;
   private final boolean actionLog;
   private final JPAppendType type;
   private final Collection<JPClassAttr> jpAttrs;
@@ -32,15 +33,23 @@ public final class JPUtilModeSettingsBean implements JPUtilModeSettings {
   private final Collection<JPParam> outCustomParams;
   private final boolean useValidate;
 
-  private JPUtilModeSettingsBean(String code, String title, String qName,
+  private JPUtilModeSettingsBean(String code,
+                                 String title,
+                                 String qName,
                                  Class<?> paramInClass,
-                                 String jpPackage, String[] authRoles,
-                                 boolean actionLog, JPAppendType type, Collection<JPClassAttr> jpAttrs,
-                                 String confirm, String infoMessage,
+                                 String jpPackage,
+                                 String[] authRoles,
+                                 int[] authSubjectGroups,
+                                 boolean actionLog,
+                                 JPAppendType type,
+                                 Collection<JPClassAttr> jpAttrs,
+                                 String confirm,
+                                 String infoMessage,
                                  Collection<JPParam> inParams,
                                  boolean useDynamicParams,
                                  boolean useInParamsDefValues,
-                                 JPUtilProperties properties, String resultType,
+                                 JPUtilProperties properties,
+                                 String resultType,
                                  Collection<JPParam> outCustomParams,
                                  boolean useValidate) {
     this.code = code;
@@ -49,6 +58,7 @@ public final class JPUtilModeSettingsBean implements JPUtilModeSettings {
     this.paramInClass = paramInClass;
     this.jpPackage = jpPackage;
     this.authRoles = authRoles;
+    this.authSubjectGroups = authSubjectGroups;
     this.actionLog = actionLog;
     this.type = type;
     this.jpAttrs = jpAttrs != null ? Collections.unmodifiableCollection(jpAttrs) : Collections.emptyList();
@@ -63,20 +73,29 @@ public final class JPUtilModeSettingsBean implements JPUtilModeSettings {
     this.useValidate = useValidate;
   }
 
-  public static JPUtilModeSettings of(String code, String title, String qName,
+  public static JPUtilModeSettings of(String code,
+                                      String title,
+                                      String qName,
                                       Class<?> paramInClass,
-                                      String jpPackage, String[] authRoles,
-                                      boolean actionLog, JPAppendType type, Collection<JPClassAttr> jpAttrs,
+                                      String jpPackage,
+                                      String[] authRoles,
+                                      int[] authSubjectGroups,
+                                      boolean actionLog,
+                                      JPAppendType type,
+                                      Collection<JPClassAttr> jpAttrs,
                                       String confirm, String infoMessage,
                                       Collection<JPParam> inParams,
                                       boolean useDynamicParams,
                                       boolean useInParamsDefValues,
-                                      JPUtilProperties properties, String resultType,
+                                      JPUtilProperties properties,
+                                      String resultType,
                                       Collection<JPParam> outCustomParams,
                                       boolean useValidate) {
-    return new JPUtilModeSettingsBean(code, title, qName, paramInClass,
-        jpPackage, authRoles, actionLog, type, jpAttrs, confirm, infoMessage,
-        inParams, useDynamicParams, useInParamsDefValues, properties, resultType, outCustomParams, useValidate);
+    return new JPUtilModeSettingsBean(
+        code, title, qName, paramInClass, jpPackage, authRoles, authSubjectGroups,
+        actionLog, type, jpAttrs, confirm, infoMessage,
+        inParams, useDynamicParams, useInParamsDefValues, properties, resultType, outCustomParams, useValidate
+    );
   }
 
 
@@ -108,6 +127,11 @@ public final class JPUtilModeSettingsBean implements JPUtilModeSettings {
   @Override
   public String[] getAuthRoles() {
     return authRoles;
+  }
+
+  @Override
+  public int[] getAuthSubjectGroups() {
+    return authSubjectGroups;
   }
 
   @Override

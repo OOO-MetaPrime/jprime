@@ -19,6 +19,13 @@ public interface JPFileStorage extends JPStorage {
   FileInfo getInfo(String path, String fileName);
 
   /**
+   * Создать путь хранения файла
+   * @param path Путь
+   * @return признак успешности
+   */
+  void makePath(String path);
+
+  /**
    * Запись файла
    *
    * @param fileName Имя файла

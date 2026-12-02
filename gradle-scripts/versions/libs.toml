@@ -6,13 +6,13 @@ bucket4jVersion = "8.18.0"
 # fasterxml-uuid
 fasterxmlUuidVersion = "5.2.0"
 # guava
-guavaVersion = "33.6.0-jre"
+guavaVersion = "33.7.2-jre"
 # jackson
-jacksonAnnotationsVersion = "2.22"
-jacksonDataformatXmlVersion = "3.1.4"
-jacksonDataformatYamlVersion = "3.1.4"
+jacksonAnnotationsVersion = "2.23"
+jacksonDataformatXmlVersion = "3.3.0"
+jacksonDataformatYamlVersion = "3.3.0"
 # javadbf
-javadbfVersion = "1.14.1"
+javadbfVersion = "1.14.2"
 # java-generator
 javapoetVersion = "1.13.0"
 # file-converter
@@ -29,12 +29,16 @@ opencsvParserVersion = "5.12.0"
 saxonHEVersion = "12.9"
 # sshj
 sshjVersion = "0.40.0"
+# Определение mimeType
+tikaCoreVersion = "4.2.0"
+# Apache Xerces: локализация сообщений валидации XML (свой XMLSchemaMessages_ru.properties)
+xercesVersion = "2.12.2"
 
 [libraries]
 apacheVelocity = { module = "org.apache.velocity:velocity-engine-core", version.ref = "apacheVelocityVersion" }
 bucket4j = { module = "com.bucket4j:bucket4j_jdk17-core", version.ref = "bucket4jVersion" }
-fasterxml-uuid = { module="com.fasterxml.uuid:java-uuid-generator", version.ref="fasterxmlUuidVersion" }
-guava = { module="com.google.guava:guava", version.ref="guavaVersion" }
+fasterxml-uuid = { module = "com.fasterxml.uuid:java-uuid-generator", version.ref = "fasterxmlUuidVersion" }
+guava = { module = "com.google.guava:guava", version.ref = "guavaVersion" }
 
 jackson-annotations = { module = "com.fasterxml.jackson.core:jackson-annotations", version.ref = "jacksonAnnotationsVersion" }
 jackson-dataformat-xml = { module = "tools.jackson.dataformat:jackson-dataformat-xml", version.ref = "jacksonDataformatXmlVersion" }
@@ -42,13 +46,17 @@ jackson-dataformat-yaml = { module = "tools.jackson.dataformat:jackson-dataforma
 
 javadbf = { module = "com.github.albfernandez:javadbf", version.ref = "javadbfVersion" }
 javapoet = { module = "com.squareup:javapoet", version.ref = "javapoetVersion" }
-jodconverter-local = { module = "org.jodconverter:jodconverter-local", version.ref = "jodconverterLocalVersion" }
+jodconverter-local = { module = "org.jodconverter:jodconverter-local-lo", version.ref = "jodconverterLocalVersion" }
 livekit = { module = "io.livekit:livekit-server", version.ref = "livekitVersion" }
-moneta-core = { module="org.javamoney.moneta:moneta-core", version.ref="monetaCoreVersion" }
+moneta-core = { module = "org.javamoney.moneta:moneta-core", version.ref = "monetaCoreVersion" }
 nio-multipart-parser = { module = "org.synchronoss.cloud:nio-multipart-parser", version.ref = "nioMultipartParserVersion" }
 opencsv = { module = "com.opencsv:opencsv", version.ref = "opencsvParserVersion" }
 saxonHE = { module = "net.sf.saxon:Saxon-HE", version.ref = "saxonHEVersion" }
 sshj = { module = "com.hierynomus:sshj", version.ref = "sshjVersion" }
+tika-core = { module = "org.apache.tika:tika-core", version.ref = "tikaCoreVersion" }
+tika-parsers-standard = { module = "org.apache.tika:tika-parsers-standard-package", version.ref = "tikaCoreVersion" }
+xerces = { module = "xerces:xercesImpl", version.ref = "xercesVersion" }
 
 [bundles]
 jackson-v1 = ['jackson-dataformat-xml', 'jackson-dataformat-yaml']
+tika = ['tika-core', 'tika-parsers-standard']

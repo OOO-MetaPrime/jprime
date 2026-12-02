@@ -1,9 +1,6 @@
 package mp.jprime.lang;
 
-import java.util.Collection;
-import java.util.Collections;
-import java.util.LinkedHashSet;
-import java.util.List;
+import java.util.*;
 
 public final class JPIntegerArray extends JPArray<Integer> {
   private JPIntegerArray(List<Integer> values) {
@@ -84,6 +81,24 @@ public final class JPIntegerArray extends JPArray<Integer> {
         continue;
       }
       result.addAll(value.toList());
+    }
+    return JPIntegerArray.of(result);
+  }
+
+  /**
+   * Создать JPIntegerArray
+   *
+   * @param old    Старый массив
+   * @param values Массив значений
+   * @return JPIntegerArray
+   */
+  public static JPIntegerArray of(JPIntegerArray old, Integer... values) {
+    Collection<Integer> result = new LinkedHashSet<>();
+    if (old != null) {
+      result.addAll(old.toList());
+    }
+    if (values != null) {
+      result.addAll(Arrays.asList(values));
     }
     return JPIntegerArray.of(result);
   }

@@ -409,8 +409,6 @@ paths:
 
   '/api/v1/{code}/addinfo':
     post:
-      tags:
-        - list
       summary: Дополнительная информация по объекту
       description: Позволяет получить текстовое описание об объекте
       parameters:
@@ -434,6 +432,38 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/addinfoResponse'
+        '400':
+          description: Bad request.
+        '401':
+          description: Authorization information is missing or invalid.
+        '5XX':
+          description: Unexpected error.
+
+  '/api/v1/{code}/shortinfo':
+    post:
+      summary: Краткая информация по объекту
+      description: Позволяет получить краткое описание об объекте в формате КК
+      parameters:
+        - in: path
+          name: code
+          required: true
+          schema:
+            type: string
+            format: string
+          description: код метакласса
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/shortInfoRequest'
+        description: Параметры для вычисления
+      responses:
+        '200':
+          description: Значения по умолчанию
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/shortInfoResponse'
         '400':
           description: Bad request.
         '401':
@@ -1833,7 +1863,34 @@ components:
           description: Текст сообщения
           example: Данные корректны
 
+    shortInfoRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: string
+          description: Идентификатор объекта
+          example: 1
 
+    shortInfoResponse:
+      type: object
+      properties:
+        nodes:
+          type: object
+          description: Описание отображения
+          example: []
+        fields:
+          type: object
+          description: Описание структуры полей
+          example: []
+        setValues:
+          type: boolean
+          description: Константа
+          example: true
+        values:
+          type: object
+          description: Значения для отображения
+          example: {}
 
     uniquevaluesRequest:
       type: object

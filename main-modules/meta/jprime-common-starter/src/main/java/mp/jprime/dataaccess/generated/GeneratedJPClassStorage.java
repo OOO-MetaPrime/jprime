@@ -4,6 +4,7 @@ import mp.jprime.dataaccess.beans.JPData;
 import mp.jprime.dataaccess.beans.JPId;
 import mp.jprime.dataaccess.beans.JPObject;
 import mp.jprime.dataaccess.params.*;
+import mp.jprime.reactor.core.publisher.JPFlux;
 import mp.jprime.reactor.core.publisher.JPMono;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -92,7 +93,7 @@ public interface GeneratedJPClassStorage {
    */
   default Flux<JPObject> getAsyncList(JPSelect select) {
     return JPMono.fromCallable(() -> getList(select))
-        .flatMapMany(Flux::fromIterable);
+        .flatMapMany(JPFlux::fromIterable);
   }
 
   /**
@@ -285,7 +286,7 @@ public interface GeneratedJPClassStorage {
   /**
    * Удаляет объект
    *
-   * @param query Парамеры для удаления
+   * @param query параметры для удаления
    * @return Количество удаленных объектов
    */
   default Mono<Long> asyncDelete(JPDelete query) {
@@ -295,7 +296,7 @@ public interface GeneratedJPClassStorage {
   /**
    * Удаляет объект
    *
-   * @param query Парамеры для удаления
+   * @param query параметры для удаления
    * @return Количество удаленных объектов
    */
   Long delete(JPDelete query);
@@ -303,7 +304,7 @@ public interface GeneratedJPClassStorage {
   /**
    * Удаляет объекты по условию
    *
-   * @param query Парамеры для удаления
+   * @param query параметры для удаления
    * @return Количество удаленных объектов
    */
   default Mono<Long> asyncDelete(JPConditionalDelete query) {
@@ -313,7 +314,7 @@ public interface GeneratedJPClassStorage {
   /**
    * Удаляет объекты по условию
    *
-   * @param query Парамеры для удаления
+   * @param query параметры для удаления
    * @return Количество удаленных объектов
    */
   Long delete(JPConditionalDelete query);

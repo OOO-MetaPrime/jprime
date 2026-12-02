@@ -95,7 +95,7 @@ public final class JPObjectDefValueParamsBean implements JPObjectDefValueParams 
      *
      * @return JPObjectDefValueParamsBean
      */
-    public JPObjectDefValueParamsBean build() {
+    public JPObjectDefValueParams build() {
       return new JPObjectDefValueParamsBean(rootId, rootJpClassCode, rootData, refAttrCode, data, auth, source);
     }
 

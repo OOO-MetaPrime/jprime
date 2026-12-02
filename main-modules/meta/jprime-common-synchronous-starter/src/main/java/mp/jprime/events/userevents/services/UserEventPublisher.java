@@ -23,7 +23,7 @@ public interface UserEventPublisher {
    *
    * @param events events to publish
    */
-  default void publishEvent(Collection<JPUserEvent<?>> events) {
+  default void publishEvent(Collection<? extends JPUserEvent<?>> events) {
     if (CollectionUtils.isEmpty(events)) {
       return;
     }

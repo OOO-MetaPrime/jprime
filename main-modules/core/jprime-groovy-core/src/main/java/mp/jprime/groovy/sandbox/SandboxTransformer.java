@@ -272,8 +272,10 @@ public class SandboxTransformer extends CompilationCustomizer {
     }
 
     Expression makeCheckedCall(String name, Expression... arguments) {
-      return new StaticMethodCallExpression(checkerClass, name,
+      StaticMethodCallExpression call = new StaticMethodCallExpression(checkerClass, name,
           new ArgumentListExpression(arguments));
+      call.setSynthetic(true);
+      return call;
     }
 
     @Override
@@ -352,6 +354,9 @@ public class SandboxTransformer extends CompilationCustomizer {
                     ASTTransformations like ToString,EqualsAndHashCode, etc.
                  */
         StaticMethodCallExpression call = (StaticMethodCallExpression) exp;
+        if (call.getOwnerType().equals(checkerClass)) {
+          return call;
+        }
         return makeCheckedCall("checkedStaticCall",
             new ClassExpression(call.getOwnerType()),
             new ConstantExpression(call.getMethod()),

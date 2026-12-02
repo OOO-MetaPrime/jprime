@@ -9,7 +9,9 @@ import reactor.core.scheduler.Schedulers;
  * Рекомендуется к использованию для запуска асинхронных операций
  */
 public final class JPReactorScheduler {
-  private final static Scheduler REACTOR_SCHEDULER = Schedulers.fromExecutorService(JPForkJoinPoolService.pool(), "JPForkJoinScheduler");
+  private final static Scheduler REACTOR_SCHEDULER = Schedulers.fromExecutorService(
+      JPForkJoinPoolService.asyncPool(), "JPForkJoinScheduler"
+  );
 
   private JPReactorScheduler() {
 

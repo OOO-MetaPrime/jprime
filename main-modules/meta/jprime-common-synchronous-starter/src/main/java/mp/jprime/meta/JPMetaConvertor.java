@@ -6,7 +6,7 @@ import mp.jprime.formats.JPStringFormat;
 import mp.jprime.meta.beans.*;
 
 /**
- * Конверторы мета-бинов
+ * Конвертеры мета-бинов
  */
 public final class JPMetaConvertor {
   /**
@@ -36,6 +36,7 @@ public final class JPMetaConvertor {
         .mandatory(attr.mandatory())
         .qName(attr.qName())
         .jpPackage(attr.jpPackage())
+        .inner(attr.inner())
         .name(attr.name())
         .shortName(attr.shortName())
         .description(attr.description())

@@ -12,6 +12,7 @@ import mp.jprime.meta.beans.JPClassBean;
 import mp.jprime.meta.beans.JPFileBean;
 import mp.jprime.meta.beans.JPType;
 import mp.jprime.meta.services.JPMetaStorage;
+import mp.jprime.parsers.ParserService;
 import mp.jprime.repositories.RepositoryGlobalStorage;
 import mp.jprime.security.services.JPSecurityStorage;
 import org.junit.jupiter.api.Test;
@@ -58,6 +59,8 @@ class JPFileCommonUploaderTest {
   private JPSecurityStorage securityManager;
   @MockitoBean
   private RepositoryGlobalStorage repositoryStorage;
+  @MockitoBean
+  private ParserService parserService;
 
   @Test
   void upload_shouldChangePath_whenTemplatePath_year_month_day() {

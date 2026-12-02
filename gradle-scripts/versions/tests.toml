@@ -1,6 +1,6 @@
 [versions]
 awaitilityVersion = "4.3.0"
-mockwebserverVersion = "4.12.0"
+mockwebserverVersion = "5.5.1"
 reactorTestVersion = "3.8.6"
 testContainersVersion = "2.0.5"
 

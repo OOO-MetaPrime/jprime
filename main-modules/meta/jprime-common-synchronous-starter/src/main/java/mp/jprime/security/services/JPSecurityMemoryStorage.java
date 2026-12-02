@@ -38,14 +38,14 @@ public final class JPSecurityMemoryStorage implements JPSecurityStorage, JPAppli
     }
   }
 
-  private Collection<JPSecurityDynamicLoader> getReportDynamicLoaders() {
+  private Collection<JPSecurityDynamicLoader> getDynamicLoaders() {
     return Links.DYNAMIC_LOADERS;
   }
 
   @Override
   public void applicationBoot() {
     AtomicInteger i = new AtomicInteger(1);
-    getReportDynamicLoaders().forEach(x -> {
+    getDynamicLoaders().forEach(x -> {
       int sourceNum = i.getAndIncrement();
       x.subscribe(list -> applyDynamicRbac(sourceNum, list));
     });

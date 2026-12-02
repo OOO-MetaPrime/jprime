@@ -13,7 +13,7 @@ import java.util.*;
 /**
  * Запрос получения данных
  */
-public class JPSelect extends JPBaseOperation {
+public class JPSelect extends JpBaseOperation {
   private final String jpClass;
   private final Integer offset;
   private final Integer limit;
@@ -25,27 +25,21 @@ public class JPSelect extends JPBaseOperation {
   private final Filter where;
   private final Integer timeout;
 
-  /**
-   * Конструктор
-   *
-   * @param jpClass           Кодовое имя класса
-   * @param offset            Смещение начала выборки
-   * @param limit             Объектов в выборке
-   * @param totalCount        Определение точного кол-во объектов в выборке
-   * @param useDefaultJpAttrs Признак использования дефолтных атрибутов ссылочных объектов
-   * @param useDefaultOrder   Признак использования дефолтной сортировки
-   * @param select            Атрибуты в выборке
-   * @param where             Условие выборки
-   * @param orderBy           Направление сортировки
-   * @param auth              Данные аутентификации
-   * @param timeout           Время ожидания запроса
-   * @param source            Источник данных
-   */
-  private JPSelect(String jpClass, Integer offset, Integer limit, boolean totalCount,
-                   boolean useDefaultJpAttrs, boolean useDefaultOrder,
-                   Map<String, Collection<String>> select, Filter where, List<JPOrder> orderBy, AuthInfo auth,
-                   Integer timeout, Source source, Map<String, String> props) {
-    super(source, auth, props);
+  private JPSelect(String jpClass,
+                   Integer offset,
+                   Integer limit,
+                   boolean totalCount,
+                   boolean useDefaultJpAttrs,
+                   boolean useDefaultOrder,
+                   Map<String, Collection<String>> select,
+                   Filter where,
+                   List<JPOrder> orderBy,
+                   AuthInfo auth,
+                   Integer timeout,
+                   Source source,
+                   Map<String, String> props,
+                   Map<String, String> rootObjectProps) {
+    super(source, auth, props, rootObjectProps);
     this.offset = offset;
     this.limit = limit;
     this.totalCount = totalCount;
@@ -183,7 +177,7 @@ public class JPSelect extends JPBaseOperation {
   /**
    * Построитель JPSelect
    */
-  public static final class Builder extends JPBaseOperation.Builder<Builder> {
+  public static final class Builder extends JpBaseOperation.Builder<Builder> {
     private String jpClass;
     private Integer offset;
     private Integer limit;
@@ -205,9 +199,10 @@ public class JPSelect extends JPBaseOperation {
      * @return JPSelect
      */
     public JPSelect build() {
-      return new JPSelect(jpClass, offset, limit, totalCount, useDefaultJpAttrs, useDefaultOrder,
-          select, where, orderBy, auth,
-          timeout, source, props);
+      return new JPSelect(
+          jpClass, offset, limit, totalCount, useDefaultJpAttrs, useDefaultOrder,
+          select, where, orderBy, auth, timeout, source, props, rootObjectProps
+      );
     }
 
     /**

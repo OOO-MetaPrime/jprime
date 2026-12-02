@@ -149,7 +149,7 @@ public class EnvironmentRuleBean implements EnvironmentRule {
       this.effect = effect;
     }
 
-    public EnvironmentRuleBean build() {
+    public EnvironmentRule build() {
       return new EnvironmentRuleBean(name, qName, effect, daysOfWeek, fromTime, toTime, fromDateTime, toDateTime, ip);
     }
 

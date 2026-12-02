@@ -4,9 +4,11 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import mp.jprime.common.JPEnum;
 import mp.jprime.common.JPParam;
+import mp.jprime.formats.JPStringFormat;
 import mp.jprime.meta.beans.JPType;
 import mp.jprime.meta.json.beans.JsonJPMoney;
 import mp.jprime.files.FileType;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.Collection;
 import java.util.stream.Collectors;
@@ -119,7 +121,7 @@ public class JsonParam {
     this.code = code;
     this.type = type;
     this.stringFormat = stringFormat;
-    this.stringMask = stringMask;
+    this.stringMask = StringUtils.isEmpty(stringMask) ? null : stringMask;
     this.integerFormat = integerFormat;
     this.multiline = multiline;
     this.fileTypes = fileTypes == null || fileTypes.isEmpty() ? null : fileTypes;
@@ -131,8 +133,8 @@ public class JsonParam {
     this.value = value;
     this.multiple = multiple;
     this.external = external;
-    this.refJpClass = refJpClass;
-    this.refJpAttr = refJpAttr;
+    this.refJpClass = StringUtils.isEmpty(refJpClass) ? null : refJpClass;
+    this.refJpAttr = StringUtils.isEmpty(refJpAttr) ? null : refJpAttr;
     this.refFilter = refFilter == null || refFilter.isEmpty() ? null : refFilter;
     this.clientSearch = clientSearch;
     this.enums = enums == null || enums.isEmpty() ? null : enums;
@@ -180,8 +182,8 @@ public class JsonParam {
         .clientSearch(param.isClientSearch())
         .money(type == JPType.MONEY ? JsonJPMoney.toJson(param.getMoney()) : null)
         .enums(enums == null ? null : enums.stream()
-                                      .map(y -> JsonJPEnum.of(y.getValue(), y.getDescription(), y.getQName()))
-                                      .collect(Collectors.toList())
+            .map(y -> JsonJPEnum.of(y.getValue(), y.getDescription(), y.getQName()))
+            .collect(Collectors.toList())
         )
         .readOnly(param.isReadOnly())
         .build();
@@ -340,6 +342,9 @@ public class JsonParam {
     }
 
     public Builder stringFormat(String stringFormat) {
+      if (JPStringFormat.NONE.getCode().equals(stringFormat)) {
+        stringFormat = null;
+      }
       this.stringFormat = stringFormat;
       return this;
     }

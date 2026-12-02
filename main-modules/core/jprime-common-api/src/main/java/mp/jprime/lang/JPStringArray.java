@@ -84,4 +84,22 @@ public final class JPStringArray extends JPArray<String> {
     }
     return JPStringArray.of(result);
   }
+
+  /**
+   * Создать JPStringArray
+   *
+   * @param old    Старый массив
+   * @param values Массив значений
+   * @return JPStringArray
+   */
+  public static JPStringArray of(JPStringArray old, String... values) {
+    Collection<String> result = new LinkedHashSet<>();
+    if (old != null) {
+      result.addAll(old.toList());
+    }
+    if (values != null) {
+      result.addAll(Arrays.asList(values));
+    }
+    return JPStringArray.of(result);
+  }
 }

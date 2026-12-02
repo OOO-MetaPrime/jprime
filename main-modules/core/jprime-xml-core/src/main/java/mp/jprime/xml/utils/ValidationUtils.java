@@ -1,14 +1,18 @@
 package mp.jprime.xml.utils;
 
-import jakarta.xml.bind.*;
-import mp.jprime.xml.factories.JPSchemaFactory;
+import jakarta.xml.bind.JAXBContext;
+import jakarta.xml.bind.JAXBElement;
+import jakarta.xml.bind.Marshaller;
+import jakarta.xml.bind.ValidationEvent;
+import jakarta.xml.bind.ValidationEventHandler;
 import mp.jprime.xml.exceptions.JPXsdValidationException;
+import mp.jprime.xml.factories.JpSchemaFactory;
+import mp.jprime.xml.factories.JpXmlReaderFactory;
 import mp.jprime.xml.validation.ErrorHandlerToValidationEventHandlerAdapter;
 import org.springframework.core.io.Resource;
 import org.xml.sax.InputSource;
 import org.xml.sax.XMLReader;
 import org.xml.sax.helpers.DefaultHandler;
-import org.xml.sax.helpers.XMLReaderFactory;
 
 import javax.xml.XMLConstants;
 import javax.xml.namespace.QName;
@@ -70,7 +74,7 @@ public final class ValidationUtils {
    * @param eventHandler обработчик ошибок
    */
   public static void validate(InputStream xmlStream, Resource schema, ValidationEventHandler eventHandler) {
-    validate(xmlStream, JPSchemaFactory.getSchema(schema), eventHandler);
+    validate(xmlStream, JpSchemaFactory.getSchema(schema), eventHandler);
   }
 
   /**
@@ -102,23 +106,10 @@ public final class ValidationUtils {
       throw new JPXsdValidationException("Не удалось получить XSD-схему для валидации");
     }
     try {
-      Schema schema = JPSchemaFactory.getSchema(schemaResource);
+      Schema schema = JpSchemaFactory.getSchema(schemaResource);
       Validator validator = schema.newValidator();
 
-      XMLReader xmlReader = XMLReaderFactory.createXMLReader();
-
-      xmlReader.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
-      xmlReader.setFeature("http://xml.org/sax/features/external-general-entities", false);
-      xmlReader.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
-      xmlReader.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
-
-      try {
-        xmlReader.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
-        xmlReader.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, "");
-        xmlReader.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "file");
-      } catch (Exception ignored) {
-        // Свойства могут быть недоступны для некоторых SAX-фабрик — это нормально
-      }
+      XMLReader xmlReader = JpXmlReaderFactory.createSecured();
 
       // Оборачиваем xmlReader в SAXSource для валидатора
       InputSource inputSource = new InputSource(xmlStream);
@@ -133,7 +124,7 @@ public final class ValidationUtils {
    * Проверяет XML XSD-схемой
    *
    * @param schemaResource XSD-схема
-   * @param xmlBytes      XML
+   * @param xmlBytes       XML
    */
   public static void validate(Resource schemaResource, byte[] xmlBytes) {
     try (InputStream is = new ByteArrayInputStream(xmlBytes)) {
@@ -203,7 +194,7 @@ public final class ValidationUtils {
     Marshaller jaxbMarshaller = jaxbContext.createMarshaller();
 
     if (scheme != null) {
-      jaxbMarshaller.setSchema(JPSchemaFactory.getSchema(scheme));
+      jaxbMarshaller.setSchema(JpSchemaFactory.getSchema(scheme));
       if (eventHandler != null) {
         jaxbMarshaller.setEventHandler(eventHandler);
       }

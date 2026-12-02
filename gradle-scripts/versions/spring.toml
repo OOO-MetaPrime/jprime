@@ -1,9 +1,8 @@
 [versions]
 # Spring
-springBootVersion = "4.1.0"
-springCloudVersion = "2025.1.2"
-dependencyManagement = "1.1.7"
-springBootAdminStarterServer = "4.1.0"
+springBootVersion = "4.2.0"
+springCloudVersion = "2026.0.0"
+springBootAdminStarterServer = "4.1.5"
 springKerberosVersion = "2.2.0"
 
 [libraries]
@@ -16,4 +15,3 @@ kerberos-client = { module = "org.springframework.security.kerberos:spring-secur
 
 [plugins]
 boot = { id = "org.springframework.boot", version.ref="springBootVersion" }
-dependency-management = { id = "io.spring.dependency-management", version.ref= "dependencyManagement" }

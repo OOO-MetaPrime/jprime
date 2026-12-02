@@ -17,10 +17,11 @@ import java.util.LinkedHashMap;
 @Service
 public final class LinkedHashMapToJPSimpleFractionParser extends BaseTypeParser<LinkedHashMap, JPSimpleFraction> {
   private static final Logger LOG = LoggerFactory.getLogger(LinkedHashMapToJPSimpleFractionParser.class);
-  private JPJsonMapper jsonMapper;
 
-  @Autowired
-  private void setJsonMapper(JPJsonMapper jsonMapper) {
+  private final JPJsonMapper jsonMapper;
+
+  private LinkedHashMapToJPSimpleFractionParser(
+      @Autowired JPJsonMapper jsonMapper) {
     this.jsonMapper = jsonMapper;
   }
 

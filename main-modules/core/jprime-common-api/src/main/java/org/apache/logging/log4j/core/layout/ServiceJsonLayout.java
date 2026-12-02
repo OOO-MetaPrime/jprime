@@ -1,6 +1,7 @@
 package org.apache.logging.log4j.core.layout;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import mp.jprime.exceptions.JPRuntimeException;
 import mp.jprime.log.AppLogger;
 import mp.jprime.system.AppProperty;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -36,10 +37,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 import static mp.jprime.formats.DateFormat.ISO8601;
 
@@ -213,6 +211,13 @@ public class ServiceJsonLayout extends AbstractStringLayout {
     public String getMessage() {
       Message message = event.getMessage();
       return message != null ? message.getFormattedMessage() : null;
+    }
+
+    public String getJpMessageCode() {
+      if (event.getThrown() instanceof JPRuntimeException jpException) {
+        return jpException.getMessageCode();
+      }
+      return null;
     }
 
     public long getTimeMillis() {

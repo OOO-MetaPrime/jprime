@@ -16,10 +16,11 @@ import java.util.LinkedHashMap;
 @Service
 public final class LinkedHashMapToJPJsonNodeParser extends BaseTypeParser<LinkedHashMap, JPJsonNode> {
   private static final Logger LOG = LoggerFactory.getLogger(LinkedHashMapToJPJsonNodeParser.class);
-  private JPJsonMapper jsonMapper;
 
-  @Autowired
-  private void setJsonMapper(JPJsonMapper jsonMapper) {
+  private final JPJsonMapper jsonMapper;
+
+  private LinkedHashMapToJPJsonNodeParser(
+      @Autowired JPJsonMapper jsonMapper) {
     this.jsonMapper = jsonMapper;
   }
 

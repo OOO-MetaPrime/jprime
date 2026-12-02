@@ -98,7 +98,7 @@ public interface JPReactiveObjectRepositoryService {
   /**
    * Удаляет объект
    *
-   * @param query Парамеры для удаления
+   * @param query параметры для удаления
    * @return Количество удаленных объектов
    */
   Mono<Long> asyncDelete(JPDelete query);

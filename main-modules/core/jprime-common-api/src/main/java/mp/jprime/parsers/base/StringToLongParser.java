@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 public final class StringToLongParser extends BaseTypeParser<String, Long> {
   @Override
   public Long parse(String value) {
-    return value == null || value.isEmpty() ? null : Long.parseLong(value.trim());
+    return value == null || value.isEmpty() ? null : Long.parseLong(value.strip());
   }
 
   @Override

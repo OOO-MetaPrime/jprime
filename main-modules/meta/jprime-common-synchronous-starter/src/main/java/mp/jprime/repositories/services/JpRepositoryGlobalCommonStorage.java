@@ -19,6 +19,16 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class JpRepositoryGlobalCommonStorage implements RepositoryGlobalStorage {
   private final Map<String, JPStorage> storages = new ConcurrentHashMap<>();
 
+  private JpRepositoryGlobalCommonStorage(
+      @Autowired(required = false) Collection<RepositoryLoader<? extends JPStorage>> loaders) {
+    if (loaders == null) {
+      return;
+    }
+    for (RepositoryLoader<? extends JPStorage> loader : loaders) {
+      loader.getStorages().forEach(x -> this.storages.put(x.getCode(), x));
+    }
+  }
+
   @Override
   public JPStorage getStorage(String code) {
     return code != null ? storages.get(code) : null;
@@ -27,17 +37,5 @@ public final class JpRepositoryGlobalCommonStorage implements RepositoryGlobalSt
   @Override
   public Collection<JPStorage> getStorages() {
     return storages.values();
-  }
-
-  /**
-   * Размещает метаописание в хранилище
-   */
-  private JpRepositoryGlobalCommonStorage(@Autowired(required = false) Collection<RepositoryLoader<? extends JPStorage>> loaders) {
-    if (loaders == null) {
-      return;
-    }
-    for (RepositoryLoader<? extends JPStorage> loader : loaders) {
-      loader.getStorages().forEach(x -> this.storages.put(x.getCode(), x));
-    }
   }
 }

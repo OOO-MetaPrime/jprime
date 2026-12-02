@@ -44,8 +44,8 @@ public final class JpStringFormatUtils {
    * @param value Запрос
    * @return БИК по строке
    */
-  public static JpStringFormatParser.Result parseBik(String value) {
-    return SERVICE != null ? SERVICE.parseBik(value) : EMPTY;
+  public static JpStringFormatParser.Result parseBic(String value) {
+    return SERVICE != null ? SERVICE.parseBic(value) : EMPTY;
   }
 
   /**
@@ -99,14 +99,25 @@ public final class JpStringFormatUtils {
   }
 
   /**
-   * Выделяет КБК
+   * Выделяет КБК доходной части
    *
    * @param value Запрос
-   * @return КБК по строке
+   * @return КБК доходной части по строке
    */
   public static JpStringFormatParser.Result parseKbk(String value) {
     return SERVICE != null ? SERVICE.parseKbk(value) : EMPTY;
   }
+
+  /**
+   * Выделяет КБК расходной части
+   *
+   * @param value Запрос
+   * @return КБК расходной части по строке
+   */
+  public static JpStringFormatParser.Result parseKbkExp(String value) {
+    return SERVICE != null ? SERVICE.parseKbkExp(value) : EMPTY;
+  }
+
 
   /**
    * Выделяет КПП

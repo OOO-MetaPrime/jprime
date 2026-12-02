@@ -2,6 +2,7 @@ package mp.jprime.dataaccess.params.query;
 
 import mp.jprime.dataaccess.params.query.filters.*;
 import mp.jprime.meta.JPAttr;
+import mp.jprime.utils.Oktmo;
 
 import java.util.Collection;
 
@@ -48,6 +49,7 @@ public abstract class Filter {
   public static And and(Collection<Filter> filters) {
     return new And(filters);
   }
+
   /**
    * Построитель условия по признаку
    *
@@ -86,5 +88,28 @@ public abstract class Filter {
    */
   public static CustomValueBuilder value(Object customValue) {
     return CustomValueBuilder.of(customValue);
+  }
+
+  /**
+   * Условие на поле, содержащее ОКТМО
+   *
+   * @param attrCode Код атрибута
+   * @param oktmo    Значение ОКТМО
+   * @return Условие по ОКТМО
+   */
+  public static Filter getOktmoFilter(String attrCode, String oktmo) {
+    return Filter.or(
+        Filter.attr(attrCode).isNull(),
+        Filter.attr(attrCode).in(Oktmo.getHierarchy(oktmo))
+    );
+  }
+
+  /**
+   * Возвращает признак, что условие пустое
+   *
+   * @return пустое условие
+   */
+  public boolean isEmpty() {
+    return false;
   }
 }

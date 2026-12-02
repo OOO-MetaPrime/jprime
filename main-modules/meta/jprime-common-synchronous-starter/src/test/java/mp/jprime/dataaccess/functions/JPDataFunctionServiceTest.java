@@ -1,8 +1,8 @@
 package mp.jprime.dataaccess.functions;
 
 import mp.jprime.dataaccess.beans.JPMutableData;
-import mp.jprime.dataaccess.functions.common.JPDateToWordsFunction;
-import mp.jprime.dataaccess.functions.services.JPDataFunctionCommonService;
+import mp.jprime.dataaccess.functions.common.JpDateToWordsFunction;
+import mp.jprime.dataaccess.functions.services.JpDataFunctionCommonService;
 import mp.jprime.parsers.services.ParserCommonService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -15,11 +15,11 @@ import java.time.LocalDate;
 
 @ExtendWith(SpringExtension.class)
 @ContextConfiguration(classes = {
-    JPDataFunctionCommonService.class,
-    JPDateToWordsFunction.class,
+    JpDataFunctionCommonService.class,
+    JpDateToWordsFunction.class,
     ParserCommonService.class
 })
-public class JPDataFunctionServiceTest {
+public class JpDataFunctionServiceTest {
   @Autowired
   private JPDataFunctionService service;
 

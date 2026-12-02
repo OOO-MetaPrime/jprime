@@ -5,10 +5,9 @@ import mp.jprime.meta.JPClass;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.stream.Collectors;
 
 /**
- * метаописание класса
+ * Метаописание класса
  */
 public final class JPClassBean implements JPClass {
   private final String guid;
@@ -27,6 +26,7 @@ public final class JPClassBean implements JPClass {
   private final String jpPackage;
   private final boolean inner;
   private final boolean actionLog;
+  private final Map<String, String> rootProps;
   private final Map<String, JPAttr> attrs;
   private final Collection<String> nonActionLogAttrs;
   private final Map<JPType, Collection<JPAttr>> typedAttrs = new ConcurrentHashMap<>();
@@ -35,7 +35,7 @@ public final class JPClassBean implements JPClass {
 
   private JPClassBean(String guid, String code, String name, String shortName, String description, String qName,
                       Collection<String> tags, String jpPackage, boolean inner, boolean actionLog,
-                      Collection<JPAttr> attrs, boolean immutable) {
+                      Map<String, String> rootProps, Collection<JPAttr> attrs, boolean immutable) {
     this.immutable = immutable;
 
     this.guid = guid != null && !guid.isEmpty() ? guid : null;
@@ -70,6 +70,7 @@ public final class JPClassBean implements JPClass {
     } else {
       this.nonActionLogAttrs = Collections.emptySet();
     }
+    this.rootProps = rootProps != null && !rootProps.isEmpty() ? Map.copyOf(rootProps) : Collections.emptyMap();
     this.attrs = Collections.unmodifiableMap(attrMap);
     this.primaryKeyAttr = primaryKeyAttr;
   }
@@ -143,6 +144,16 @@ public final class JPClassBean implements JPClass {
   }
 
   @Override
+  public Map<String, String> getRootProps() {
+    return rootProps;
+  }
+
+  @Override
+  public String getRootProp(String key) {
+    return rootProps.get(key);
+  }
+
+  @Override
   public Collection<JPAttr> getAttrs() {
     return attrs.values();
   }
@@ -159,11 +170,9 @@ public final class JPClassBean implements JPClass {
     }
     Collection<JPAttr> result = typedAttrs.get(jpType);
     if (result == null) {
-      result = Collections.unmodifiableCollection(
-          attrs.values().stream()
-              .filter(x -> x.getType() == jpType)
-              .collect(Collectors.toList())
-      );
+      result = attrs.values().stream()
+          .filter(x -> x.getType() == jpType)
+          .toList();
       typedAttrs.put(jpType, result);
     }
     return result;
@@ -189,6 +198,7 @@ public final class JPClassBean implements JPClass {
         ", name='" + description + '\'' +
         ", qName='" + qName + '\'' +
         (tags.isEmpty() ? "" : ", tags='" + tags + '\'') +
+        (rootProps.isEmpty() ? "" : ", rootProps='" + rootProps + '\'') +
         ", attrs=" + attrs +
         ", immutable = " + immutable +
         '}';
@@ -217,6 +227,7 @@ public final class JPClassBean implements JPClass {
     private String jpPackage;
     private boolean inner;
     private boolean actionLog;
+    private Map<String, String> rootProps;
     private Collection<JPAttr> attrs;
     private boolean immutable = true;
 
@@ -228,9 +239,9 @@ public final class JPClassBean implements JPClass {
      *
      * @return Метаописание
      */
-    public JPClassBean build() {
+    public JPClass build() {
       return new JPClassBean(guid, code, name, shortName, description, qName, tags,
-          jpPackage, inner, actionLog, attrs, immutable);
+          jpPackage, inner, actionLog, rootProps, attrs, immutable);
     }
 
     /**
@@ -335,9 +346,9 @@ public final class JPClassBean implements JPClass {
     }
 
     /**
-     * Признак класса только для внутренного доступа
+     * Признак класса только для внутреннего доступа
      *
-     * @param inner Признак класса только для внутренного доступа
+     * @param inner Признак класса только для внутреннего доступа
      * @return Builder
      */
     public Builder inner(boolean inner) {
@@ -353,6 +364,17 @@ public final class JPClassBean implements JPClass {
      */
     public Builder actionLog(boolean actionLog) {
       this.actionLog = actionLog;
+      return this;
+    }
+
+    /**
+     * Настройки корневого объекта
+     *
+     * @param rootProps Настройки корневого объекта
+     * @return Builder
+     */
+    public Builder rootProps(Map<String, String> rootProps) {
+      this.rootProps = rootProps;
       return this;
     }
 

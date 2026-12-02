@@ -9,12 +9,17 @@ import java.util.Map;
 /**
  * Запрос удаления по условию
  */
-public class JPConditionalDelete extends JPBaseOperation {
+public class JPConditionalDelete extends JpBaseOperation {
   private final String jpClass;
   private final Filter where;
 
-  private JPConditionalDelete(String jpClass, Filter where, Source source, AuthInfo auth, Map<String, String> props) {
-    super(source, auth, props);
+  private JPConditionalDelete(String jpClass,
+                              Filter where,
+                              Source source,
+                              AuthInfo auth,
+                              Map<String, String> props,
+                              Map<String, String> rootObjectProps) {
+    super(source, auth, props, rootObjectProps);
     this.jpClass = jpClass;
     this.where = where;
   }
@@ -43,7 +48,7 @@ public class JPConditionalDelete extends JPBaseOperation {
   /**
    * Построитель JPDelete
    */
-  public static final class Builder extends JPBaseOperation.Builder<Builder> {
+  public static final class Builder extends JpBaseOperation.Builder<Builder> {
     private final String jpClass;
     private final Filter where;
 
@@ -58,7 +63,7 @@ public class JPConditionalDelete extends JPBaseOperation {
      * @return JPDelete
      */
     public JPConditionalDelete build() {
-      return new JPConditionalDelete(jpClass, where, source, auth, props);
+      return new JPConditionalDelete(jpClass, where, source, auth, props, rootObjectProps);
     }
   }
 }

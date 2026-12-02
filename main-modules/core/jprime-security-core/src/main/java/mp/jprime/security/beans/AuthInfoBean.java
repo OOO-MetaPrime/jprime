@@ -164,7 +164,7 @@ public class AuthInfoBean extends AuthBaseParams implements AuthInfo {
      *
      * @return AuthInfoImpl
      */
-    public AuthInfoBean build() {
+    public AuthInfo build() {
       return new AuthInfoBean(userIP, userId, userGuid, oktmo, oktmoList, subjectGroups,
           orgId, sepDepId, depId, emplId, username, fio, roles, esia, token);
     }

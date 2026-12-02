@@ -107,7 +107,7 @@ public class PolicyBean implements Policy {
       this.name = name;
     }
 
-    public PolicyBean build() {
+    public Policy build() {
       return new PolicyBean(name, qName, actions, subjectRules, resourceRules, environmentRules);
     }
 

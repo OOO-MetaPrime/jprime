@@ -8,12 +8,14 @@ import mp.jprime.dataaccess.params.query.Filter;
 import mp.jprime.meta.JPClass;
 import mp.jprime.meta.services.JPMetaStorage;
 import mp.jprime.security.AuthInfo;
+import mp.jprime.security.JpResourceAccess;
 import mp.jprime.security.abac.EnvironmentRule;
 import mp.jprime.security.abac.Policy;
 import mp.jprime.security.abac.ResourceRule;
 import mp.jprime.security.abac.SubjectRule;
 import mp.jprime.security.abac.services.JPAbacStorage;
 import mp.jprime.security.beans.JPAccessType;
+import mp.jprime.security.beans.JpResourceAccessBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -48,100 +50,72 @@ public final class JPResourceAccessCommonService implements JPResourceAccessServ
     this.abacStorage = abacStorage;
   }
 
-  /**
-   * Проверка доступа на чтение
-   *
-   * @param classCode Код метаописания
-   * @param auth      AuthInfo
-   * @return Да/Нет
-   */
   @Override
-  public JPResourceAccess checkRead(String classCode, AuthInfo auth) {
+  public JpResourceAccess checkRead(String classCode, AuthInfo auth) {
     JPClass jpClass = metaStorage.getJPClassByCode(classCode);
     if (jpClass == null) {
-      return JPResourceAccessBean.from(Boolean.FALSE);
+      return JpResourceAccessBean.from(Boolean.FALSE);
     }
     if (auth != null && !securityStorage.checkRead(jpClass.getJpPackage(), auth.getRoles())) {
-      return JPResourceAccessBean.from(Boolean.FALSE);
+      return JpResourceAccessBean.from(Boolean.FALSE);
     }
     return check(abacStorage.getSettings(classCode, JPAction.READ), auth);
   }
 
-  /**
-   * Проверка доступа на удаление
-   *
-   * @param classCode Код метаописания
-   * @param auth      AuthInfo
-   * @return Да/Нет
-   */
   @Override
-  public JPResourceAccess checkDelete(String classCode, AuthInfo auth) {
+  public JpResourceAccess checkDelete(String classCode, AuthInfo auth) {
     JPClass jpClass = metaStorage.getJPClassByCode(classCode);
     if (jpClass == null) {
-      return JPResourceAccessBean.from(Boolean.FALSE);
+      return JpResourceAccessBean.from(Boolean.FALSE);
     }
     if (auth != null && !securityStorage.checkDelete(jpClass.getJpPackage(), auth.getRoles())) {
-      return JPResourceAccessBean.from(Boolean.FALSE);
+      return JpResourceAccessBean.from(Boolean.FALSE);
     }
     return check(abacStorage.getSettings(classCode, JPAction.DELETE), auth);
   }
 
-  /**
-   * Проверка доступа на обновление
-   *
-   * @param classCode Код метаописания
-   * @param auth      AuthInfo
-   * @return Да/Нет
-   */
   @Override
-  public JPResourceAccess checkUpdate(String classCode, AuthInfo auth) {
+  public JpResourceAccess checkUpdate(String classCode, AuthInfo auth) {
     JPClass jpClass = metaStorage.getJPClassByCode(classCode);
     if (jpClass == null) {
-      return JPResourceAccessBean.from(Boolean.FALSE);
+      return JpResourceAccessBean.from(Boolean.FALSE);
     }
     if (auth != null && !securityStorage.checkUpdate(jpClass.getJpPackage(), auth.getRoles())) {
-      return JPResourceAccessBean.from(Boolean.FALSE);
+      return JpResourceAccessBean.from(Boolean.FALSE);
     }
     return check(abacStorage.getSettings(classCode, JPAction.UPDATE), auth);
   }
 
-  /**
-   * Проверка доступа на создание
-   *
-   * @param classCode Код метаописания
-   * @param auth      AuthInfo
-   * @return Да/Нет
-   */
   @Override
-  public JPResourceAccess checkCreate(String classCode, AuthInfo auth) {
+  public JpResourceAccess checkCreate(String classCode, AuthInfo auth) {
     JPClass jpClass = metaStorage.getJPClassByCode(classCode);
     if (jpClass == null) {
-      return JPResourceAccessBean.from(Boolean.FALSE);
+      return JpResourceAccessBean.from(Boolean.FALSE);
     }
     if (auth != null && !securityStorage.checkCreate(jpClass.getJpPackage(), auth.getRoles())) {
-      return JPResourceAccessBean.from(Boolean.FALSE);
+      return JpResourceAccessBean.from(Boolean.FALSE);
     }
     return check(abacStorage.getSettings(classCode, JPAction.CREATE), auth);
   }
 
-  private JPResourceAccess check(Collection<Policy> policies, AuthInfo auth) {
+  private JpResourceAccess check(Collection<Policy> policies, AuthInfo auth) {
     if (policies == null || policies.isEmpty()) {
-      return JPResourceAccessBean.from(Boolean.TRUE);
+      return JpResourceAccessBean.from(Boolean.TRUE);
     }
     Collection<Policy> checks = new ArrayList<>(policies.size());
     for (Policy policy : policies) {
       RESULT res = prePIP(policy, auth);
       if (res == RESULT.NO) {
-        return JPResourceAccessBean.from(Boolean.FALSE);
+        return JpResourceAccessBean.from(Boolean.FALSE);
       }
       if (res == RESULT.YES) {
         checks.add(policy);
       }
     }
     if (checks.isEmpty()) {
-      return JPResourceAccessBean.from(Boolean.FALSE);
+      return JpResourceAccessBean.from(Boolean.FALSE);
     }
-    return JPResourceAccessBean.from(Boolean.TRUE, getFilter(checks, auth));
+    return JpResourceAccessBean.from(Boolean.TRUE, getFilter(checks, auth));
   }
 
   private RESULT prePIP(Policy policy, AuthInfo auth) {

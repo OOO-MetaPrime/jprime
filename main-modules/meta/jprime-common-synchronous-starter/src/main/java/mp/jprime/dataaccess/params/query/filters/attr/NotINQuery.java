@@ -31,4 +31,9 @@ public class NotINQuery extends AttrValueFilter<JPSubQuery> {
   public NotINQuery ofAttr(String attrCode) {
     return new NotINQuery(attrCode, this.getValue());
   }
+
+  @Override
+  public boolean isEmpty() {
+    return getValue() == null;
+  }
 }

@@ -4,7 +4,6 @@ import mp.jprime.security.AuthInfo;
 
 import java.util.Collection;
 import java.util.Collections;
-import java.util.List;
 
 /**
  * Доступ к данным НСИ

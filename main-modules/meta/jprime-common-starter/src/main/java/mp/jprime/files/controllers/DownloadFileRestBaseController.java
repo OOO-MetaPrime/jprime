@@ -1,5 +1,6 @@
 package mp.jprime.files.controllers;
 
+import mp.jprime.concurrent.JPReactorScheduler;
 import mp.jprime.dataaccess.beans.JPObject;
 import mp.jprime.files.DownloadFile;
 import mp.jprime.dataaccess.JPReactiveObjectRepositoryService;
@@ -25,32 +26,35 @@ import mp.jprime.repositories.JPFileUploader;
 import mp.jprime.repositories.RepositoryGlobalStorage;
 import mp.jprime.security.AuthInfo;
 import mp.jprime.security.jwt.JWTService;
+import mp.jprime.streams.JpFileChannel;
+import mp.jprime.streams.JpInputStream;
+import mp.jprime.streams.JpRereadInputStream;
 import mp.jprime.streams.UploadInputStream;
 import mp.jprime.streams.services.UploadInputStreamService;
 import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.buffer.DataBuffer;
+import org.springframework.core.io.buffer.DataBufferUtils;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.codec.multipart.FilePart;
-import org.springframework.http.codec.multipart.Part;
-import org.springframework.util.MultiValueMap;
+import org.springframework.http.codec.multipart.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-import reactor.util.function.Tuple2;
 
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
+import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.zip.ZipEntry;
@@ -170,7 +174,9 @@ public abstract class DownloadFileRestBaseController implements DownloadFile {
   }
 
 
-  protected Mono<Void> writeTo(ServerWebExchange swe, JPFileInfo<?> info, String userAgent) {
+  protected Mono<Void> writeTo(ServerWebExchange swe,
+                               JPFileInfo<?> info,
+                               String userAgent) {
     JPFileStorage storage = (JPFileStorage) getRepositoryStorage().getStorage(info.getStorageCode());
     if (storage == null) {
       throw new ResponseStatusException(HttpStatus.NOT_FOUND);
@@ -186,7 +192,9 @@ public abstract class DownloadFileRestBaseController implements DownloadFile {
     );
   }
 
-  protected Mono<Void> writeZipTo(ServerWebExchange swe, Collection<JPIdFileInfo> infoList, String userAgent) {
+  protected Mono<Void> writeZipTo(ServerWebExchange swe,
+                                  Collection<JPIdFileInfo> infoList,
+                                  String userAgent) {
     AtomicReference<Path> tmpFileRef = new AtomicReference<>();
     return JPMono.fromCallable(() -> infoList)
         .flatMap(list -> getIs(list, tmpFileRef))
@@ -199,7 +207,8 @@ public abstract class DownloadFileRestBaseController implements DownloadFile {
         );
   }
 
-  private Mono<InputStream> getIs(Collection<JPIdFileInfo> list, AtomicReference<Path> tmpFileRef) {
+  private Mono<InputStream> getIs(Collection<JPIdFileInfo> list,
+                                  AtomicReference<Path> tmpFileRef) {
     return JPMono.create(sink -> {
       try {
         Path tmpFile = Files.createTempFile("download", "zip");
@@ -249,8 +258,10 @@ public abstract class DownloadFileRestBaseController implements DownloadFile {
     });
   }
 
-  protected Mono<JsonJPObject> createObject(ServerWebExchange swe, String code) {
-    return save(swe, code,
+  protected Mono<JsonJPObject> createObject(ServerWebExchange swe,
+                                            String code,
+                                            Flux<PartEvent> partEvents) {
+    return save(swe, code, partEvents,
         (jpClass, query, auth) -> {
           JPCreate.Builder jpCreateBuilder;
           try {
@@ -263,12 +274,14 @@ public abstract class DownloadFileRestBaseController implements DownloadFile {
           }
           return jpCreateBuilder;
         },
-        (tuple) -> getFileUploader().upload(tuple.getT1(), tuple.getT2()),
+        (builder, files) -> getFileUploader().upload(builder, files),
         builder -> getRepo().asyncCreateAndGet(builder.build()));
   }
 
-  public Mono<JsonJPObject> updateObject(ServerWebExchange swe, String code) {
-    return save(swe, code,
+  public Mono<JsonJPObject> updateObject(ServerWebExchange swe,
+                                         String code,
+                                         Flux<PartEvent> partEvents) {
+    return save(swe, code, partEvents,
         (jpClass, query, auth) -> {
           JPUpdate.Builder jpUpdateBuilder;
           try {
@@ -284,7 +297,7 @@ public abstract class DownloadFileRestBaseController implements DownloadFile {
           }
           return jpUpdateBuilder;
         },
-        (tuple) -> getFileUploader().upload(tuple.getT1(), tuple.getT2()),
+        (builder, files) -> getFileUploader().upload(builder, files),
         builder -> getRepo().asyncUpdateAndGet(builder.build()));
   }
 
@@ -295,7 +308,7 @@ public abstract class DownloadFileRestBaseController implements DownloadFile {
 
   @FunctionalInterface
   public interface AppendUpload<T> {
-    T append(Tuple2<T, Map<String, UploadInputStream>> tuple);
+    T append(T builder, Map<String, JpRereadInputStream> files);
   }
 
   @FunctionalInterface
@@ -303,11 +316,13 @@ public abstract class DownloadFileRestBaseController implements DownloadFile {
     Mono<JPObject> append(T builder);
   }
 
-  protected Mono<Void> upload(FilePart file, JPCreate.Builder builder, String attr,
+  protected Mono<Void> upload(FilePart file,
+                              JPCreate.Builder builder,
+                              String attr,
                               Consumer<JPCreate.Builder> executor) {
     return getStreamValue(file)
         .map(value -> {
-          try (UploadInputStream is = value) {
+          try (JpInputStream is = value) {
             getFileUploader().upload(builder, attr, is.getName(), is.getInputStream());
           }
           executor.accept(builder);
@@ -316,8 +331,26 @@ public abstract class DownloadFileRestBaseController implements DownloadFile {
         .then();
   }
 
-  private <T> Mono<JsonJPObject> save(ServerWebExchange swe, String code,
-                                      Builder<T> builderFunc, AppendUpload<T> uploadFunc,
+
+  private record FormRecord(String name, String value) {
+  }
+
+  private record FileRecord(String name,
+                            String filename,
+                            long contentLength,
+                            Path tempFile) {
+  }
+
+  private static class Multipart {
+    String body = null;
+    final Map<String, FileRecord> files = new HashMap<>();
+  }
+
+  private <T> Mono<JsonJPObject> save(ServerWebExchange swe,
+                                      String code,
+                                      Flux<PartEvent> partEvents,
+                                      Builder<T> builderFunc,
+                                      AppendUpload<T> uploadFunc,
                                       Executor<T> executorFunc) {
     AuthInfo auth = getJWTService().getAuthInfo(swe);
 
@@ -325,57 +358,104 @@ public abstract class DownloadFileRestBaseController implements DownloadFile {
             () -> getMetaFilter().get(code, auth)
         )
         .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND)))
-        .map(jpClass -> {
-          if (jpClass == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-          }
-          return jpClass;
-        })
-        .flatMap(jpClass -> {
-              Mono<Map<String, Part>> cache = swe.getMultipartData()
-                  .map(MultiValueMap::toSingleValueMap)
-                  .cache();
-              return Mono.zip(
-                  Flux.from(cache)
-                      .map(x -> x.get(JSON_BODY_FIELD))
-                      .flatMap(
-                          x -> x.content()
-                              .collect(
-                                  () -> new UploadInputStream(x.name()),
-                                  (t, dataBuffer) -> t.collectInputStream(dataBuffer.asInputStream(true))
-                              )
+        .flatMap(jpClass -> partEvents
+            .subscribeOn(JPReactorScheduler.reactorScheduler())
+            .windowUntil(PartEvent::isLast)
+            .concatMap(p -> p.switchOnFirst((signal, events) -> {
+              if (signal.hasValue()) {
+                PartEvent event = signal.get();
+                if (event == null) {
+                  return Mono.error(new RuntimeException("Unexpected event"));
+                }
+                Flux<DataBuffer> content = events.map(PartEvent::content);
+                if (JSON_BODY_FIELD.equals(event.name())) {
+                  return content.collect(
+                          () -> new UploadInputStream(event.name()),
+                          (t, dataBuffer) -> t.collectInputStream(dataBuffer.asInputStream(true))
                       )
                       .map(x -> {
+                        String value;
                         try (InputStream v = x.getInputStream()) {
-                          return IOUtils.toString(v, StandardCharsets.UTF_8);
+                          value = IOUtils.toString(v, StandardCharsets.UTF_8);
                         } catch (Exception e) {
-                          return "";
+                          value = "";
                         }
-                      })
-                      .map(x -> builderFunc.build(jpClass, x, auth))
-                      .singleOrEmpty(),
-                  Flux.from(cache)
-                      .flatMapIterable(Map::values)
-                      .filter(x -> !JSON_BODY_FIELD.equals(x.name()))
-                      .filter(x -> x instanceof FilePart)
-                      .cast(FilePart.class)
-                      .flatMap(x -> Mono.zip(JPMono.fromCallable(x::name), getStreamValue(x)))
-                      .collectMap(Tuple2::getT1, Tuple2::getT2)
-              );
-            }
-        )
-        .flatMap(tuple -> JPMono.fromCallable(() -> uploadFunc.append(tuple)))
-        .flatMap(builder -> executorFunc.append(builder)
-            .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND)))
-            .onErrorResume(JPClassNotFoundException.class, e -> Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage())))
-            .onErrorResume(JPObjectNotFoundException.class, e -> Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage())))
-            .map(object -> getJsonJPObjectService().toJsonJPObject(object, swe))
+                        return new FormRecord(event.name(), value);
+                      });
+                } else if (event instanceof FilePartEvent e) {
+                  try {
+                    Path tempFile = Files.createTempFile("upload-", String.valueOf(UUID.randomUUID()));
+
+                    return DataBufferUtils.write(content, tempFile, StandardOpenOption.WRITE)
+                        .subscribeOn(JPReactorScheduler.reactorScheduler())
+                        .then(Mono.fromCallable(() -> new FileRecord(
+                            e.name(),
+                            e.filename(),
+                            e.headers().getContentLength(),
+                            tempFile
+                        )));
+                  } catch (IOException e2) {
+                    return Mono.error(e2);
+                  }
+                }
+              }
+              return events
+                  .map(PartEvent::content)
+                  .doOnNext(DataBufferUtils::release)
+                  .then(Mono.empty());
+            }, false))
+            .collect(Multipart::new, (container, record) -> {
+              if (record instanceof FormRecord x) {
+                container.body = x.value();
+              } else if (record instanceof FileRecord x) {
+                container.files.put(x.name(), x);
+              }
+            })
+            .flatMap(container -> JPMono.fromCallable(() -> {
+                      T builder = builderFunc.build(jpClass, container.body, auth);
+
+                      Collection<FileChannel> channelList = new ArrayList<>();
+                      try {
+                        Map<String, JpRereadInputStream> files = new HashMap<>(container.files.size());
+                        for (var entry : container.files.entrySet()) {
+                          FileRecord file = entry.getValue();
+
+                          FileChannel channel = FileChannel.open(file.tempFile(), StandardOpenOption.READ);
+                          channelList.add(channel);
+
+                          files.put(entry.getKey(), new JpFileChannel(file.filename(), file.contentLength(), channel));
+                        }
+                        return uploadFunc.append(builder, files);
+                      } finally {
+                        for (FileChannel channel : channelList) {
+                          try {
+                            channel.close();
+                          } catch (Exception e) {
+                            LOG.error(e.getMessage(), e);
+                          }
+                        }
+                        for (FileRecord fileRecord : container.files.values()) {
+                          try {
+                            delete(fileRecord.tempFile());
+                          } catch (Exception e) {
+                            LOG.error(e.getMessage(), e);
+                          }
+                        }
+                      }
+                    })
+                    .flatMap(builder -> executorFunc.append(builder)
+                        .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND)))
+                        .onErrorResume(JPClassNotFoundException.class, e -> Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage())))
+                        .onErrorResume(JPObjectNotFoundException.class, e -> Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage())))
+                        .map(object -> getJsonJPObjectService().toJsonJPObject(object, swe))
+                    )
+            )
         );
   }
 
-  private Mono<UploadInputStream> getStreamValue(FilePart part) {
+  private Mono<JpInputStream> getStreamValue(FilePart part) {
     return JPMono.fromCallable(() -> part)
-        .flatMap(getUploadInputStreamService()::read);
+        .flatMap(x -> uploadInputStreamService.read(x));
   }
 
   private void delete(Path file) {
@@ -387,7 +467,6 @@ public abstract class DownloadFileRestBaseController implements DownloadFile {
     } catch (Exception e) {
       file.toFile().deleteOnExit();
       LOG.error(e.getMessage(), e);
-      throw new JPRuntimeException(e);
     }
   }
 }

@@ -16,7 +16,7 @@ import mp.jprime.meta.beans.JPType;
 import mp.jprime.meta.services.JPMetaStorage;
 import mp.jprime.parsers.ParserService;
 import mp.jprime.security.AuthInfo;
-import mp.jprime.security.services.JPResourceAccess;
+import mp.jprime.security.JpResourceAccess;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -249,7 +249,7 @@ public final class JPObjectAccessCommonService extends JPObjectAccessBaseService
     if (jpClass == null) {
       return false;
     }
-    JPResourceAccess access = getAccessService().checkRead(id.getJpClass(), auth);
+    JpResourceAccess access = getAccessService().checkRead(id.getJpClass(), auth);
     if (!access.isAccess()) {
       return false;
     }
@@ -271,7 +271,7 @@ public final class JPObjectAccessCommonService extends JPObjectAccessBaseService
     if (jpClass == null) {
       return false;
     }
-    JPResourceAccess access = getAccessService().checkDelete(id.getJpClass(), auth);
+    JpResourceAccess access = getAccessService().checkDelete(id.getJpClass(), auth);
     if (!access.isAccess()) {
       return false;
     }
@@ -293,7 +293,7 @@ public final class JPObjectAccessCommonService extends JPObjectAccessBaseService
     if (jpClass == null) {
       return false;
     }
-    JPResourceAccess access = getAccessService().checkUpdate(id.getJpClass(), auth);
+    JpResourceAccess access = getAccessService().checkUpdate(id.getJpClass(), auth);
     if (!access.isAccess()) {
       return false;
     }
@@ -312,13 +312,13 @@ public final class JPObjectAccessCommonService extends JPObjectAccessBaseService
     return true;
   }
 
-  private JPObject getObject(JPId id, JPClass jpClass, JPResourceAccess access, AuthInfo auth) {
+  private JPObject getObject(JPId id, JPClass jpClass, JpResourceAccess access, AuthInfo auth) {
     return repo.getObject(
         toSelect(id, jpClass, access, auth)
     );
   }
 
-  private Collection<JPObject> getObjects(JPClass jpClass, Collection<? extends Comparable> keys, JPResourceAccess access, AuthInfo auth) {
+  private Collection<JPObject> getObjects(JPClass jpClass, Collection<? extends Comparable> keys, JpResourceAccess access, AuthInfo auth) {
     return repo.getList(
         toSelect(keys, jpClass, access, auth)
     );
@@ -400,7 +400,7 @@ public final class JPObjectAccessCommonService extends JPObjectAccessBaseService
     if (auth == null || jpClass == null) {
       return Collections.emptyList();
     }
-    JPResourceAccess access = getAccessService().checkUpdate(jpClass.getCode(), auth);
+    JpResourceAccess access = getAccessService().checkUpdate(jpClass.getCode(), auth);
     if (!access.isAccess()) {
       return Collections.emptyList();
     }
@@ -420,7 +420,7 @@ public final class JPObjectAccessCommonService extends JPObjectAccessBaseService
     if (auth == null || jpClass == null) {
       return Collections.emptyList();
     }
-    JPResourceAccess access = getAccessService().checkDelete(jpClass.getCode(), auth);
+    JpResourceAccess access = getAccessService().checkDelete(jpClass.getCode(), auth);
     if (!access.isAccess()) {
       return Collections.emptyList();
     }
@@ -439,7 +439,7 @@ public final class JPObjectAccessCommonService extends JPObjectAccessBaseService
     if (auth == null || jpClass == null) {
       return Collections.emptyList();
     }
-    JPResourceAccess access = getAccessService().checkRead(jpClass.getCode(), auth);
+    JpResourceAccess access = getAccessService().checkRead(jpClass.getCode(), auth);
     if (!access.isAccess()) {
       return Collections.emptyList();
     }

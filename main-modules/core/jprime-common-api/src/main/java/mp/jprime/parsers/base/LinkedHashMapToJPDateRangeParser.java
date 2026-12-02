@@ -17,10 +17,11 @@ import java.util.LinkedHashMap;
 @Service
 public final class LinkedHashMapToJPDateRangeParser extends BaseTypeParser<LinkedHashMap, JPDateRange> {
   private static final Logger LOG = LoggerFactory.getLogger(LinkedHashMapToJPDateRangeParser.class);
-  private JPJsonMapper jsonMapper;
 
-  @Autowired
-  private void setJsonMapper(JPJsonMapper jsonMapper) {
+  private final JPJsonMapper jsonMapper;
+
+  private LinkedHashMapToJPDateRangeParser(
+      @Autowired JPJsonMapper jsonMapper) {
     this.jsonMapper = jsonMapper;
   }
 

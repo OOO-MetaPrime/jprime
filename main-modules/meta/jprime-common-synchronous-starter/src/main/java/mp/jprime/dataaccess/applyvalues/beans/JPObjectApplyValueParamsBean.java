@@ -106,7 +106,7 @@ public final class JPObjectApplyValueParamsBean implements JPObjectApplyValuePar
      *
      * @return JPObjectApplyValueParams
      */
-    public JPObjectApplyValueParamsBean build() {
+    public JPObjectApplyValueParams build() {
       return new JPObjectApplyValueParamsBean(id, jpClassCode, data, attrs, auth, source);
     }
 

@@ -4,8 +4,8 @@ import mp.jprime.beans.JPPropertyType;
 import mp.jprime.dataaccess.beans.JPObject;
 import mp.jprime.exceptions.JPAppRuntimeException;
 import mp.jprime.globalsettings.JPGlobalProperty;
-import mp.jprime.globalsettings.json.db.beans.JsonDbGlobalValue;
 import mp.jprime.globalsettings.json.db.beans.JsonDbGlobalProperty;
+import mp.jprime.globalsettings.json.db.beans.JsonDbGlobalValue;
 import mp.jprime.globalsettings.meta.JPGlobalSettingsBaseInnerMeta;
 import mp.jprime.json.services.JPJsonMapper;
 import mp.jprime.lang.JPIntegerArray;
@@ -16,6 +16,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Collection;
+import java.util.Map;
+import java.util.function.Function;
 
 /**
  * Утилитарный класс содержащий общую логику для работы сервисов
@@ -27,11 +29,20 @@ public final class JPGlobalSettingsParserService {
 
   private final ParserService parserService;
   private final JPJsonMapper jsonMapper;
+  private final Map<JPPropertyType, Function<JsonDbGlobalValue, Object>> parserMap;
 
   private JPGlobalSettingsParserService(@Autowired ParserService parserService,
                                         @Autowired JPJsonMapper jsonMapper) {
     this.parserService = parserService;
     this.jsonMapper = jsonMapper;
+    this.parserMap = Map.of(
+        JPPropertyType.BOOLEAN, (jsonValue) -> parserService.parseTo(Boolean.class, jsonValue.getBooleanValue()),
+        JPPropertyType.INT, (jsonValue) -> parserService.parseTo(Integer.class, jsonValue.getIntValue()),
+        JPPropertyType.STRING, (jsonValue) -> parserService.parseTo(String.class, jsonValue.getStringValue()),
+        JPPropertyType.INT_ARRAY, (jsonValue) -> parserService.parseTo(JPIntegerArray.class, jsonValue.getIntArrayValue()),
+        JPPropertyType.STRING_ARRAY, (jsonValue) -> parserService.parseTo(JPStringArray.class, jsonValue.getStringArrayValue()),
+        JPPropertyType.ELEMENT, JsonDbGlobalValue::getElementValue
+    );
   }
 
   public JPGlobalSettings toSettings(JPObject jpObject) {
@@ -62,18 +73,8 @@ public final class JPGlobalSettingsParserService {
     if (type == null) {
       return null;
     }
-    if (type.equals(JPPropertyType.BOOLEAN)) {
-      return parserService.parseTo(Boolean.class, jsonValue.getBooleanValue());
-    } else if (type.equals(JPPropertyType.INT)) {
-      return parserService.parseTo(Integer.class, jsonValue.getIntValue());
-    } else if (type.equals(JPPropertyType.STRING)) {
-      return parserService.parseTo(String.class, jsonValue.getStringValue());
-    } else if (type.equals(JPPropertyType.INT_ARRAY)) {
-      return parserService.parseTo(JPIntegerArray.class, jsonValue.getIntArrayValue());
-    } else if (type.equals(JPPropertyType.STRING_ARRAY)) {
-      return parserService.parseTo(JPStringArray.class, jsonValue.getStringArrayValue());
-    }
-    return null;
+    Function<JsonDbGlobalValue, Object> parser = parserMap.get(type);
+    return parser != null ? parser.apply(jsonValue) : null;
   }
 
   public Object getAndCheckValue(JPGlobalProperty property, Object value) {
@@ -136,6 +137,9 @@ public final class JPGlobalSettingsParserService {
         }
         return values;
       }
+      case ELEMENT -> {
+        return getJPJsonNode(value);
+      }
       default ->
           throw new JPAppRuntimeException(BAD_REQUEST_CODE, String.format("Неподдерживаемый тип настройки: %s", type));
     }
@@ -152,6 +156,7 @@ public final class JPGlobalSettingsParserService {
       case STRING -> jsonValue.setStringValue(getString(value));
       case INT_ARRAY -> jsonValue.setIntArrayValue((Collection<Integer>) value);
       case STRING_ARRAY -> jsonValue.setStringArrayValue((Collection<String>) value);
+      case ELEMENT -> jsonValue.setElementValue(parserService.parseTo(JPJsonNode.class, value));
       default ->
           throw new JPAppRuntimeException(BAD_REQUEST_CODE, String.format("Неподдерживаемый тип настройки: %s", type));
     }
@@ -210,6 +215,16 @@ public final class JPGlobalSettingsParserService {
       if (!obj.isEmpty() && obj.stream().allMatch(String.class::isInstance)) {
         return parserService.parseTo(JPStringArray.class, value).toList();
       }
+    }
+    throw new JPAppRuntimeException(BAD_REQUEST_CODE, INCORRECT_SETTING_VALUE);
+  }
+
+  private JPJsonNode getJPJsonNode(Object value) {
+    if (value == null) {
+      return null;
+    }
+    if (parserService.isParsable(JPJsonNode.class, value)) {
+      return parserService.parseTo(JPJsonNode.class, value);
     }
     throw new JPAppRuntimeException(BAD_REQUEST_CODE, INCORRECT_SETTING_VALUE);
   }

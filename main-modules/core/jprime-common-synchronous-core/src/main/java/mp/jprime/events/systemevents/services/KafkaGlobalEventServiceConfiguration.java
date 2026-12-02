@@ -4,6 +4,7 @@ import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.apache.kafka.common.serialization.StringSerializer;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
@@ -22,8 +23,9 @@ public class KafkaGlobalEventServiceConfiguration {
   private String bootstrapAddress;
 
   @Bean(name = "kafkaGlobalEventsContainerFactory")
-  public ConcurrentKafkaListenerContainerFactory<String, String> getKafkaGlobalEventsContainerFactory() {
-    ConsumerFactory<String, String> cf = getKafkaGlobalEventsConsumerFactory();
+  public ConcurrentKafkaListenerContainerFactory<String, String> getKafkaGlobalEventsContainerFactory(
+      @Qualifier(value = "kafkaGlobalEventsContainerConsumerFactory") ConsumerFactory<String, String> cf
+  ) {
     if (cf == null) {
       return null;
     }
@@ -32,14 +34,15 @@ public class KafkaGlobalEventServiceConfiguration {
     return factory;
   }
 
-
   @Bean(name = "kafkaGlobalEventsTemplate")
-  public KafkaTemplate<String, String> getKafkaTemplate() {
-    ProducerFactory<String, String> pf = getKafkaProducerFactory();
+  public KafkaTemplate<String, String> getKafkaTemplate(
+      @Qualifier(value = "kafkaGlobalEventsProducerFactory") ProducerFactory<String, String> pf
+  ) {
     return pf == null ? null : new KafkaTemplate<>(pf);
   }
 
-  private ProducerFactory<String, String> getKafkaProducerFactory() {
+  @Bean(name = "kafkaGlobalEventsProducerFactory")
+  public ProducerFactory<String, String> getProducerFactory() {
     if (bootstrapAddress == null || bootstrapAddress.isEmpty()) {
       return null;
     }
@@ -50,7 +53,8 @@ public class KafkaGlobalEventServiceConfiguration {
     return new DefaultKafkaProducerFactory<>(props);
   }
 
-  private ConsumerFactory<String, String> getKafkaGlobalEventsConsumerFactory() {
+  @Bean(name = "kafkaGlobalEventsContainerConsumerFactory")
+  public ConsumerFactory<String, String> getConsumerFactory() {
     if (bootstrapAddress == null || bootstrapAddress.isEmpty()) {
       return null;
     }

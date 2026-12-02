@@ -266,7 +266,7 @@ public interface JPObjectRepositoryService {
   /**
    * Удаляет объект
    *
-   * @param query Парамеры для удаления
+   * @param query параметры для удаления
    * @return Количество удаленных объектов
    */
   default Mono<Long> asyncDelete(JPDelete query) {
@@ -276,7 +276,7 @@ public interface JPObjectRepositoryService {
   /**
    * Удаляет объект
    *
-   * @param query Парамеры для удаления
+   * @param query параметры для удаления
    * @return Количество удаленных объектов
    */
   Long delete(JPDelete query);
@@ -284,7 +284,7 @@ public interface JPObjectRepositoryService {
   /**
    * Удаляет объекты по условию
    *
-   * @param query Парамеры для удаления
+   * @param query параметры для удаления
    * @return Количество удаленных объектов
    */
   default Mono<Long> asyncDelete(JPConditionalDelete query) {
@@ -294,7 +294,7 @@ public interface JPObjectRepositoryService {
   /**
    * Удаляет объекты по условию
    *
-   * @param query Парамеры для удаления
+   * @param query параметры для удаления
    * @return Количество удаленных объектов
    */
   Long delete(JPConditionalDelete query);
